@@ -474,6 +474,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-472 | **Audit of the changes since D-460 (20e4bbc..f55519c, D-461 to D-471), and the documentation they needed (the user: "we have done some changes to the repository. Audit the changes and check what needs to be updated in the documentation").** The only code change left is D-462's stochastic heating (D-466 is fully reverted: `git diff 6e08049 HEAD` over source/, the Makefile and tools/ is empty). Read against its record: qheat_mod, qHeatGrain, the getDustT store and its MPI reduction, the gate and the defaults; the units (Jste/pi in getDustT, times pi in qHeatGrain), the component-local species index of qhCont and the resonance-line share agree with getDustT. No defect found. The pages D-462 to D-469 touched were already current; five gaps fixed: `qhTest` missing from the generated build page (mocdocs TARGETS), README's executables and the install page; D-469's pathStretch result missing from the transfer chapter, the PDR convergence chapter and the keyword entry (which still said "until validated"); an ambiguous default in the dust chapter ("300 up to 700 K"). pytest 125 passed, fortref check 0 problems, sphinx-build -W rc 0 | Done | 2026-11-19 |
 | D-473 | **Can Cloudy run on MOCASSIN's radial spacing? (the user: "Is it possible to run cloudy with the same grid radial distance of mocassin? I would like to compare hiipdr and pn150kk models to cloudy models with the same radial grid cell distance.")** Yes: c25's `set dr <log cm>` sets drmin = drmax, and radius_next applies drmin after every other zoning criterion (the thermal-front logic included), so every zone has that thickness. MOCASSIN's axes are uniform (grid_mod: edge x (i-1)/(nx-1)): hiipdr dx = 2.0e18 cm (log 18.30103), pn150k 4.6795e16 cm (log 16.67020). D-458's static runs use 713 and 654 zones, a median 200 and 51 zones per MOCASSIN cell, and 400 and 120 zones within one cell of the H+ front (5.8 and 8.4 cells from the centre); fixed at dx they would have about 28 and 40. Equal spacing is not equal discretization: Cloudy solves one point per zone and attenuates through it, MOCASSIN solves each cell from its volume-averaged J, and a Cartesian cell spans radii over up to sqrt(3) dx. What the pair measures is Cloudy's own sensitivity to MOCASSIN's spacing. Proposed: the two committed inputs plus `set dr`, against D-458's runs; predictions before running. Nothing run | Proposed | 2026-11-19 |
 | D-474 | **Cloudy at MOCASSIN's spacing: hiipdr and pn150k with `set dr` (D-473; the user: "write the predictions into the DEVLOG and queue the two runs. When they are done record the finding in a separate artifact with the usual cloudy mocassin comparisons").** The committed Cloudy inputs as D-458 ran them, plus `set dr 18.30103` (hiipdr, 2.0e18 cm) and `set dr 16.67020` (pn150k, 4.6795e16 cm); runs/_d474; scored against D-458's static runs and the pages' MOCASSIN runs (runs/_d450 hii-LC, pn-LC). Predicted from c25's ZoneStart, which dims a zone's field by (1-e^-tau)/tau with tau from the previous zone's opacity: the zone holding the H+ front is solved with too strong a field and ends nearly ionized, so Cloudy's Hbeta rises (hiipdr +25-50%, pn150k +5-35%) and its case-B recombinations exceed Q(H); the PDR transitions move by less than a zone's A_V; no MOCASSIN-Cloudy gap closes. **Result:** both ran (29 and 40 zones, 77 s and 40 s); the front zone over-ionizes as predicted: Hbeta +54.9% (hiipdr, above the range) and +34.9% (pn150k), pn150k's case-B recombinations 1.328 Q(H), the hiipdr front 0.75 pc further out. Cloudy's AV(point) is a zone's outer edge, so at 29 zones every A_V-located quantity sat half a zone (0.05 mag) deep; at zone middles the field agrees within 5% and T_gas within 5% beyond the front. The spacing makes the front layer's lines: hiipdr's [O I] 63/145/6300 x9.2/x14.2/x11.4 (MOCASSIN's own 7.5x/10.7x/6.3x Cloudy's), pn150k's [O I] 6300 x1.49, [N II], [S II], [O II] x1.24-1.36: L-37 seen from Cloudy's side. hiipdr's crossing moves +0.164 mag (past MOCASSIN's 1.393), C+ = C does not move. No Hbeta, field or temperature gap is the spacing. Page: https://claude.ai/artifact/Wx3y1eF2Cn8SULnvB7jWS9 | Done | 2026-11-19 |
+| D-475 | **GitHub's main updated (the user: "push the changes").** pdr-photoionization pushed to main, f946652..5c49121 (D-473 and D-474, 3 commits), dry-run first, a fast-forward. docs (f946652) and h2-model (7262f67) already matched GitHub and were not pushed; neither has D-473 or D-474 yet. No tag pushed. This entry's commit is not pushed | Done | 2026-11-19 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -50091,5 +50092,34 @@ n_e n(H+) V):
 https://claude.ai/artifact/Wx3y1eF2Cn8SULnvB7jWS9 (version 1795128129-6aba),
 built by runs/_d474/page/build474.py with the comparison pages' styles. The
 two comparison pages are not changed.
+
+Status: Done.
+
+---
+
+## D-475 - GitHub's main updated (2026-11-19)
+
+The user: "push the changes", after D-474's report said production was three
+commits ahead of GitHub's main. Under D-470's rule that names production's
+branch and its upstream, main.
+
+  - **Dry run.** `git push --dry-run --porcelain origin pdr-photoionization`
+    gave `refs/heads/pdr-photoionization:refs/heads/main f946652..5c49121`;
+    `git merge-base --is-ancestor origin/main pdr-photoionization` held, so
+    a fast-forward.
+  - **Push.** The same ref, f946652..5c49121: d63d25b (D-473), eadda35 (D-474
+    plan and predictions) and 5c49121 (D-474 results).
+  - **Not pushed.** docs and h2-model: `git log origin/<branch>..<branch>`
+    was empty for both, so there was nothing of theirs to push. Neither
+    holds D-473 or D-474: docs is at f946652 (D-472's merge) and h2-model at
+    7262f67 (H-053). Bringing them up is a fast-forward of docs and a merge
+    into h2-model, as in D-471, on the user's word.
+
+`git ls-remote --heads origin` afterwards: main 5c49121, docs f946652,
+h2-model 7262f67. No tag was pushed. The runs/_d474 inputs, outputs and page
+builder are untracked, as the runs/ directories are.
+
+This entry's commit is not pushed, so main is one commit behind production
+until the next push.
 
 Status: Done.
