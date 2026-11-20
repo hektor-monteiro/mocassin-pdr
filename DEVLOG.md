@@ -475,6 +475,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-473 | **Can Cloudy run on MOCASSIN's radial spacing? (the user: "Is it possible to run cloudy with the same grid radial distance of mocassin? I would like to compare hiipdr and pn150kk models to cloudy models with the same radial grid cell distance.")** Yes: c25's `set dr <log cm>` sets drmin = drmax, and radius_next applies drmin after every other zoning criterion (the thermal-front logic included), so every zone has that thickness. MOCASSIN's axes are uniform (grid_mod: edge x (i-1)/(nx-1)): hiipdr dx = 2.0e18 cm (log 18.30103), pn150k 4.6795e16 cm (log 16.67020). D-458's static runs use 713 and 654 zones, a median 200 and 51 zones per MOCASSIN cell, and 400 and 120 zones within one cell of the H+ front (5.8 and 8.4 cells from the centre); fixed at dx they would have about 28 and 40. Equal spacing is not equal discretization: Cloudy solves one point per zone and attenuates through it, MOCASSIN solves each cell from its volume-averaged J, and a Cartesian cell spans radii over up to sqrt(3) dx. What the pair measures is Cloudy's own sensitivity to MOCASSIN's spacing. Proposed: the two committed inputs plus `set dr`, against D-458's runs; predictions before running. Nothing run | Proposed | 2026-11-19 |
 | D-474 | **Cloudy at MOCASSIN's spacing: hiipdr and pn150k with `set dr` (D-473; the user: "write the predictions into the DEVLOG and queue the two runs. When they are done record the finding in a separate artifact with the usual cloudy mocassin comparisons").** The committed Cloudy inputs as D-458 ran them, plus `set dr 18.30103` (hiipdr, 2.0e18 cm) and `set dr 16.67020` (pn150k, 4.6795e16 cm); runs/_d474; scored against D-458's static runs and the pages' MOCASSIN runs (runs/_d450 hii-LC, pn-LC). Predicted from c25's ZoneStart, which dims a zone's field by (1-e^-tau)/tau with tau from the previous zone's opacity: the zone holding the H+ front is solved with too strong a field and ends nearly ionized, so Cloudy's Hbeta rises (hiipdr +25-50%, pn150k +5-35%) and its case-B recombinations exceed Q(H); the PDR transitions move by less than a zone's A_V; no MOCASSIN-Cloudy gap closes. **Result:** both ran (29 and 40 zones, 77 s and 40 s); the front zone over-ionizes as predicted: Hbeta +54.9% (hiipdr, above the range) and +34.9% (pn150k), pn150k's case-B recombinations 1.328 Q(H), the hiipdr front 0.75 pc further out. Cloudy's AV(point) is a zone's outer edge, so at 29 zones every A_V-located quantity sat half a zone (0.05 mag) deep; at zone middles the field agrees within 5% and T_gas within 5% beyond the front. The spacing makes the front layer's lines: hiipdr's [O I] 63/145/6300 x9.2/x14.2/x11.4 (MOCASSIN's own 7.5x/10.7x/6.3x Cloudy's), pn150k's [O I] 6300 x1.49, [N II], [S II], [O II] x1.24-1.36: L-37 seen from Cloudy's side. hiipdr's crossing moves +0.164 mag (past MOCASSIN's 1.393), C+ = C does not move. No Hbeta, field or temperature gap is the spacing. Page: https://claude.ai/artifact/Wx3y1eF2Cn8SULnvB7jWS9 | Done | 2026-11-19 |
 | D-475 | **GitHub's main updated (the user: "push the changes").** pdr-photoionization pushed to main, f946652..5c49121 (D-473 and D-474, 3 commits), dry-run first, a fast-forward. docs (f946652) and h2-model (7262f67) already matched GitHub and were not pushed; neither has D-473 or D-474 yet. No tag pushed. This entry's commit is not pushed | Done | 2026-11-19 |
+| D-476 | **hiipdr and pn150k at the packet count recommended for carbon and CO (64x, 3.84e8; D-409), against Cloudy (the user: "now lets do an ideal run for hiipdr and pn150kk, using the recomended packet numbers to get CO right. Then analyse the results and see what we gain in terms of agreement with Cloudy"): plan and predictions.** hiipdr: no new run; D-466's hii-s64 is hii-LC's input at 64x on code whose results are byte-identical to production's (hii-LC = _d462/hii-B = hii-ctl), so a rerun would reproduce it. pn150k (never past 4x, D-408): pn-s64, pn-LC's input at 64x, 18 iterations, seed 1001, on D-467's R binary (HEAD's source), after pn-ctl6 (6 iterations at 1x) tests that the R binary reproduces pn-LC. Scored with the comparison pages' tool against Cloudy as a static sphere (D-458), Cloudy's A_V at zone middles (D-474). Predicted: hiipdr's carbon turn 0.45-0.60 mag deeper (gap to Cloudy 0.64 -> 0.03-0.18 mag), [C I] 609 1.69 -> 1.05-1.35 of Cloudy's; pn150k's CO 8-20% lower and [C I] 4-12% lower, away from Cloudy; Hbeta, [O I], the ionized gas and the H2 lines within 1% in both; pn-s64 4.5-8 h. Runs in runs/_d476 | Open | 2026-11-19 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -50123,3 +50124,106 @@ This entry's commit is not pushed, so main is one commit behind production
 until the next push.
 
 Status: Done.
+
+## D-476 - hiipdr and pn150k at 64x the packets, against Cloudy: plan and predictions (2026-11-19)
+
+The user: "now lets do an ideal run for hiipdr and pn150kk, using the
+recomended packet numbers to get CO right. Then analyse the results and see
+what we gain in terms of agreement with Cloudy".
+
+**The recommended count.** D-409's interim, 64x the comparison runs' 6e6
+packets (3.84e8), for runs that quote carbon or CO. It still stands:
+accumulating the field was built and removed (D-466, D-467), and the path
+biasing is not the route (D-469: "the packet count stays the remedy"). On
+hiipdr CO still moves at 64x (D-408, D-466: +8-10% from 16x to 64x), so 64x
+is the recommended count, not a converged one.
+
+**What runs.**
+
+  - **hiipdr: no new run.** D-466's hii-s64 (runs/_d466/hii-s64) is the
+    comparison run's input (runs/_d450/hii-LC) with nPhotons 384000000 and
+    nothing else changed: seed 1001, 15 iterations, 14 ranks, 2:12:57. Its
+    binary (D-466's F, fieldAverage off) ran hii-ctl byte-identical to
+    runs/_d462/hii-B, and hii-B is byte-identical to hii-LC in
+    convergence.out, lineFlux.out, lineFluxH2.out, lineFluxMol.out,
+    grid1.out, pdrGrid.out and dustGrid.out (checked 2026-11-19). The
+    source has been 6e08049's since D-467. A rerun at the same seed and rank
+    count would reproduce hii-s64 byte for byte, so it is the 64x hiipdr run
+    of the current code.
+  - **pn150k: pn-s64**, new. pn150k has never run past 4x (D-408, on the
+    code of 2026-10-14). pn-LC's input with nPhotons 384000000 and nothing
+    else changed: 18 iterations (paired with pn-LC, as hii-s64 with
+    hii-LC), seed 1001, 14 ranks. Binary: D-467's R build
+    (runs/_d466/bin/mocassin.3d.R, md5 40a39310...; source 6e08049, which is
+    HEAD's source), copied to runs/_d476/bin.
+  - **pn-ctl6, first.** pn-LC's input with maxIterateMC 6, on the same
+    binary. pn-LC was made by D-450's binary. D-454 and D-462 kept byte
+    identity without their keywords on hiipdr and p0, not on pn150k, whose
+    grain heating is 44% the resonance lines that D-462's refactored
+    resLineGrainHeat computes. Passes if convergence.out's rows 1-5 equal
+    pn-LC's byte for byte. If it fails, pn-s64 still stands as the current
+    code's 64x run, and a 1x run of pn150k on the R binary becomes the
+    reference for the packets' effect.
+  - **One queue**, runs/_d476/queue.sh under systemd-run: pn-ctl6 then
+    pn-s64, each after any running model (a pgrep -x loop), timeouts 1 h
+    and 16 h.
+
+**Cost.** hiipdr's transfer is 5.5 s per 6e6 packets per iteration:
+outside the cell loop hii-LC takes 1.4 min per iteration and hii-s64 7.2.
+pn-LC takes 6.6-7.2 min per iteration in the cell loop and 3.0-3.5
+outside it, and D-408 found 4x cost pn150k nothing measurable. At 1-3 times
+hiipdr's cost per packet, 64x adds 6-17 min per iteration: 4.5-8 h.
+
+**Analysis.** The comparison pages' tool (runs/_d458/pages_wip/nums23.py,
+from a copy whose helper paths point at runs/_scratchpad_backup_2026-11-01)
+on hii-LC and hii-s64, pn-LC and pn-s64, against Cloudy as a static sphere
+at its own zoning (runs/_d458/cl-hii, cl-pn). Profiles are placed at
+Cloudy's zone middles (D-474). Röllig-style figures carry 1x, 64x and
+Cloudy. The finding goes on a page.
+
+**Where 1x stands** (the pages' numbers, against static Cloudy):
+
+  - **hiipdr.** Hbeta 0.920 of Cloudy's. H+ front 3.814 pc (3.766). H/H2
+    crossing A_V 1.393 (1.278 as reported, 1.273 at zone middles). C+ = C
+    2.285 (2.927). [C II] 158 1.66. [C I] 609 1.69, 370 1.28. [O I] 63, 145
+    and 6300 7.5, 10.7 and 6.3 (L-37). At A_V 2.5: C+ 0.18 of Cloudy's, CO
+    100 times, T_gas 11.1 K (19.1). Cloudy's hiipdr listing has no CO line,
+    so hiipdr's CO is compared as abundances.
+  - **pn150k.** Hbeta 0.942. Crossing 0.419 (0.362). [C II] 158 1.05.
+    [O I] 63, 145 and 6300 1.82, 1.80 and 1.59. [C I] 609 and 370 0.48 and
+    0.45. CO 2-1 0.59, 4-3 0.27.
+
+**Predictions.**
+
+hiipdr, hii-s64 against hii-LC (D-466's series on the same code):
+
+  1. C+ = C 0.45-0.60 mag deeper (D-466: +0.556 on its own measure), at
+     2.75-2.90 on the pages' measure: the gap to Cloudy shrinks from 0.64
+     mag to 0.03-0.18.
+  2. At A_V 2.5, C+ 0.6-1.0 of Cloudy's. CO there falls by more than a
+     factor of 10 and stays above Cloudy's.
+  3. [C I] 609 1.05-1.35 of Cloudy's, 370 0.85-1.15.
+  4. [C II] 158 up 2-10%, 1.7-1.85 of Cloudy's.
+  5. T_gas at A_V 2.5 0.75-1.05 of Cloudy's (D-408: fewer packets, colder
+     deep gas).
+  6. Within 1%: Hbeta, [O I] 63, 145 and 6300, the H2 lines. The front and
+     the crossing within 0.01 mag. D-408 found these converged at 6e6.
+
+pn150k, pn-s64 against pn-LC (D-408's 4x step, halving per factor of 4):
+
+  7. pn-ctl6 reproduces pn-LC's convergence.out rows 1-5 byte for byte.
+  8. Within 1%: Hbeta, the ionized gas's lines, [O I] 63, 145 and 6300,
+     the H2 lines. The crossing within 0.005 mag.
+  9. [C I] 609 and 370 4-12% lower and CO 2-1 and 4-3 8-20% lower (D-408
+     at 4x: -2.4 to -5.6%), away from Cloudy: CO 2-1 0.47-0.55 and 4-3
+     0.21-0.25 of Cloudy's.
+  10. [C II] 158 1-3% higher.
+  11. pn-s64 takes 4.5-8 h.
+
+Both:
+
+  12. The packets close hiipdr's carbon gaps (the turn, the deep C+, [C I])
+      and not pn150k's, whose CO and [C I] deficits are not the packet
+      count. Nothing else in either comparison moves by more than 1%.
+
+Status: Open.
