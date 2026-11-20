@@ -476,6 +476,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-474 | **Cloudy at MOCASSIN's spacing: hiipdr and pn150k with `set dr` (D-473; the user: "write the predictions into the DEVLOG and queue the two runs. When they are done record the finding in a separate artifact with the usual cloudy mocassin comparisons").** The committed Cloudy inputs as D-458 ran them, plus `set dr 18.30103` (hiipdr, 2.0e18 cm) and `set dr 16.67020` (pn150k, 4.6795e16 cm); runs/_d474; scored against D-458's static runs and the pages' MOCASSIN runs (runs/_d450 hii-LC, pn-LC). Predicted from c25's ZoneStart, which dims a zone's field by (1-e^-tau)/tau with tau from the previous zone's opacity: the zone holding the H+ front is solved with too strong a field and ends nearly ionized, so Cloudy's Hbeta rises (hiipdr +25-50%, pn150k +5-35%) and its case-B recombinations exceed Q(H); the PDR transitions move by less than a zone's A_V; no MOCASSIN-Cloudy gap closes. **Result:** both ran (29 and 40 zones, 77 s and 40 s); the front zone over-ionizes as predicted: Hbeta +54.9% (hiipdr, above the range) and +34.9% (pn150k), pn150k's case-B recombinations 1.328 Q(H), the hiipdr front 0.75 pc further out. Cloudy's AV(point) is a zone's outer edge, so at 29 zones every A_V-located quantity sat half a zone (0.05 mag) deep; at zone middles the field agrees within 5% and T_gas within 5% beyond the front. The spacing makes the front layer's lines: hiipdr's [O I] 63/145/6300 x9.2/x14.2/x11.4 (MOCASSIN's own 7.5x/10.7x/6.3x Cloudy's), pn150k's [O I] 6300 x1.49, [N II], [S II], [O II] x1.24-1.36: L-37 seen from Cloudy's side. hiipdr's crossing moves +0.164 mag (past MOCASSIN's 1.393), C+ = C does not move. No Hbeta, field or temperature gap is the spacing. Page: https://claude.ai/artifact/Wx3y1eF2Cn8SULnvB7jWS9 | Done | 2026-11-19 |
 | D-475 | **GitHub's main updated (the user: "push the changes").** pdr-photoionization pushed to main, f946652..5c49121 (D-473 and D-474, 3 commits), dry-run first, a fast-forward. docs (f946652) and h2-model (7262f67) already matched GitHub and were not pushed; neither has D-473 or D-474 yet. No tag pushed. This entry's commit is not pushed | Done | 2026-11-19 |
 | D-476 | **hiipdr and pn150k at the packet count recommended for carbon and CO (64x, 3.84e8; D-409), against Cloudy (the user: "now lets do an ideal run for hiipdr and pn150kk, using the recomended packet numbers to get CO right. Then analyse the results and see what we gain in terms of agreement with Cloudy"): plan and predictions.** hiipdr: no new run; D-466's hii-s64 is hii-LC's input at 64x on code whose results are byte-identical to production's (hii-LC = _d462/hii-B = hii-ctl), so a rerun would reproduce it. pn150k (never past 4x, D-408): pn-s64, pn-LC's input at 64x, 18 iterations, seed 1001, on D-467's R binary (HEAD's source), after pn-ctl6 (6 iterations at 1x) tests that the R binary reproduces pn-LC. Scored with the comparison pages' tool against Cloudy as a static sphere (D-458), Cloudy's A_V at zone middles (D-474). Predicted: hiipdr's carbon turn 0.45-0.60 mag deeper (gap to Cloudy 0.64 -> 0.03-0.18 mag), [C I] 609 1.69 -> 1.05-1.35 of Cloudy's; pn150k's CO 8-20% lower and [C I] 4-12% lower, away from Cloudy; Hbeta, [O I], the ionized gas and the H2 lines within 1% in both; pn-s64 4.5-8 h. Runs in runs/_d476. **Result:** hiipdr's carbon converges toward Cloudy (C+ = C 2.285 -> 2.796, Cloudy 2.921; [C I] 609 1.69 -> 1.21 of Cloudy's; at A_V 2.5 C+ 0.19 -> 0.95, T_gas 0.60 -> 0.91), its CO does not (90x Cloudy's at A_V 2.5 at both counts; CO lines 35-46x -> 45-75x, the warmer deep gas exciting them 29-123% more). pn150k moves by 4.4% at most: CO -2.9 to -4.4%, [C I] -1.4/-2.8%, away from Cloudy (CO 2-1 0.59 -> 0.56). pn150k's CO, read after every iteration, is within 0.1% over iterations 15-18. pn-ctl6 byte-identical to pn-LC; pn-s64 5:13:39. Predictions: 6 met, 4 partly, 2 missed ([C II] 158 fell on hiipdr; pn150k's carbon moved less than predicted); hiipdr's CO at depth, predicted to fall, did not. Page https://claude.ai/artifact/75xgqEfZPu4U7QcQPpjRtn | Done | 2026-11-19 |
+| D-477 | **Has resolution been tested? (the user: "Have we already investigated how resolution affects the results?") Yes, four times, all before today's physics.** D-077 (1D slab, 401 vs 801 cells, 2026-09-01): converged. D-365 (hiipdr 61^3 at 5e8, 7 ranks): the front lines are resolution-dependent ([O I] 63 9.5x -> 5.5x Cloudy, [C II] 158 1.35x -> 1.19x through its front share), and deep carbon recovered (C+ = C 2.26 -> 2.71), but packets and grid changed together. D-368 (pn150k 81^3 at 1e9, 3 ranks): radial means already converged at 41^3, CO included; per-cell maps 3-4x quieter. D-381 (hiipdr 21^3/31^3/41^3): [O I] 6300 falls 1.72x across the three uncorrected, 1.18x with the sub-cell profile (`frontLines`). Not tested: any grid since the D-366 mirror fix (hiipdr's fine run carried it), D-402/D-403, the H2 level model (v2.0) and static Cloudy; resolution at fixed tracks per cell on hiipdr; hiipdr's CO at any finer grid. D-476's 31^3 carbon at 64x (C+ = C 2.796, T_gas 16.8 K at A_V 2.5) is close to D-365's 61^3 (2.713, 17.1 K), consistent with D-365's gain being packets, not established (different code). Offered, not run: hiipdr 41^3 at 6.8e8 packets (hii-s64's tracks per cell), 14 ranks, about 5-6 h | Done | 2026-11-20 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -50378,5 +50379,76 @@ https://claude.ai/artifact/75xgqEfZPu4U7QcQPpjRtn (version 1795155542-486b),
 built by runs/_d476/page/build476.py with the comparison pages' styles.
 Figures: runs/_d476/ana/figs476.py and settlefig476.py. The CO ladder:
 nums476x.py.
+
+Status: Done.
+
+## D-477 - Has resolution been tested? (2026-11-20)
+
+The user, after D-476: "Have we already investigated how resolution affects
+the results?" Answered from the log; nothing was run.
+
+### What was tested
+
+  - **D-077 (2026-09-01), the 1D slab.** 401 against 801 cells (first cell
+    dA_V 0.005 against 0.0025): gamma_eff +3.6%, the surface T -2.9%, the
+    carbon transitions within 0.2%.
+    Converged, on a slab and on the code of that day.
+  - **D-365 (2026-09-27), hiipdr 61^3 against 31^3.** 7 ranks (all the
+    memory allows), packets doubling from 6.25e7 to 5e8, 11 iterations.
+    - The front lines depend on the cell size (L-37): the front cells'
+      [O I] 63 is 0.53x the 31^3 value for half the cell size, [O I] 63
+      9.5x -> 5.5x Cloudy's, 6300 6.8x -> 4.7x, and [C II] 158 1.35x ->
+      1.19x through its front share (a third at 31^3, falling 0.60x).
+      Neither grid resolves the front.
+    - Deep carbon recovered: C+ = C at A_V 2.26 -> 2.71 (Cloudy 2.95),
+      T_gas at A_V 2.5 12.4 -> 17.1 K. Packets and grid changed together
+      (21x the tracks per cell), so D-365 put it down to the packets as the
+      likely cause without establishing it.
+    - The H II region was not converged in 11 iterations at either grid
+      (L-40), so part of every 31^3/61^3 difference there is iteration
+      count. CO was not compared.
+  - **D-368 (2026-09-27), pn150k 81^3 against 41^3.** 3 ranks, 1e9 packets,
+    9 h 33 min. The radial means were already converged at 41^3: H+ front
+    0.1282 -> 0.1279 pc, crossing A_V 0.402 -> 0.407, [C II] 158 0.64 -> 0.65
+    of Cloudy's, [C I] unchanged, PDR T unchanged. What the fine grid bought
+    is the per-cell map, 3-4x quieter (CO's scatter about its radial profile
+    7-20% -> 3-5%).
+  - **D-381 (2026-09-28), hiipdr 21^3/31^3/41^3** at equal packets per cell,
+    read for the front lines only: uncorrected [O I] 6300 falls 1.72x across
+    the three, the sub-cell front profile leaves 1.18x (D-382's
+    `frontLines`). [O I] 63 still looks like resolution.
+  - **D-474 (2026-11-19)** is the reverse test: Cloudy at MOCASSIN's cell
+    size, which over-ionizes Cloudy's front zone.
+
+### What is not known
+
+  - **No grid finer than 31^3 (hiipdr) or 41^3 (pn150k) has run on the
+    current physics.** Since D-365/D-368: the mirror-reflection fix (D-366;
+    hiipdr's 61^3 run carried the defect, which biased the deep field by
+    8-18%), one x(X+) and charge transfer (D-402, D-403), the H2 level model
+    in production (v2.0, D-429/D-430), and Cloudy as a static sphere
+    (D-458).
+  - **Resolution at fixed tracks per cell on hiipdr.** D-365 doubled the
+    grid and raised the packets 83x together.
+  - **hiipdr's CO at any finer grid.** D-476 found MOCASSIN's CO rising more
+    steeply with depth than Cloudy's in both models; whether a part of that
+    is the cell size (about 0.1 mag of A_V per hiipdr cell, D-474) is not
+    tested.
+
+D-476's 31^3 carbon at 64x (C+ = C 2.796, T_gas 16.8 K at A_V 2.5) is close
+to D-365's 61^3 at 5e8 (2.713, 17.1 K). That is consistent with D-365's gain
+being the packets, not the grid, but the codes differ, so it is not
+established.
+
+### Offered, not run
+
+hiipdr at 41^3 with hii-s64's tracks per cell: 3.84e8 x (40/30)^2 = 6.8e8
+packets, seed 1001, hii-s64's input otherwise. 41^3 is ~36k active cells, as
+pn150k, so it fits at 14 ranks. Run time about 5-6 h, scaled from hii-s64's
+2 h 13 min by cells and crossings (an estimate). Against hii-s64 it would
+give the grid's effect at fixed sampling on carbon, CO, the CO ladder and
+the front lines. pn150k's 81^3 on the current code would take 3 ranks and
+probably over a day; D-368 found its radial means converged, so it comes
+second. Either needs predictions recorded here first and the user's word.
 
 Status: Done.
