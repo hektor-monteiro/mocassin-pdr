@@ -137,7 +137,7 @@ aesthetics. Resolved items are in section 4.
 | item | what is open | severity | entries |
 |---|---|---|---|
 | L-3 | The deep carbon turn is shallow at the production packet count, and CO is not converged | High | D-333, D-408 |
-| L-26 | The deep chemistry is Monte Carlo noise-limited per cell; past A_V 2 carbon is drawn in one of two states | High | D-351, D-365, D-405, D-408, D-411, D-469 |
+| L-26 | The deep chemistry is Monte Carlo noise-limited per cell; past A_V 2 carbon is drawn in one of two states | High | D-351, D-365, D-405, D-408, D-411, D-469, D-476 |
 | L-37 | Unresolved ionization-front cells dominate the [O I] lines | High | D-362, D-365, D-379, D-381, D-382, D-474 |
 | L-43 | Transition-zone H2 is 14-230 times Cloudy's | High | D-387, D-389, D-395, H-002, H-021, H-023 |
 | L-46 | The network has no chlorine, 25-50% of Cloudy's H2 sink in pn150k's shielded gas | High | D-399, D-400, D-401 |
@@ -309,7 +309,7 @@ symmetry-equivalent cells is 0.33-0.41 of one iteration's, as 1/sqrt(N).
 The first remedy above (accumulate the field once it has settled) is what
 this calls for, and it is still a design decision. **Registered for future
 development by the user (2026-10-15, D-411):** the design, its risks and its
-test against D-408's series are in D-409's addendum. **Built as the keyword `fieldAverage`, tested on hiipdr (D-466) and removed (D-467); the code is kept under the tag `d466-fieldaverage-reverted`.** The test repeated the packet series on the current code: C+ = C 2.236/2.516/2.718/2.792 at 1x/4x/16x/64x, with CO still +8-10% from 16x to 64x. The mean cut the per-cell scatter as its packets would: five iterations at 1x left 0.37-0.51 of 1x's. It bought about half its packets in the one-way bias: C+ = C 2.463 for five iterations at 1x (2.516 at 4x), and 2.734 for five at 8x (2.792 at 64x). It lagged wherever the model was still moving. The ionized gas, whose state at 15 iterations does not depend on the packets (1x-16x within 0.1%), ended 0.6-1.4% behind in its emission measures (Hbeta +0.6%), and CO ended 8-12% below 64x's. D-409's interim stands: 64x (2 h 13 min on hiipdr 31^3) or 16x (1 h 05 min) for runs that quote carbon or CO. **The path biasing (`pathStretch 0.5`) does not replace the packets (D-469).** At 4x it reached the carbon turn of about 12x (C+ = C 2.679) and CO within 7% of 64x, at 0.97 of 4x's time, with 1.3-1.6 times the scatter before the turn; its gain fell from about 7 times the packets at 1x to 3 at 4x. Its CO, above the packets' and falling with them, brackets the low-J lines: 64x's CO 1-0 and 2-1 are within 7% and 4% of the limit if both converge monotonically.
+test against D-408's series are in D-409's addendum. **Built as the keyword `fieldAverage`, tested on hiipdr (D-466) and removed (D-467); the code is kept under the tag `d466-fieldaverage-reverted`.** The test repeated the packet series on the current code: C+ = C 2.236/2.516/2.718/2.792 at 1x/4x/16x/64x, with CO still +8-10% from 16x to 64x. The mean cut the per-cell scatter as its packets would: five iterations at 1x left 0.37-0.51 of 1x's. It bought about half its packets in the one-way bias: C+ = C 2.463 for five iterations at 1x (2.516 at 4x), and 2.734 for five at 8x (2.792 at 64x). It lagged wherever the model was still moving. The ionized gas, whose state at 15 iterations does not depend on the packets (1x-16x within 0.1%), ended 0.6-1.4% behind in its emission measures (Hbeta +0.6%), and CO ended 8-12% below 64x's. D-409's interim stands: 64x (2 h 13 min on hiipdr 31^3) or 16x (1 h 05 min) for runs that quote carbon or CO. **The path biasing (`pathStretch 0.5`) does not replace the packets (D-469).** At 4x it reached the carbon turn of about 12x (C+ = C 2.679) and CO within 7% of 64x, at 0.97 of 4x's time, with 1.3-1.6 times the scatter before the turn; its gain fell from about 7 times the packets at 1x to 3 at 4x. Its CO, above the packets' and falling with them, brackets the low-J lines: 64x's CO 1-0 and 2-1 are within 7% and 4% of the limit if both converge monotonically. **64x against Cloudy (D-476).** At 3.84e8 packets hiipdr's C+ = C is at A_V 2.796 (Cloudy 2.921, 1x 2.285) and [C I] 609 at 1.21 of Cloudy's (1.69); its CO at A_V 2.5 is 90 times Cloudy's at both counts, and its CO lines go from 35-46 to 45-75 times Cloudy's as the deep gas warms. pn150k moves by 4.4% at most (CO -2.9 to -4.4%), and its CO, read after every iteration, is within 0.1% over iterations 15-18. The packets settle the deep carbon, not CO's distance from Cloudy.
 **D-408, the series to 64x.** hiipdr from 6e6 to 3.84e8 packets, pn150k to
 2.4e7, seed 1001, the iteration counts fixed.
 
@@ -2458,8 +2458,8 @@ Stated explicitly, because absence of a reported problem is not evidence.
     not been checked across the two codes - but the check has never been made
     (D-333).
   - **The packet count past 64x** (D-408). On hiipdr CO still moves at
-    3.84e8 packets, and where it stops is not measured. Nor is pn150k past
-    2.4e7, or a grid larger than 31^3 at these counts. Per cell, CO 1-0 at
+    3.84e8 packets, and where it stops is not measured. pn150k at 3.84e8 moves CO by
+    -2.9 to -4.4% from 6e6 (D-476); no grid larger than 31^3 has run at these counts. Per cell, CO 1-0 at
     16-19.4 pc scatters by 0.45-0.60 in ln at 16x and 64x, almost all of it
     x(CO), not falling and little of it the same cell by cell in the two
     runs; a CO map carries it as +-17% per pixel pair (D-412).
