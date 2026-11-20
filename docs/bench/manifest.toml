@@ -62,6 +62,56 @@ iterations = 18                                  # run.log: 18 "finished at" sum
 run_time = "02:28:57"                            # run.log "total run time per processor 02:28:57 (HMS)"
 date = "2026-10-21"
 
+# The best runs so far (DEVLOG D-480): the production code at the packets per cell recommended for carbon and CO
+# (64 times the default's tracks per cell, D-409, D-476), hiipdr on the finer 41^3 grid (D-478). Both ran the R binary
+# of runs/_d466/build.sh (`make PDR=1 PDRGEOM=3D all` after the other three flavours, every flavour rc=0;
+# runs/_d466/build-R.log, whose "version" line is empty, so no build_log is given), built from the source of 6e08049
+# (D-467): `git diff --quiet 6e08049 HEAD -- source Makefile dataPDR` returns 0 at the commit these pages were reduced at.
+
+[run.hii-41]
+path = "_d478/hii-41"
+inputs = "docs/bench/inputs/hii-41"
+fixture = "benchmarks/pdr/hiipdr/input"
+version = "d466-fieldaverage-reverted-1-gb1c85e1-dirty"   # run.log line 1 (the build's git describe)
+binary_md5 = "40a3931094276a127bd39f628311186b" # mocassin.new = runs/_d466/bin/mocassin.3d.R
+build = "make PDR=1 PDRGEOM=3D all"
+launch = "mpirun --mca osc ^ucx -np 14 ./mocassin.new"
+ranks = 14
+seed = 1001
+grid = "41^3, symmetricXYZ octant"
+nphotons = 683000000                             # 3.84e8 x (40/30)^2: the tracks per cell of 64x on 31^3 (D-478)
+max_iterations = 15                              # input.in maxIterateMC 15 90.
+iterations = 15                                  # run.log: 15 "finished at" summaries
+run_time = "05:18:31"                            # run.log "total run time per processor 05:18:31 (HMS)"
+date = "2026-11-20"                              # runs/_d478/hii-41/DONE "rc=0 2026-11-20 14:23:26"
+release = "production code (source of 6e08049, DEVLOG D-467)"
+built_from = "6e08049"
+built_from_check = "git diff --quiet 6e08049 HEAD -- source Makefile dataPDR: rc 0 (2026-11-20)"
+model_label = "MOCASSIN-PDR, 41^3"
+devlog = "D-478"
+
+[run.pn-s64]
+path = "_d476/pn-s64"
+inputs = "docs/bench/inputs/pn-s64"
+fixture = "benchmarks/pdr/pn150k/input"
+version = "d466-fieldaverage-reverted-1-gb1c85e1-dirty"
+binary_md5 = "40a3931094276a127bd39f628311186b"
+build = "make PDR=1 PDRGEOM=3D all"
+launch = "mpirun --mca osc ^ucx -np 14 ./mocassin.new"
+ranks = 14
+seed = 1001
+grid = "41^3, symmetricXYZ octant"
+nphotons = 384000000                             # 64 times the default (D-409, D-476)
+max_iterations = 18
+iterations = 18
+run_time = "05:13:39"
+date = "2026-11-20"                              # runs/_d476/pn-s64/DONE "rc=0 2026-11-20 03:13:57"
+release = "production code (source of 6e08049, DEVLOG D-467)"
+built_from = "6e08049"
+built_from_check = "git diff --quiet 6e08049 HEAD -- source Makefile dataPDR: rc 0 (2026-11-20)"
+model_label = "MOCASSIN-PDR, 64x packets"
+devlog = "D-476"
+
 # ---------------------------------------------------------------------------------------- references
 # Cloudy c25.00 (~/software/cloudy-c25.00), DEVLOG D-396: MOCASSIN's 1 km/s turbulence and Cloudy's
 # large H2 model; since D-458 a static sphere (`sphere static`), the runs of runs/_d458. The expanding
@@ -99,7 +149,7 @@ alignment = "A_V = A_front + A_V,ref"
 
 [product.hiipdr]
 title = "hiipdr (Bisbas et al. 2015, section 5.4)"
-run = "rel-hii31"
+run = "hii-41"                                   # the best run (D-480); rel-hii31 until then
 cloudy = "cloudy-hii"
 reference = "3dpdr-sec54"
 lineset = "hii"
@@ -107,7 +157,7 @@ h2_top = 40
 
 [product.pn150k]
 title = "150 kK planetary nebula (pn150k)"
-run = "rel-pn41"
+run = "pn-s64"                                   # the best run (D-480); rel-pn41 until then
 cloudy = "cloudy-pn"
 lineset = "pn"
 h2_top = 40

@@ -8,34 +8,44 @@ to test TORUS-3DPDR:
 - silicate grains of 0.01–0.30 μm at a dust-to-gas mass ratio of 0.0113;
 - $\zeta=5\times10^{-17}$ s⁻¹ in the UMIST normalisation ($2.3\times10^{-17}$ s⁻¹ per H atom).
 
-MOCASSIN-PDR computes one octant on $31^3$ cells, 15,204 of them active. The Cloudy
+MOCASSIN-PDR computes one octant on $41^3$ cells, 35,377 of them active. The Cloudy
 model is matched on the stellar spectrum and luminosity, the abundances, the grain
 material and size range, $A_V/N_{\mathrm H}$ and $\zeta$, with 1 km s⁻¹ turbulence, and is a static
 sphere ({devlog}`D-458`).
 
-The fixture is `benchmarks/pdr/hiipdr`. The run shown is the release run `rel-hii31`
-({doc}`index` gives its settings and provenance). The fixes made since that release leave this model
-unchanged within the Monte Carlo noise ({ref}`sec:bench-since`).
+The fixture is `benchmarks/pdr/hiipdr`. The run shown is `hii-41`, the best so far
+({devlog}`D-480`): the production code on the finest grid run, with $6.83\times10^8$ packets
+per iteration. That is as many packet tracks per cell as 64 times the default gives on the
+fixture's own $31^3$ grid, where the carbon turn has converged in the packet count
+({devlog}`D-476`, {devlog}`D-478`). {doc}`index` gives its settings and provenance, and
+{ref}`sec:bench-since` what each step from the release run changed.
 
 ## Results at a glance
 
 | Quantity | MOCASSIN-PDR | Cloudy c25.00 |
 | :--- | :--- | :--- |
-| Ionisation front (H⁺ = H), $A_V$ / radius | 0.429 / 3.79 pc | 0.446 / 3.77 pc |
-| H/H₂ transition (H = 2H₂), $A_V$ / radius | 1.39 / 9.78 pc | 1.28 / 8.97 pc |
-| C⁺ = C, $A_V$ | 2.29 | 2.93 |
-| Hβ luminosity | 9.30×10³⁶ erg s⁻¹ | 10.09×10³⁶ erg s⁻¹ |
+| Ionisation front (H⁺ = H), $A_V$ / radius | 0.447 / 3.70 pc | 0.446 / 3.77 pc |
+| H/H₂ transition (H = 2H₂), $A_V$ / radius | 1.40 / 9.63 pc | 1.28 / 8.97 pc |
+| C⁺ = C, $A_V$ | 2.80 | 2.93 |
+| Hβ luminosity | 8.75×10³⁶ erg s⁻¹ | 10.09×10³⁶ erg s⁻¹ |
 
-The ionisation front and Hβ agree: the front is 0.6% farther out in radius, at the same
-$A_V$ within 0.02 mag. Through the H II region the low-ionisation stages are more
-abundant than Cloudy's ($x(\mathrm O^+)$ 1.4–1.6 times and $x(\mathrm C^+)$ 1.5–1.8 times at
-$A_V$ 0.17–0.31, where $x(\mathrm O^{2+})$ is 0.84–0.97 times; C II] 2326 Å 1.16 times),
-while $T_e$ agrees within ±6%. The line table does not yet include the H II region's
-forbidden lines. Hβ is 0.92 of Cloudy's; compared like for like, with the same
-emissivity and the H II region's own volume, it was 0.95 before the gas–grain correction of {devlog}`D-421` ({devlog}`D-371`).
+The ionisation front is at Cloudy's $A_V$ within 0.002 mag and 1.8% nearer the star in
+radius. Hβ is 0.87 of Cloudy's.
+- **Part of that is where the grid starts its gas.** MOCASSIN makes a cell active when its
+  centre lies at or beyond the inner radius, and the whole cell is then gas. On $41^3$ the
+  inner radius falls on a row of cell centres, so along rays from the star the gas starts
+  at 0.89 pc, where Cloudy's starts at 0.97 pc. The extra dust takes ionising photons from
+  the gas. On $31^3$ the gas starts at 1.04 pc and Hβ is 0.92 of Cloudy's
+  ({devlog}`D-478`). How much of the rest is the code has not been separated. Compared like
+  for like, with the same emissivity and the H II region's own volume, Hβ was 0.95 of
+  Cloudy's before the gas–grain correction of {devlog}`D-421` ({devlog}`D-371`).
+- **The low-ionisation stages are more abundant than Cloudy's.** At $A_V$ 0.17–0.31,
+  $x(\mathrm O^+)$ is 1.16–1.25 times Cloudy's and $x(\mathrm C^+)$ 1.26–1.37 times, where
+  $x(\mathrm O^{2+})$ is 0.94–0.98 times; C II] 2326 Å is 1.10 times. $T_e$ agrees within ±5%.
+- **The line table does not yet include the H II region's forbidden lines.**
 
 The PDR is where the two codes differ:
-- **The H/H₂ transition is deeper,** at $A_V$ 1.39 against 1.28.
+- **The H/H₂ transition is deeper,** at $A_V$ 1.40 against 1.28.
   - The damping width of the pumping lines accounts for +0.21 mag. The level model
     damps each line by its upper level's total decay rate; run with Cloudy's width
     (each line's own A value), the crossing moves to $A_V$ 1.19, past Cloudy's
@@ -44,10 +54,11 @@ The PDR is where the two codes differ:
     coefficient, 0.5–0.9 of Cloudy's from 3D-PDR's per-material surface energies (the
     tabulation of {cite:t}`Rollig2013`), contributes about +0.04 mag ({devlog}`H-022`,
     {devlog}`D-394`).
-- **The C⁺/C transition is shallower,** at $A_V$ 2.29 against 2.93. This is mostly the
-  packet count: deep in the cloud few FUV packets reach a cell. With 4, 16 and 64 times
-  the packets the transition moves to 2.51, 2.72 and 2.80 ({devlog}`D-408`; {lim}`L-3`,
-  {lim}`L-26`).
+- **The C⁺/C transition is 0.13 mag shallower,** at $A_V$ 2.80 against 2.93.
+  - At the default $6\times10^6$ packets it was at 2.29. Deep in the cloud few FUV packets
+    reach a cell, so with 4, 16 and 64 times the packets it moves to 2.51, 2.72 and 2.80,
+    where it converges ({devlog}`D-408`, {devlog}`D-476`; {lim}`L-3`, {lim}`L-26`).
+  - The finer grid does not move it ({devlog}`D-478`).
 
 ## Profiles
 
@@ -56,38 +67,46 @@ The PDR is where the two codes differ:
 
 ## Reading the comparison
 
-- **Neutral oxygen lines.** [O I] 63 μm, 145 μm and 6300 Å are 6–11 times Cloudy's.
-  They come from the cells the ionisation front crosses. A front cell is thinner than
-  needed to resolve the front, so its warm, partly ionised gas fills the whole cell
-  volume and makes 92% of the model's [O I] 63 μm ({lim}`L-37`). The `frontLines`
-  keyword estimates [O I] 6300 Å with the front resolved inside the cells.
+- **Neutral oxygen lines.** [O I] 63 μm, 145 μm and 6300 Å are 6.2–8.9 times Cloudy's.
+  - They come from the cells the ionisation front crosses. A front cell is thicker than the
+    front, so its warm, partly ionised gas fills the whole cell volume and makes most of the
+    model's [O I] 63 μm ({lim}`L-37`).
+  - The lines fall as the cells shrink: on $31^3$ they are 6.4–10.9 times Cloudy's
+    ({devlog}`D-478`). Neither grid resolves the front.
+  - The `frontLines` keyword estimates [O I] 6300 Å with the front resolved inside the
+    cells: 1.09 times Cloudy's.
 - **Carbon fine-structure lines.**
-  - [C II] 158 μm is 1.66 times Cloudy's. Cloudy's own line is 22% weaker as a static sphere
-    than as an expanding one, where it was 1.29 times; its [O I] 63 μm and H₂ lines move by
-    less than 3%. {devlog}`D-458` reads this, untested, as the static sphere's doubled line
-    optical depth: [C II] 158 μm is optically thick in this PDR.
-  - [C I] 609 μm and 370 μm are 1.69 and 1.30 times Cloudy's at this packet count. They
-    fall towards Cloudy's as the packets increase, with the C⁺/C transition: to about 1.22 and
-    1.12 at 64 times the packets ({devlog}`D-408`, which measured 1.17 and 1.10 against the
-    expanding sphere, whose lines are 4% and 2% stronger).
+  - [C II] 158 μm is 1.51 times Cloudy's, against 1.61 on $31^3$, where a third of it came from
+    the front's cells ({devlog}`D-365`, {devlog}`D-478`). Cloudy's own line is 22% weaker as a
+    static sphere than as an expanding one ({devlog}`D-458`). D-458 reads this, untested, as the
+    static sphere's doubled line optical depth: [C II] 158 μm is optically thick in this PDR.
+  - [C I] 609 μm and 370 μm are 1.30 and 1.18 times Cloudy's. Their luminosities are within 2%
+    of the $31^3$ run's at the same packets per cell, so the change over Hβ, from 1.21 and 1.10,
+    is Hβ's ({devlog}`D-478`).
+- **CO.** Cloudy's listing has no CO line for this model. Against its intrinsic line list, CO 1–0
+  to 6–5 are 10–81 times Cloudy's ({devlog}`D-476`, {devlog}`D-478`).
+  - MOCASSIN's CO rises more steeply with depth than Cloudy's: it is 0.27 of Cloudy's at $A_V$ 1.0
+    and 89 times it at 2.5.
+  - Neither more packets nor smaller cells changes this. The cause is not known.
 - **H₂ lines.** Of Cloudy's 40 strongest H₂ lines:
-  - the ortho lines (odd $J$) are 0.71–0.80 of Cloudy's;
-  - the para lines are 0.97–1.10.
+  - the ortho lines (odd $J$) are 0.73–0.83 of Cloudy's;
+  - the para lines are 1.00–1.14.
 
   The split by spin is the damping width of the pumping lines: run with Cloudy's width,
   every line falls to about half of Cloudy's, ortho 0.46–0.57 and para 0.50–0.54
-  ({devlog}`H-026`, {lim}`L-56`; measured against the expanding sphere, whose H₂ lines are
-  within 3% of the static one's). The rotational lines carry a further caveat: in
-  95–119 molecular cells per run the PDR heating held by the last temperature solve is
-  more than 3 times what the finished model rebuilds, so treat them as unconverged
+  ({devlog}`H-026`, {lim}`L-56`; measured on an earlier run against the expanding sphere,
+  whose H₂ lines are within 3% of the static one's). The rotational lines carry a further
+  caveat: in 95–119 molecular cells per run the PDR heating held by the last temperature
+  solve was more than 3 times what the finished model rebuilds, so treat them as unconverged
   ({lim}`L-55`).
-- **The PDR's temperature.** The gas is 1.02–1.05 times Cloudy's temperature in the atomic
-  PDR ($A_V$ 0.5–1.0) and 0.81–0.88 times it from $A_V$ 1.3 to 2.2 (20–37 K against Cloudy's 24–42 K).
-  As a static sphere Cloudy's atomic PDR is 4–5% warmer than as an expanding one
-  ({devlog}`D-458`).
-- **The deep gas.** Beyond $A_V\approx2$ few FUV packets reach a cell in one iteration,
-  so the temperatures and abundances there carry Monte Carlo noise. The percentile bands
-  widen accordingly ({lim}`L-26`).
+- **The PDR's temperature.** The gas is 1.04–1.07 times Cloudy's temperature in the atomic
+  PDR ($A_V$ 0.5–1.0), 0.83–0.89 times it from $A_V$ 1.3 to 2.2 (20–39 K against Cloudy's
+  23–43 K), and 0.87–0.95 times it from 2.2 to 2.9. As a static sphere Cloudy's atomic PDR is
+  4–5% warmer than as an expanding one ({devlog}`D-458`).
+- **The deep gas.** Beyond $A_V\approx2$ few FUV packets reach a cell in one iteration, so
+  the temperatures and abundances there carry Monte Carlo noise; at 64 times the default's
+  tracks per cell it is about an eighth of the default's. The percentile bands show what is
+  left ({lim}`L-26`).
 - **Comparison with standalone 3D-PDR.** The standalone 3D-PDR model of this cloud is
   `benchmarks/pdr/baseline3dpdr/sec54.pdr.fin`. It takes its field from an external
   isotropic illumination attenuated along rays, so it is a reference for the chemistry

@@ -13,7 +13,7 @@ Status as of D-431, 2026-10-21: release `pdr-coupling-v2.0` (D-429, D-430)
 and this page's audit. Reference models: the 150 kK PN (`pn150k`, 41^3,
 n_H = 1000, MRN graphite) and the H II region and PDR of Bisbas et al. (2015)
 section 5.4 (`hiipdr`, 31^3, n_H = 100, silicate), each against Cloudy c25.00
-on a matched input.
+on a matched input. The best runs against Cloudy, shown in docs/benchmarks, are hii-41 (41^3, 6.83e8 packets) and pn-s64 (3.84e8 packets) since D-480.
 
 **How this page is organised.** Section 3 holds only what is open. Everything
 resolved, with the measurement that closed it, is in section 4. An item keeps

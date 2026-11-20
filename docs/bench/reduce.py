@@ -719,10 +719,12 @@ def reduce_product(name, man, outroot):
     # runcard.json
     rc = runcard(run, rman, d, extent)
     rc.update({'product': name, 'title': p['title'], 'run': p['run'],
-               'release': man['meta'].get('release'), 'release_commit': man['meta'].get('release_commit'),
-               'built_from': man['meta'].get('built_from'), 'built_from_check': man['meta'].get('built_from_check'),
+               # a run may name its own build (D-480: the best runs are later than the release)
+               'release': rman.get('release', man['meta'].get('release')), 'release_commit': man['meta'].get('release_commit'),
+               'built_from': rman.get('built_from', man['meta'].get('built_from')),
+               'built_from_check': rman.get('built_from_check', man['meta'].get('built_from_check')),
                'cloudy': dict(cref, zones=int(len(c['AV'])), name=p['cloudy']),
-               'model_label': 'MOCASSIN-PDR ' + str(man['meta'].get('release', '')),
+               'model_label': rman.get('model_label', 'MOCASSIN-PDR ' + str(man['meta'].get('release', ''))),
                'cloudy_label': cref.get('code', 'Cloudy')})
     write_json(os.path.join(out, 'runcard.json'), rc)
 

@@ -6,7 +6,7 @@ The benchmark pages compare MOCASSIN-PDR with independent codes on fixed models:
 | :--- | :--- | :--- |
 | {doc}`lexington` | The four photoionised nebulae of the Lexington 2000 workshop, two H II regions and two planetary nebulae, gas only, $13^3$ cells each | the seven codes of {cite:t}`Ercolano2003`, Tables 4–7 |
 | {doc}`dust-1d` | Three spherical dust shells around a 2,500 K star, dust only (Draine & Lee silicate), $\tau(1\,\mu\mathrm{m})=1$, 10, 100 | DUSTY 2.01 and MOCASSIN 2005, Fig. 1 of {cite:t}`Ercolano2005` |
-| {doc}`hiipdr` | The H II region and PDR of {cite:t}`Bisbas2015`, §5.4: a 40 kK star in gas of $n_{\mathrm H}=100$ cm⁻³ with silicate grains, $31^3$ cells | Cloudy c25.00, and standalone 3D-PDR |
+| {doc}`hiipdr` | The H II region and PDR of {cite:t}`Bisbas2015`, §5.4: a 40 kK star in gas of $n_{\mathrm H}=100$ cm⁻³ with silicate grains, $41^3$ cells | Cloudy c25.00, and standalone 3D-PDR |
 | {doc}`pn150k` | A 150 kK planetary nebula, $n_{\mathrm H}=10^3$ cm⁻³, MRN graphite grains, $41^3$ cells | Cloudy c25.00 |
 
 The 2D dust discs of {cite:t}`Pascucci2004` wait for that benchmark's data files ({doc}`dust-1d`
@@ -40,48 +40,61 @@ The conventions that matter:
   for the ionisation front); $A_\mathrm{front}$, the smallest $A_V$ of the cells with
   $x(\mathrm H^+)<0.3$ and the dotted line in the figures, places the bins.
 
-At fixed radius MOCASSIN's $A_V$ is lower than Cloudy's: by 1–4% in `hiipdr` (mostly a
-constant 0.02–0.03 mag offset from the cell discretisation of the inner cavity) and by
-3–4.5% in `pn150k`. Offsets measured in $A_V$ and in radius therefore differ, and the
-profiles, compared at equal $A_V$, carry this shift.
+At fixed radius MOCASSIN's $A_V$ agrees with Cloudy's within 0.003 mag in the median in `hiipdr`
+and is about 3% lower in `pn150k`.
+
+That `hiipdr` agreement depends on the grid. A cell is gas when its centre lies at or beyond the
+inner radius, so where the gas starts depends on how the inner radius falls among the cell
+centres. On $41^3$ it starts at 0.89 pc against Cloudy's 0.97 pc; on $31^3$ it starts at 1.04 pc,
+and $A_V$ there was 0.02–0.03 mag lower than Cloudy's ({devlog}`D-478`). Offsets measured in $A_V$
+and in radius therefore differ, and the profiles, compared at equal $A_V$, carry this shift.
 
 Cells MOCASSIN flags and leaves out of the line emission (`lgBlack`: a cell whose thermal
 balance was not reached or reached 30,000 K, or whose ionisation balance failed) are excluded from the statistics and counted on each page.
 
 ## The runs
 
-The MOCASSIN results are the release runs of `pdr-coupling-v2.0` ({devlog}`D-429`,
-{devlog}`D-430`); releases `pdr-coupling-v2.0.1` and `pdr-coupling-v2.0.2` compute exactly the same
-for a `pdr` run ({devlog}`D-438`), apart from `SED.out` in v2.0.2 ({devlog}`D-441`), which these
-pages do not use:
+The MOCASSIN results are the best runs so far ({devlog}`D-480`), and these pages move to each new
+best run when it supersedes them. Both are the production code, built from the source of
+commit `6e08049` ({devlog}`D-467`):
 
-- **Build.** The binary was built at commit `c1ea374`, whose `source/`, `Makefile` and
-  `dataPDR/` are identical to the release commit `53c17eb`. It is the 3D build,
-  `make PDR=1 PDRGEOM=3D all`.
-- **Run settings.** 14 MPI ranks, `randomSeed 1001` and 6×10⁶ packets per iteration.
-  `hiipdr` ran 15 iterations and `pn150k` 18. `convTotals 1.e-6` makes the run use every
-  iteration of `maxIterateMC`, so the two models were compared at fixed iteration counts.
-- **Inputs.** Each run's exact input is committed in `docs/bench/inputs/`, including
-  `pn150k`'s abundance file with the trace elements set to zero.
-- **Convergence.** At the end the largest change of the model-integrated quantities over
-  the last three iterations was:
-  - 2.04% in `hiipdr` (the Ne⁺ emission measure; 2.35% and 2.60% in the two iterations
-    before), just above the default stopping tolerance of 2%, so at the default the run
-    would not yet have stopped;
-  - 1.55% in `pn150k` (the H⁰-weighted temperature), within it.
+- **Build.** The 3D build, `make PDR=1 PDRGEOM=3D all`, after the other three flavours, each
+  with rc 0 (binary md5 `40a39310`). `source/`, `Makefile` and `dataPDR/` are unchanged from
+  `6e08049` at the commit these pages were reduced at.
+- **Run settings.** 14 MPI ranks, `randomSeed 1001`. `convTotals 1.e-6` makes the run use every
+  iteration of `maxIterateMC`, so the models are compared at fixed iteration counts.
+  - `hiipdr` (`hii-41`): $41^3$ cells and $6.83\times10^8$ packets per iteration, 15 iterations,
+    5 h 19 min.
+  - `pn150k` (`pn-s64`): $41^3$ cells and $3.84\times10^8$ packets, 18 iterations, 5 h 14 min.
+
+  Each is 64 times the default's packet tracks per cell, the count recommended for carbon and
+  CO ({devlog}`D-409`, {devlog}`D-476`). On `hiipdr` the packets were scaled by $(40/30)^2$ for
+  the finer grid ({devlog}`D-478`).
+- **Inputs.** Each run's exact input is committed in `docs/bench/inputs/` (`hii-41`, `pn-s64`),
+  including `pn150k`'s abundance file with the trace elements set to zero.
+- **Convergence.** At the end the largest change of the model-integrated quantities over the
+  last three iterations was:
+  - 1.73% in `hiipdr` (the O⁺ emission measure; 2.29% and 3.07% in the two iterations before),
+    within the default stopping tolerance of 2%;
+  - 0.54% in `pn150k` (He⁺), within it.
+
+Until {devlog}`D-480` these pages showed the release runs of `pdr-coupling-v2.0`, `rel-hii31` and
+`rel-pn41` ({devlog}`D-429`, {devlog}`D-430`). They ran at $6\times10^6$ packets, on $31^3$ and
+$41^3$ cells, and their inputs and manifest entries are kept.
 
 The Cloudy models are the {devlog}`D-458` runs of Cloudy c25.00: the inputs of {devlog}`D-396`
 with `sphere static`. The committed inputs match the physics commands of those runs exactly;
 `reduce.py --check-cloudy` verifies this.
 
 (sec:bench-since)=
-### Since the release
+### From the release runs to these
 
-Two fixes made after `pdr-coupling-v2.0.2` change what these models compute: the collisional
-excitation of H I is emitted as well as cooled ({devlog}`D-447`), and a Q file's largest grain and
-the charge transfer of the heavy elements' higher stages are handled correctly ({devlog}`D-450`).
-The pages still show the release runs. {devlog}`D-451` reran both models on the code with these
-fixes, with the same seed, packets, iterations and ranks:
+Four steps separate the release runs from the runs shown.
+
+**Two fixes made after `pdr-coupling-v2.0.2`.** The collisional excitation of H I is emitted
+as well as cooled ({devlog}`D-447`). A Q file's largest grain, and the charge transfer of the
+heavy elements' higher stages, are handled correctly ({devlog}`D-450`). {devlog}`D-451` reran both
+models on the code with these fixes, with the same seed, packets, iterations and ranks:
 
 - **`hiipdr`** is unchanged within the Monte Carlo noise: H$\beta$ ×0.999, the line ratios
   within 0.5%, and the H/H₂ and C⁺/C transitions where they were.
@@ -91,12 +104,29 @@ fixes, with the same seed, packets, iterations and ranks:
   - the H/H₂ transition moves from $A_V$ 0.393 to 0.419 (Cloudy: 0.362);
   - the gas at $A_V$ 0.20, 0.30 and 0.65 is 13%, 4% and 3% warmer;
   - H₂ 1-0 S(1)/H$\beta$ rises by 10%;
-  - [C I] 609 μm and CO 2-1 fall to 0.81 and 0.71 of the values shown.
+  - [C I] 609 μm and CO 2-1 fall to 0.81 and 0.71 of the release run's.
 
-A third change moves the escaping lines out of `SED.out` into `SEDlines.out` ({devlog}`D-454`).
+**A third change** moves the escaping lines out of `SED.out` into `SEDlines.out` ({devlog}`D-454`).
 It changes no other output: `hiipdr` rerun with it matches the {devlog}`D-451` run byte for byte
 in every file but `SED.out`. No page here reads a gas model's `SED.out`, and the dust shells of
 {doc}`dust-1d` emit no lines.
+
+**64 times the packets** ({devlog}`D-476`):
+- On `hiipdr` the C⁺/C transition moves from $A_V$ 2.29 to 2.80 (Cloudy 2.93), the gas at
+  $A_V$ 2.5 warms from 11 to 17 K, and [C I] 609 μm falls from 1.69 to 1.21 times Cloudy's.
+  The ionised gas, Hβ and the H/H₂ transition do not move.
+- `pn150k` moves by 4.4% at most.
+
+**The finer grid on `hiipdr`**, $41^3$ for $31^3$ at the same packet tracks per cell
+({devlog}`D-478`):
+- The lines of the ionisation front fall with the cell: [O I] 63 μm by 18% and [C II] 158 μm by
+  6% over Hβ.
+- The carbon turn, the PDR's temperatures and CO do not move.
+- Hβ falls 5.7% and the front moves 0.11 pc inward. This matches where each grid starts its gas,
+  0.89 pc on $41^3$ and 1.04 pc on $31^3$ against Cloudy's 0.97 pc, but is not yet separated
+  from the cells' effect.
+
+The same `pn150k` model on $61^3$ cells is running ({devlog}`D-478`).
 
 ## How the pages are made
 
@@ -110,16 +140,19 @@ MOCASSIN, rebuilds them from committed data:
    reproduced byte for byte.
 2. `docs/bench/plots.py` draws the figures from those files when the site is built.
 
-To reproduce a run, build the release and run the committed input:
+To reproduce a run, build the code it ran and run the committed input:
 
 ```bash
-cp -r docs/bench/inputs/rel-hii31 /tmp/rel-hii31-input   # before checking out: v2.0 has no docs/
-git checkout pdr-coupling-v2.0
-make clean && make PDR=1 PDRGEOM=3D PREFIX=$HOME/.local/mocassin-v2.0 install
-mkdir -p myrun/output && cp -r /tmp/rel-hii31-input myrun/input
+cp -r docs/bench/inputs/hii-41 /tmp/hii-41-input
+git checkout f74455d          # D-467: source/, Makefile and dataPDR/ as at 6e08049
+make clean && make PDR=1 PDRGEOM=3D PREFIX=$HOME/.local/mocassin-d467 install
+mkdir -p myrun/output && cp -r /tmp/hii-41-input myrun/input
 # delete the pdrDataDir line from myrun/input/input.in
-cd myrun && mpirun -np 14 $HOME/.local/mocassin-v2.0/bin/mocassin
+cd myrun && mpirun -np 14 $HOME/.local/mocassin-d467/bin/mocassin
 ```
+
+The release runs reproduce the same way from `docs/bench/inputs/rel-hii31` and `rel-pn41` on
+`git checkout pdr-coupling-v2.0`, which has no `docs/`, so copy the input first.
 
 With the same seed, rank count, compiler and machine the run reproduces the published
 one exactly; elsewhere it differs at the level of the Monte Carlo noise.
