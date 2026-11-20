@@ -478,6 +478,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-476 | **hiipdr and pn150k at the packet count recommended for carbon and CO (64x, 3.84e8; D-409), against Cloudy (the user: "now lets do an ideal run for hiipdr and pn150kk, using the recomended packet numbers to get CO right. Then analyse the results and see what we gain in terms of agreement with Cloudy"): plan and predictions.** hiipdr: no new run; D-466's hii-s64 is hii-LC's input at 64x on code whose results are byte-identical to production's (hii-LC = _d462/hii-B = hii-ctl), so a rerun would reproduce it. pn150k (never past 4x, D-408): pn-s64, pn-LC's input at 64x, 18 iterations, seed 1001, on D-467's R binary (HEAD's source), after pn-ctl6 (6 iterations at 1x) tests that the R binary reproduces pn-LC. Scored with the comparison pages' tool against Cloudy as a static sphere (D-458), Cloudy's A_V at zone middles (D-474). Predicted: hiipdr's carbon turn 0.45-0.60 mag deeper (gap to Cloudy 0.64 -> 0.03-0.18 mag), [C I] 609 1.69 -> 1.05-1.35 of Cloudy's; pn150k's CO 8-20% lower and [C I] 4-12% lower, away from Cloudy; Hbeta, [O I], the ionized gas and the H2 lines within 1% in both; pn-s64 4.5-8 h. Runs in runs/_d476. **Result:** hiipdr's carbon converges toward Cloudy (C+ = C 2.285 -> 2.796, Cloudy 2.921; [C I] 609 1.69 -> 1.21 of Cloudy's; at A_V 2.5 C+ 0.19 -> 0.95, T_gas 0.60 -> 0.91), its CO does not (90x Cloudy's at A_V 2.5 at both counts; CO lines 35-46x -> 45-75x, the warmer deep gas exciting them 29-123% more). pn150k moves by 4.4% at most: CO -2.9 to -4.4%, [C I] -1.4/-2.8%, away from Cloudy (CO 2-1 0.59 -> 0.56). pn150k's CO, read after every iteration, is within 0.1% over iterations 15-18. pn-ctl6 byte-identical to pn-LC; pn-s64 5:13:39. Predictions: 6 met, 4 partly, 2 missed ([C II] 158 fell on hiipdr; pn150k's carbon moved less than predicted); hiipdr's CO at depth, predicted to fall, did not. Page https://claude.ai/artifact/75xgqEfZPu4U7QcQPpjRtn | Done | 2026-11-19 |
 | D-477 | **Has resolution been tested? (the user: "Have we already investigated how resolution affects the results?") Yes, four times, all before today's physics.** D-077 (1D slab, 401 vs 801 cells, 2026-09-01): converged. D-365 (hiipdr 61^3 at 5e8, 7 ranks): the front lines are resolution-dependent ([O I] 63 9.5x -> 5.5x Cloudy, [C II] 158 1.35x -> 1.19x through its front share), and deep carbon recovered (C+ = C 2.26 -> 2.71), but packets and grid changed together. D-368 (pn150k 81^3 at 1e9, 3 ranks): radial means already converged at 41^3, CO included; per-cell maps 3-4x quieter. D-381 (hiipdr 21^3/31^3/41^3): [O I] 6300 falls 1.72x across the three uncorrected, 1.18x with the sub-cell profile (`frontLines`). Not tested: any grid since the D-366 mirror fix (hiipdr's fine run carried it), D-402/D-403, the H2 level model (v2.0) and static Cloudy; resolution at fixed tracks per cell on hiipdr; hiipdr's CO at any finer grid. D-476's 31^3 carbon at 64x (C+ = C 2.796, T_gas 16.8 K at A_V 2.5) is close to D-365's 61^3 (2.713, 17.1 K), consistent with D-365's gain being packets, not established (different code). Offered, not run: hiipdr 41^3 at 6.8e8 packets (hii-s64's tracks per cell), 14 ranks, about 5-6 h | Done | 2026-11-20 |
 | D-478 | **The grid's effect on the current code, at fixed tracks per cell (the user: "run the two models on the finner grids so we can establish its effect with current code"; chose hiipdr 41^3 + pn150k 61^3 when asked, D-477).** hii-41: hii-s64's input on 41^3 at 6.83e8 packets (3.84e8 x (40/30)^2), 14 ranks, ~5 h. pn-61: pn-s64's input on 61^3 at 8.64e8 (x (60/40)^2), 5 ranks (the memory limit), ~2 days. Same binary (md5 40a39310), seed 1001, 15 and 18 iterations; per-iteration copies of both. Predicted: hiipdr's front lines fall with the cell ([O I] 6300 uncorrected -10 to -25%, [O I] 63 -10 to -30%, corrected 6300 within 10%, [C II] 158 -3 to -12%) while its deep carbon holds (C+ = C within 0.10 mag of 2.796) and its CO stays over 20x Cloudy's in every line 1-0..6-5; pn150k's radial structure, carbon, CO and H2 lines within 1-6%, with its uncorrected [O I] 6300 -5 to -20%; runs in runs/_d478 **hii-41 (5:18:31, rc 0):** front lines fall ([O I] 63 -18%, [C II] 158 -6%), deep carbon and T hold (C+ = C 2.800), CO moves away from Cloudy (+7.5-10%) and settles (+-0.4% over iterations 9-15); but Hbeta -5.7% and the front 0.11 pc inward, consistent with the grid's inner edge (0.89 pc at 41^3 against 1.04 at 31^3, Rin 0.972; the cell is active when its centre is at r >= Rin), not yet established - a two-run 41^3 test moving only the edge proposed; predictions 1-8: 4 met, 3 partly, 1 mostly missed; pn-61 running | Open | 2026-11-20 |
+| D-479 | **hiipdr Against Cloudy version 34 (https://claude.ai/artifact/PBCP2hf3SzMMn5t6PYLDtx, version id 1795209352-7a0b): the model on the 41^3 grid (the user: "while you wait, update the hiipdr artifact with the higher resolution run").** A new first section sets hii-LC (31^3, this page's model), hii-s64 (31^3 at 64x) and hii-41 (41^3, D-478) beside Cloudy as a static sphere: run and transition table, lines over Hbeta with the 41/31 ratio over Hbeta and in luminosity, four Roellig panels, and the inner-edge table (where each grid starts its gas, with D-381's Hbeta). The header, the headline numbers and the meta line say what 41^3 gives; 58 section references move down by one. The page's own model stays hii-LC, as version 30 kept it; built from version 33 as published by runs/_d478/page/build_hii34.py | Done | 2026-11-20 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -50687,3 +50688,61 @@ column. Their L/Hbeta ratios carry Hbeta's 5.7%.
   8. **Met.** Total CO moved -0.66/+0.16/+0.60% over iterations 13-15.
 
 Status: Open (pn-61 running; predictions 9-13 pending).
+
+## D-479 - hiipdr Against Cloudy, version 34: the 41^3 grid (2026-11-20)
+
+The user, while pn-61 runs: "while you wait, update the hiipdr artifact with
+the higher resolution run". The artifact is **hiipdr Against Cloudy**
+(https://claude.ai/artifact/PBCP2hf3SzMMn5t6PYLDtx), at version 33 since
+D-458. The live version (1793647659-a113) was read and equals
+runs/_d458/pages_wip/hiipdr-against-cloudy.v33.html apart from the publish
+wrapper.
+
+**What version 34 is.** runs/_d478/page/build_hii34.py starts from version
+33 and writes hiipdr-against-cloudy.v34.html beside it. Published at
+about 18:15 as the artifact's 35th publish (version id 1795209352-7a0b).
+
+- **The page's own model stays runs/_d450/hii-LC** (31^3, default
+  packets), as version 30 kept it when it added the 64x runs.
+  - The 41^3 run is one grid, with an H II region that moved for a reason
+    not yet separated from the cells (D-478).
+  - Rebuilding every current-state section on it would need version 32's
+    whole builder chain.
+- **A new first section** (id `finer-grid`) sets three MOCASSIN runs beside
+  Cloudy as a static sphere: hii-LC, hii-s64 (31^3 at 64x, D-466/D-476) and
+  hii-41 (D-478). It holds:
+  - a run and transition table: cells, packets, tracks, run time, where the
+    gas starts, Hbeta, the front in pc and A_V, the crossing, C+ = C, T_gas
+    at five depths, and CO over Cloudy's at three;
+  - a line table: every line over Hbeta for the three runs and Cloudy, the
+    41/31 ratio over Hbeta and in luminosity, and each over Cloudy's. It
+    covers the corrected [O I] 6300, the CO ladder and four H2 lines;
+  - the four Roellig panels from figs478.py: 41^3 solid, 31^3 at 64x
+    dotted, Cloudy dashed;
+  - five findings. The front's lines fall with the cell; the deep gas holds;
+    CO moves away from Cloudy and has settled; the H II region follows the
+    inner edge, with the attribution not established and the two-run test
+    proposed; and the H2 lines;
+  - the inner-edge table: 21^3, 31^3 and 41^3 with whether Rin falls on a
+    row of centres, where the gas starts (ray cast), and Hbeta on the
+    production code and on D-381's.
+- **Elsewhere on the page:**
+  - the header says what 41^3 gives;
+  - the four headline numbers each carry their 41^3 value (front 3.70,
+    crossing 1.40, T within 1%, C+ = C 2.80);
+  - the meta line names the 41^3 and 64x runs;
+  - "[O I] 63 7.5x" gains "(6.2x on the 41^3 grid)".
+- **Ordinals.** 58 section references moved down by one, and "the first two
+  sections" became "the first three". "From the second on" (twice) became
+  "from the third on", and one sentence of bare ordinals was shifted by
+  hand. The cross-page "H2 Lines in MOCASSIN, first section" was restored.
+  Version 28's quoted "data of the second ... solve of the first" is a quote
+  and was left.
+- **Two CSS rules added:** numbers right-aligned in tables, and changes of
+  more than 5% in bold ink. The comparison pages had neither.
+- **Checked** in a headless Chrome render of the new section: the tables
+  scroll in their own containers, and the figures open in the zoom viewer.
+  Run times are rounded to the nearest minute: 44 min, 2 h 13 min and
+  5 h 19 min.
+
+Status: Done.
