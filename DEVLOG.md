@@ -477,6 +477,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-475 | **GitHub's main updated (the user: "push the changes").** pdr-photoionization pushed to main, f946652..5c49121 (D-473 and D-474, 3 commits), dry-run first, a fast-forward. docs (f946652) and h2-model (7262f67) already matched GitHub and were not pushed; neither has D-473 or D-474 yet. No tag pushed. This entry's commit is not pushed | Done | 2026-11-19 |
 | D-476 | **hiipdr and pn150k at the packet count recommended for carbon and CO (64x, 3.84e8; D-409), against Cloudy (the user: "now lets do an ideal run for hiipdr and pn150kk, using the recomended packet numbers to get CO right. Then analyse the results and see what we gain in terms of agreement with Cloudy"): plan and predictions.** hiipdr: no new run; D-466's hii-s64 is hii-LC's input at 64x on code whose results are byte-identical to production's (hii-LC = _d462/hii-B = hii-ctl), so a rerun would reproduce it. pn150k (never past 4x, D-408): pn-s64, pn-LC's input at 64x, 18 iterations, seed 1001, on D-467's R binary (HEAD's source), after pn-ctl6 (6 iterations at 1x) tests that the R binary reproduces pn-LC. Scored with the comparison pages' tool against Cloudy as a static sphere (D-458), Cloudy's A_V at zone middles (D-474). Predicted: hiipdr's carbon turn 0.45-0.60 mag deeper (gap to Cloudy 0.64 -> 0.03-0.18 mag), [C I] 609 1.69 -> 1.05-1.35 of Cloudy's; pn150k's CO 8-20% lower and [C I] 4-12% lower, away from Cloudy; Hbeta, [O I], the ionized gas and the H2 lines within 1% in both; pn-s64 4.5-8 h. Runs in runs/_d476. **Result:** hiipdr's carbon converges toward Cloudy (C+ = C 2.285 -> 2.796, Cloudy 2.921; [C I] 609 1.69 -> 1.21 of Cloudy's; at A_V 2.5 C+ 0.19 -> 0.95, T_gas 0.60 -> 0.91), its CO does not (90x Cloudy's at A_V 2.5 at both counts; CO lines 35-46x -> 45-75x, the warmer deep gas exciting them 29-123% more). pn150k moves by 4.4% at most: CO -2.9 to -4.4%, [C I] -1.4/-2.8%, away from Cloudy (CO 2-1 0.59 -> 0.56). pn150k's CO, read after every iteration, is within 0.1% over iterations 15-18. pn-ctl6 byte-identical to pn-LC; pn-s64 5:13:39. Predictions: 6 met, 4 partly, 2 missed ([C II] 158 fell on hiipdr; pn150k's carbon moved less than predicted); hiipdr's CO at depth, predicted to fall, did not. Page https://claude.ai/artifact/75xgqEfZPu4U7QcQPpjRtn | Done | 2026-11-19 |
 | D-477 | **Has resolution been tested? (the user: "Have we already investigated how resolution affects the results?") Yes, four times, all before today's physics.** D-077 (1D slab, 401 vs 801 cells, 2026-09-01): converged. D-365 (hiipdr 61^3 at 5e8, 7 ranks): the front lines are resolution-dependent ([O I] 63 9.5x -> 5.5x Cloudy, [C II] 158 1.35x -> 1.19x through its front share), and deep carbon recovered (C+ = C 2.26 -> 2.71), but packets and grid changed together. D-368 (pn150k 81^3 at 1e9, 3 ranks): radial means already converged at 41^3, CO included; per-cell maps 3-4x quieter. D-381 (hiipdr 21^3/31^3/41^3): [O I] 6300 falls 1.72x across the three uncorrected, 1.18x with the sub-cell profile (`frontLines`). Not tested: any grid since the D-366 mirror fix (hiipdr's fine run carried it), D-402/D-403, the H2 level model (v2.0) and static Cloudy; resolution at fixed tracks per cell on hiipdr; hiipdr's CO at any finer grid. D-476's 31^3 carbon at 64x (C+ = C 2.796, T_gas 16.8 K at A_V 2.5) is close to D-365's 61^3 (2.713, 17.1 K), consistent with D-365's gain being packets, not established (different code). Offered, not run: hiipdr 41^3 at 6.8e8 packets (hii-s64's tracks per cell), 14 ranks, about 5-6 h | Done | 2026-11-20 |
+| D-478 | **The grid's effect on the current code, at fixed tracks per cell (the user: "run the two models on the finner grids so we can establish its effect with current code"; chose hiipdr 41^3 + pn150k 61^3 when asked, D-477).** hii-41: hii-s64's input on 41^3 at 6.83e8 packets (3.84e8 x (40/30)^2), 14 ranks, ~5 h. pn-61: pn-s64's input on 61^3 at 8.64e8 (x (60/40)^2), 5 ranks (the memory limit), ~2 days. Same binary (md5 40a39310), seed 1001, 15 and 18 iterations; per-iteration copies of both. Predicted: hiipdr's front lines fall with the cell ([O I] 6300 uncorrected -10 to -25%, [O I] 63 -10 to -30%, corrected 6300 within 10%, [C II] 158 -3 to -12%) while its deep carbon holds (C+ = C within 0.10 mag of 2.796) and its CO stays over 20x Cloudy's in every line 1-0..6-5; pn150k's radial structure, carbon, CO and H2 lines within 1-6%, with its uncorrected [O I] 6300 -5 to -20%; runs in runs/_d478 | Planned | 2026-11-20 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -50452,3 +50453,109 @@ probably over a day; D-368 found its radial means converged, so it comes
 second. Either needs predictions recorded here first and the user's word.
 
 Status: Done.
+
+## D-478 - The grid's effect on the current code: plan and predictions (2026-11-20)
+
+The user, after D-477: "run the two models on the finner grids so we can
+establish its effect with current code". Asked which grids (AskUserQuestion,
+with the costs below), the user chose **hiipdr 41^3 + pn150k 61^3**. hiipdr
+61^3 can follow if 41^3 shows an effect.
+
+### Why these grids, and what they cost
+
+Measured from the D-466 and D-476 logs, the current code's time splits into
+the PDR cell loop, the rest of the per-cell work (gas balance and output),
+and the transport. hii-LC/hii-s64 at 31^3 on 14 ranks: 21/26 min of cell loop,
+~22 min of other work, 1.3 min of transport per 6e6 packets. pn-LC/pn-s64 at
+41^3: 110-112 min, ~57 min, 2.3 min. The cell work scales as cells/ranks and
+the transport as packets x cell crossings/ranks. Memory follows D-370's
+0.47 GB + 38 kB per active cell per rank: pn-s64 (35,384 cells, 14 ranks)
+peaked at 25.1 GB against the 25.4 it predicts.
+
+    run      grid   active    ranks  GB/rank  packets   estimate
+    hii-41   41^3   35,377    14     1.81     6.83e8    ~5 h
+    pn-61    61^3   ~118k     5      ~4.95    8.64e8    ~2 days
+    (pn 81^3          ~271k   2      ~10.8    1.54e9    ~12 days, not run)
+
+At 6 ranks pn-61 would need ~29.7 GB, too close to the ~31 GB the machine
+can give a run. D-477's "pn150k 81^3 probably over a day" was low by an
+order of magnitude: at 81^3 only 2 ranks fit, and the cell work has grown
+since D-368 (the H2 level model).
+
+### Design
+
+Only the grid changes. Each run is its 64x reference's input with nx/ny/nz
+and nPhotons changed; everything else is byte-identical (`diff -rq`).
+
+  - **Same binary.** runs/_d478/bin/mocassin.3d.R, md5 40a39310, which built
+    hii-s64 and pn-s64. `git diff 6e08049 HEAD -- source Makefile tools` is
+    empty, so it is HEAD's code.
+  - **Same tracks per cell.** These scale as packets x cell size^2 (D-365),
+    so the packets rise as (40/30)^2 and (60/40)^2: 3.84e8 -> 6.83e8 (hiipdr)
+    and 3.84e8 -> 8.64e8 (pn150k). The per-cell sampling then matches the 64x
+    runs, which D-476 compared against Cloudy. For hiipdr this matters most:
+    its deep carbon moved 0.07 mag from 16x to 64x.
+  - **Same iterations.** 15 (hiipdr) and 18 (pn150k), fixed (`convTotals
+    1.e-6`), seed 1001.
+  - **Per-iteration copies of both** (runs/_d478/snap.sh, D-476's copier
+    with the run as an argument). A finer grid may relax more slowly (L-40),
+    so the copies separate the grid's effect from iteration count. hiipdr's
+    copies also give the CO-per-iteration record D-476 lacked for hiipdr.
+    Disk: about 4 GB (hii-41) and 16 GB (pn-61), with 76 GB free.
+  - **Queue.** runs/_d478/queue.sh under systemd-run: hii-41 (14 ranks,
+    timeout 12 h), then pn-61 (5 ranks, timeout 96 h), each after the busy()
+    pgrep loop. The copiers run as their own units.
+  - **Analysis.** D-476's scripts (nums476.py, nums476x.py, snap476.py,
+    figs476.py), given the 31^3/41^3 pair (or 41^3/61^3) in place of
+    1x/64x, against the same static Cloudy runs (D-458), A_V at zone middles
+    (D-474).
+
+### Predictions
+
+hiipdr, hii-41 against hii-s64:
+
+  1. **The run.** rc 0, 15 iterations; memory peak 23-28 GB; run time 4-7 h.
+  2. **The front lines fall with the cell** (L-37; D-365, D-381). Uncorrected
+     [O I] 6300 -10 to -25% (D-381 on the old code: -17% from 31^3 to
+     41^3); [O I] 63 -10 to -30% (7.6x Cloudy's at 31^3); the
+     `frontLines`-corrected 6300 within +-10%.
+  3. **[C II] 158 falls 3-12%**, from 1.61 to 1.42-1.56 of Cloudy's (its
+     front share was a third at 31^3 in D-365).
+  4. **Deep carbon holds**: C+ = C within +-0.10 mag of 2.796 (Cloudy 2.921),
+     [C I] 609 and 370 within +-8%, T_gas at A_V 2.5 within +-1.5 K of
+     16.8 K. Basis: D-476's 31^3 at 64x already matches D-365's 61^3
+     (2.80 against 2.71, 16.8 against 17.1 K).
+  5. **CO's gap to Cloudy is not the grid.** Every CO line 1-0..6-5 stays
+     above 20x Cloudy's (45-75x at 31^3), and CO at A_V 2.5 above 30x
+     Cloudy's (90x).
+  6. **The H II region.** Hbeta -3% to +1% of 9.28 E36; the front between
+     3.74 and 3.83 pc (3.816); the H/H2 crossing within +-0.04 mag of 1.394.
+  7. **H2 lines** within +-5%.
+  8. **CO settles.** The model's total CO moves less than 2% per iteration
+     over iterations 13-15.
+
+pn150k, pn-61 against pn-s64:
+
+  9. **The run.** rc 0, 18 iterations; memory peak 22-28 GB on 5 ranks; run
+     time 35-65 h.
+  10. **The radial structure was converged at 41^3** (D-368). Hbeta within
+     +-1% of 2.643; the H+ front within +-0.5% of 0.1271 pc; the He2+ front
+     within +-2% of 0.0875 pc; the crossing within +-0.01 mag of 0.4195.
+  11. **Carbon, CO and H2 within a few per cent.** [C II] 158 and [C I]
+     609/370 within +-4%; CO 1-0..6-5 within +-6% (CO 2-1 stays between
+     0.45 and 0.70 of Cloudy's; 0.56 at 41^3); H2 lines within +-4%.
+  12. **The front lines.** Uncorrected [O I] 6300 -5 to -20% (D-381 read
+     D-368's 41->81 step as an error proportional to the cell); corrected
+     within +-5% of 0.339 Hbeta; [O I] 63 between -10% and +2% (D-368: the
+     front cells' part 0.95x for half the cell).
+  13. **Settling.** Converged cells at least 98% at iteration 18, and total
+     CO within 0.2% over iterations 15-18 (pn-s64: within 0.1%).
+
+### Not known before the runs
+
+Whether a finer grid relaxes more slowly per iteration, so that 15 and 18
+iterations are less converged on it. The copies measure that. Whether
+MOCASSIN's steep CO rise (D-476) depends on the cell is the point of
+prediction 5.
+
+Status: Planned.
