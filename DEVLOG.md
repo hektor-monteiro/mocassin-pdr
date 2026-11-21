@@ -480,6 +480,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-478 | **The grid's effect on the current code, at fixed tracks per cell (the user: "run the two models on the finner grids so we can establish its effect with current code"; chose hiipdr 41^3 + pn150k 61^3 when asked, D-477).** hii-41: hii-s64's input on 41^3 at 6.83e8 packets (3.84e8 x (40/30)^2), 14 ranks, ~5 h. pn-61: pn-s64's input on 61^3 at 8.64e8 (x (60/40)^2), 5 ranks (the memory limit), ~2 days. Same binary (md5 40a39310), seed 1001, 15 and 18 iterations; per-iteration copies of both. Predicted: hiipdr's front lines fall with the cell ([O I] 6300 uncorrected -10 to -25%, [O I] 63 -10 to -30%, corrected 6300 within 10%, [C II] 158 -3 to -12%) while its deep carbon holds (C+ = C within 0.10 mag of 2.796) and its CO stays over 20x Cloudy's in every line 1-0..6-5; pn150k's radial structure, carbon, CO and H2 lines within 1-6%, with its uncorrected [O I] 6300 -5 to -20%; runs in runs/_d478 **hii-41 (5:18:31, rc 0):** front lines fall ([O I] 63 -18%, [C II] 158 -6%), deep carbon and T hold (C+ = C 2.800), CO moves away from Cloudy (+7.5-10%) and settles (+-0.4% over iterations 9-15); but Hbeta -5.7% and the front 0.11 pc inward, consistent with the grid's inner edge (0.89 pc at 41^3 against 1.04 at 31^3, Rin 0.972; the cell is active when its centre is at r >= Rin), not yet established - a two-run 41^3 test moving only the edge proposed; predictions 1-8: 4 met, 3 partly, 1 mostly missed; **pn-61 (22:03:47 on 5 ranks, rc 0):** pn150k's grid effect is small - Hbeta -0.4%, the fronts +0.5-0.6%, the crossing +0.001 mag, carbon within 1%, CO +2%, H2 -0.6% - except the front cells' low-ionization lines ([O I] 6300 -11%, [S II] -9%, [Ne II] 12.8 -12%; corrected 6300 -2.5%); CO within 0.19% over iterations 15-18; predictions 9-13: 3 met, 1 mostly, 1 partly (22 h against 35-65 h); pn-61 becomes pn150k's best run (D-481) | Done | 2026-11-20 |
 | D-479 | **hiipdr Against Cloudy version 34 (https://claude.ai/artifact/PBCP2hf3SzMMn5t6PYLDtx, version id 1795209352-7a0b): the model on the 41^3 grid (the user: "while you wait, update the hiipdr artifact with the higher resolution run").** A new first section sets hii-LC (31^3, this page's model), hii-s64 (31^3 at 64x) and hii-41 (41^3, D-478) beside Cloudy as a static sphere: run and transition table, lines over Hbeta with the 41/31 ratio over Hbeta and in luminosity, four Roellig panels, and the inner-edge table (where each grid starts its gas, with D-381's Hbeta). The header, the headline numbers and the meta line say what 41^3 gives; 58 section references move down by one. The page's own model stays hii-LC, as version 30 kept it; built from version 33 as published by runs/_d478/page/build_hii34.py | Done | 2026-11-20 |
 | D-480 | **A simple best-model page per fixture, and the docs on the best runs (the user: "these pages are becoming a bit long and confusing ... I also want simple one with just the comparison of the latest best model to Cloudy, showing the The whole model, star to cloud edge, AFTER RÖLLIG ET AL. (2007), FIG. 4 and comparing the most important line intesities. This should be done for hiipdr and pn150kk. The docs should also be always updated with the best model results we get").** The long pages keep their update sections. New: "hiipdr Best Model" (https://claude.ai/artifact/U2sBwswRNEpQJkbTLYShJj, hii-41) and "pn150k Best Model" (https://claude.ai/artifact/Bftav6q37AmMBcKazvUfYR, pn-s64 until pn-61 finishes): headline numbers, the three whole-model figures (whole480.py: d260_roellig with H2 + H2* and Cloudy's A_V at zone middles), and 33/36 lines with a MOCASSIN/Cloudy ratio chart (hiipdr 14 within 25%, 23 within 2x; pn150k 15 and 28). Docs: manifest products moved from rel-hii31/rel-pn41 to hii-41/pn-s64 (inputs committed, reduce.py takes a run's own label and build), data re-reduced with no mismatch, hiipdr.md, pn150k.md and benchmarks/index.md rewritten on the new numbers | Done | 2026-11-20 |
+| D-481 | **pn-61 becomes pn150k's best model: the best-model page, the docs and the long page move to it (D-480's standing rule).** pn150k Best Model republished on pn-61 (https://claude.ai/artifact/Bftav6q37AmMBcKazvUfYR, version 2: 16 of 36 lines within 25% of Cloudy's, 28 within 2x; figures from whole480.py at 61^3; the meta line now reads the run's own rank count). Docs: manifest run pn-61 (5 ranks, 22:03:47; inputs committed), product pn150k on it, data re-reduced with no mismatch (7 flagged cells), pn150k.md and benchmarks/index.md rewritten on its numbers. 150 kK PN Against Cloudy version 34 (https://claude.ai/artifact/DofNhQwr6apCKo2BR8y1JV): a new first section with pn-LC, pn-s64 and pn-61 beside Cloudy (tables, four Roellig panels, findings), 51 section references shifted, header, headline numbers and meta line; hiipdr Against Cloudy version 34 republished with a link to its best-model page | Done | 2026-11-21 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -50943,5 +50944,83 @@ On pn150k:
   - **The docs line table for hiipdr still has no forbidden lines.**
     reduce.py's lineset "hii" lists the PDR lines only. The best-model page
     has them.
+
+Status: Done.
+
+## D-481 - pn-61 becomes pn150k's best model; the pages and the docs move to it (2026-11-21)
+
+pn-61 (D-478) finished at 12:27. It is the finer grid at the same tracks per
+cell as pn-s64, and it agrees with pn-s64 within 2% everywhere except the
+front cells' low-ionization lines. Under D-480's standing rule it becomes
+pn150k's best model: the best-model page, the docs benchmarks and the long
+page move to it, without being asked.
+
+**pn150k Best Model.** Republished at the same link
+(https://claude.ai/artifact/Bftav6q37AmMBcKazvUfYR, version 2, version id
+1795275213-edab).
+  - build480.py's pn entry now reads runs/_d478/pn-61, nums_pn478.json and
+    nums478x_pn.json.
+  - The whole-model figures are redrawn at 61^3 (whole480.py, prefix pn61).
+  - The meta line takes the rank count from run.log ("reproducible at np"),
+    where it said 14 for every run.
+  - Two notes now cite the finer grid: the front lines fall with the cell
+    ([O I] 6300 -11%, [S II] -9%), and CO is not changed by smaller cells.
+  - Lines: 16 of 36 within 25% of Cloudy's (15 on pn-s64), 28 within 2x.
+  - The hiipdr page rebuilt byte-identical and was not republished.
+
+**Docs.**
+  - docs/bench/manifest.toml gains [run.pn-61]: 5 ranks, 8.64e8 packets,
+    61^3, run time 22:03:47, launch `-np 5`. Product pn150k moved to it.
+  - docs/bench/inputs/pn-61 is the run's input.
+  - reduce.py found no mismatch: version, seed, ranks 5, 18 iterations and
+    the run time all match the run's own files, and the inputs are
+    identical. 7 cells are flagged, at A_V 0.160-0.163 (five), 0.226 and
+    0.232.
+  - docs/benchmarks/pn150k.md was rewritten on pn-61's numbers. It has a new
+    "The finer grid" item; [Ne II] 12.8 is now 1.12 of Cloudy's, against
+    1.27 on 41^3.
+  - benchmarks/index.md:
+    - the table says 61^3;
+    - the run settings give each fixture's grid, packets, time and ranks;
+    - pn150k's convergence is 0.55%;
+    - pn150k's A_V at fixed radius is about 2% low (median 0.982);
+    - "The finer grid on pn150k" is added to the history from the release
+      runs.
+  - doc/pdr-status.md's header sentence names pn-61 (2498 lines kept).
+  - The docs checks pass, and reduce.py --verify reproduces the data.
+
+**150 kK PN Against Cloudy, version 34** (artifact's 34th publish, version id
+1795275558-7662), built by runs/_d478/page/build_pn34.py from version 33 as
+published. The live file was read and equals the local v33 apart from the
+publish wrapper. It follows build_hii34.py.
+  - **A new first section** (`finer-grid`) sets pn-LC (this page's model),
+    pn-s64 and pn-61 beside the static Cloudy. It has:
+    - a run and transition table: cells, packets, tracks, run time and
+      ranks, where the gas starts (ray cast: 0.0093 pc on 41^3, 0.0062 on
+      61^3, Rin 0.0032 pc, about 0.005 mag), Hbeta, both fronts, the
+      crossing, T_gas at four depths, CO over Cloudy's at three;
+    - a line table: 27 lines plus the corrected 6300, CO and four H2 lines,
+      with 61/41 over Hbeta and in luminosity, and each over Cloudy's;
+    - four Roellig panels (figs478.py, tag pn61);
+    - five findings. The ionized nebula holds (lines within 2.1%); the front
+      cells' lines fall ([N II] 6584 -3.8% counted with them); the PDR holds;
+      CO has settled; and 41^3 at the same tracks gives the same answer
+      within 2% for a quarter of the time.
+  - **Ordinals.** 51 section references moved down by one, and "the first two
+    sections" became "the first three". "From the second on" (twice) became
+    "from the third on". The cross-page "H2 Lines in MOCASSIN, first section"
+    was restored. "From the eighth on" (iterations) and "from the static one"
+    are not section references.
+  - **Elsewhere**: the header's version 34 note, which links the best-model
+    page; the four headline numbers with their 61^3 values; the meta line;
+    the CSS rules of D-479.
+
+**hiipdr Against Cloudy, version 34**: its header note now links "hiipdr Best
+Model" (republished, version id 1795275561-ef63; the rest is unchanged).
+
+**Disk.** The per-iteration copies are 17 GB (runs/_d478/pn-61/snap) and
+3.9 GB (hii-41/snap), plus D-476's 5.0 GB. Their contents are summarized in
+snap478_*.json and snap476_pn-s64.json; 54 GB is free. They are deleted only
+on the user's word.
 
 Status: Done.

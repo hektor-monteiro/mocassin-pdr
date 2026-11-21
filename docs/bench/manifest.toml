@@ -112,6 +112,28 @@ built_from_check = "git diff --quiet 6e08049 HEAD -- source Makefile dataPDR: rc
 model_label = "MOCASSIN-PDR, 64x packets"
 devlog = "D-476"
 
+[run.pn-61]
+path = "_d478/pn-61"
+inputs = "docs/bench/inputs/pn-61"
+fixture = "benchmarks/pdr/pn150k/input"
+version = "d466-fieldaverage-reverted-1-gb1c85e1-dirty"
+binary_md5 = "40a3931094276a127bd39f628311186b"
+build = "make PDR=1 PDRGEOM=3D all"
+launch = "mpirun --mca osc ^ucx -np 5 ./mocassin.new"
+ranks = 5                                        # all the memory allows at 61^3 (D-478)
+seed = 1001
+grid = "61^3, symmetricXYZ octant"
+nphotons = 864000000                             # 3.84e8 x (60/40)^2: pn-s64's tracks per cell (D-478)
+max_iterations = 18
+iterations = 18
+run_time = "22:03:47"
+date = "2026-11-21"                              # runs/_d478/pn-61/DONE "rc=0 2026-11-21 12:27:24"
+release = "production code (source of 6e08049, DEVLOG D-467)"
+built_from = "6e08049"
+built_from_check = "git diff --quiet 6e08049 HEAD -- source Makefile dataPDR: rc 0 (2026-11-21)"
+model_label = "MOCASSIN-PDR, 61^3"
+devlog = "D-478"
+
 # ---------------------------------------------------------------------------------------- references
 # Cloudy c25.00 (~/software/cloudy-c25.00), DEVLOG D-396: MOCASSIN's 1 km/s turbulence and Cloudy's
 # large H2 model; since D-458 a static sphere (`sphere static`), the runs of runs/_d458. The expanding
@@ -157,7 +179,7 @@ h2_top = 40
 
 [product.pn150k]
 title = "150 kK planetary nebula (pn150k)"
-run = "pn-s64"                                   # the best run (D-480); rel-pn41 until then
+run = "pn-61"                                    # the best run (D-481); pn-s64 from D-480, rel-pn41 before
 cloudy = "cloudy-pn"
 lineset = "pn"
 h2_top = 40

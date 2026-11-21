@@ -7,7 +7,7 @@ The benchmark pages compare MOCASSIN-PDR with independent codes on fixed models:
 | {doc}`lexington` | The four photoionised nebulae of the Lexington 2000 workshop, two H II regions and two planetary nebulae, gas only, $13^3$ cells each | the seven codes of {cite:t}`Ercolano2003`, Tables 4–7 |
 | {doc}`dust-1d` | Three spherical dust shells around a 2,500 K star, dust only (Draine & Lee silicate), $\tau(1\,\mu\mathrm{m})=1$, 10, 100 | DUSTY 2.01 and MOCASSIN 2005, Fig. 1 of {cite:t}`Ercolano2005` |
 | {doc}`hiipdr` | The H II region and PDR of {cite:t}`Bisbas2015`, §5.4: a 40 kK star in gas of $n_{\mathrm H}=100$ cm⁻³ with silicate grains, $41^3$ cells | Cloudy c25.00, and standalone 3D-PDR |
-| {doc}`pn150k` | A 150 kK planetary nebula, $n_{\mathrm H}=10^3$ cm⁻³, MRN graphite grains, $41^3$ cells | Cloudy c25.00 |
+| {doc}`pn150k` | A 150 kK planetary nebula, $n_{\mathrm H}=10^3$ cm⁻³, MRN graphite grains, $61^3$ cells | Cloudy c25.00 |
 
 The 2D dust discs of {cite:t}`Pascucci2004` wait for that benchmark's data files ({doc}`dust-1d`
 explains why). The rest of this page describes the two PDR models; {doc}`lexington` and
@@ -41,7 +41,7 @@ The conventions that matter:
   $x(\mathrm H^+)<0.3$ and the dotted line in the figures, places the bins.
 
 At fixed radius MOCASSIN's $A_V$ agrees with Cloudy's within 0.003 mag in the median in `hiipdr`
-and is about 3% lower in `pn150k`.
+and is about 2% lower in `pn150k`.
 
 That `hiipdr` agreement depends on the grid. A cell is gas when its centre lies at or beyond the
 inner radius, so where the gas starts depends on how the inner radius falls among the cell
@@ -54,29 +54,31 @@ balance was not reached or reached 30,000 K, or whose ionisation balance failed)
 
 ## The runs
 
-The MOCASSIN results are the best runs so far ({devlog}`D-480`), and these pages move to each new
-best run when it supersedes them. Both are the production code, built from the source of
+The MOCASSIN results are the best runs so far ({devlog}`D-480`, {devlog}`D-481`), and these pages
+move to each new best run when it supersedes them. Both are the production code, built from the source of
 commit `6e08049` ({devlog}`D-467`):
 
 - **Build.** The 3D build, `make PDR=1 PDRGEOM=3D all`, after the other three flavours, each
   with rc 0 (binary md5 `40a39310`). `source/`, `Makefile` and `dataPDR/` are unchanged from
   `6e08049` at the commit these pages were reduced at.
-- **Run settings.** 14 MPI ranks, `randomSeed 1001`. `convTotals 1.e-6` makes the run use every
-  iteration of `maxIterateMC`, so the models are compared at fixed iteration counts.
+- **Run settings.** `randomSeed 1001`. `convTotals 1.e-6` makes the run use every iteration of
+  `maxIterateMC`, so the models are compared at fixed iteration counts.
   - `hiipdr` (`hii-41`): $41^3$ cells and $6.83\times10^8$ packets per iteration, 15 iterations,
-    5 h 19 min.
-  - `pn150k` (`pn-s64`): $41^3$ cells and $3.84\times10^8$ packets, 18 iterations, 5 h 14 min.
+    5 h 19 min on 14 MPI ranks.
+  - `pn150k` (`pn-61`): $61^3$ cells and $8.64\times10^8$ packets, 18 iterations, 22 h 04 min on
+    5 ranks, all the memory allows at this grid.
 
-  Each is 64 times the default's packet tracks per cell, the count recommended for carbon and
-  CO ({devlog}`D-409`, {devlog}`D-476`). On `hiipdr` the packets were scaled by $(40/30)^2$ for
-  the finer grid ({devlog}`D-478`).
-- **Inputs.** Each run's exact input is committed in `docs/bench/inputs/` (`hii-41`, `pn-s64`),
+  Each is 64 times the packet tracks per cell that the default count gives on the fixture's own
+  grid ($31^3$ and $41^3$), the count recommended for carbon and CO ({devlog}`D-409`,
+  {devlog}`D-476`). The packets were scaled by $(40/30)^2$ and $(60/40)^2$ for the finer grids
+  ({devlog}`D-478`).
+- **Inputs.** Each run's exact input is committed in `docs/bench/inputs/` (`hii-41`, `pn-61`),
   including `pn150k`'s abundance file with the trace elements set to zero.
 - **Convergence.** At the end the largest change of the model-integrated quantities over the
   last three iterations was:
   - 1.73% in `hiipdr` (the O⁺ emission measure; 2.29% and 3.07% in the two iterations before),
     within the default stopping tolerance of 2%;
-  - 0.54% in `pn150k` (He⁺), within it.
+  - 0.55% in `pn150k` (He⁺), within it.
 
 Until {devlog}`D-480` these pages showed the release runs of `pdr-coupling-v2.0`, `rel-hii31` and
 `rel-pn41` ({devlog}`D-429`, {devlog}`D-430`). They ran at $6\times10^6$ packets, on $31^3$ and
@@ -126,7 +128,10 @@ in every file but `SED.out`. No page here reads a gas model's `SED.out`, and the
   0.89 pc on $41^3$ and 1.04 pc on $31^3$ against Cloudy's 0.97 pc, but is not yet separated
   from the cells' effect.
 
-The same `pn150k` model on $61^3$ cells is running ({devlog}`D-478`).
+**The finer grid on `pn150k`**, $61^3$ for $41^3$ at the same tracks per cell ({devlog}`D-478`):
+- Hβ, the fronts, the H/H₂ transition, carbon, CO and the H₂ lines move by 2% or less.
+- The lines of the front's cells fall by 8–12%: [O I] 6300 Å −11%, [S II] −9% and [Ne II]
+  12.8 μm −12%.
 
 ## How the pages are made
 

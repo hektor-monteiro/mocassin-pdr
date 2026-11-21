@@ -1,32 +1,32 @@
 {
  "manifest": {
-  "path": "_d476/pn-s64",
-  "inputs": "docs/bench/inputs/pn-s64",
+  "path": "_d478/pn-61",
+  "inputs": "docs/bench/inputs/pn-61",
   "fixture": "benchmarks/pdr/pn150k/input",
   "version": "d466-fieldaverage-reverted-1-gb1c85e1-dirty",
   "binary_md5": "40a3931094276a127bd39f628311186b",
   "build": "make PDR=1 PDRGEOM=3D all",
-  "launch": "mpirun --mca osc ^ucx -np 14 ./mocassin.new",
-  "ranks": 14,
+  "launch": "mpirun --mca osc ^ucx -np 5 ./mocassin.new",
+  "ranks": 5,
   "seed": 1001,
-  "grid": "41^3, symmetricXYZ octant",
-  "nphotons": 384000000,
+  "grid": "61^3, symmetricXYZ octant",
+  "nphotons": 864000000,
   "max_iterations": 18,
   "iterations": 18,
-  "run_time": "05:13:39",
-  "date": "2026-11-20",
+  "run_time": "22:03:47",
+  "date": "2026-11-21",
   "release": "production code (source of 6e08049, DEVLOG D-467)",
   "built_from": "6e08049",
-  "built_from_check": "git diff --quiet 6e08049 HEAD -- source Makefile dataPDR: rc 0 (2026-11-20)",
-  "model_label": "MOCASSIN-PDR, 64x packets",
-  "devlog": "D-476"
+  "built_from_check": "git diff --quiet 6e08049 HEAD -- source Makefile dataPDR: rc 0 (2026-11-21)",
+  "model_label": "MOCASSIN-PDR, 61^3",
+  "devlog": "D-478"
  },
  "measured": {
   "version": "d466-fieldaverage-reverted-1-gb1c85e1-dirty",
   "seed": 1001,
-  "ranks": 14,
+  "ranks": 5,
   "iterations": 18,
-  "run_time": "05:13:39"
+  "run_time": "22:03:47"
  },
  "build_log_version": null,
  "mismatch": {},
@@ -34,157 +34,162 @@
  "trail": [
   {
    "it": 1,
-   "finished_at": "22:09:17",
+   "finished_at": "15:01:45",
    "cells_converged_pct": 0.0,
    "worst_change_pct": null,
    "worst_quantity": null
   },
   {
    "it": 2,
-   "finished_at": "22:22:03",
+   "finished_at": "15:50:23",
    "cells_converged_pct": 0.0,
    "worst_change_pct": null,
    "worst_quantity": null
   },
   {
    "it": 3,
-   "finished_at": "22:32:18",
-   "cells_converged_pct": 38.1641,
+   "finished_at": "16:31:53",
+   "cells_converged_pct": 40.5264,
    "worst_change_pct": null,
    "worst_quantity": null
   },
   {
    "it": 4,
-   "finished_at": "22:47:03",
-   "cells_converged_pct": 0.333484,
-   "worst_change_pct": 555.438,
+   "finished_at": "17:34:02",
+   "cells_converged_pct": 0.305229,
+   "worst_change_pct": 553.332,
    "worst_quantity": "n(H0)"
   },
   {
    "it": 5,
-   "finished_at": "23:04:55",
-   "cells_converged_pct": 1.11067,
-   "worst_change_pct": 252.937,
+   "finished_at": "18:51:32",
+   "cells_converged_pct": 1.23541,
+   "worst_change_pct": 280.121,
    "worst_quantity": "He2+"
   },
   {
    "it": 6,
-   "finished_at": "23:23:32",
-   "cells_converged_pct": 0.79697,
-   "worst_change_pct": 129.681,
+   "finished_at": "20:11:12",
+   "cells_converged_pct": 0.769893,
+   "worst_change_pct": 145.591,
    "worst_quantity": "He2+"
   },
   {
    "it": 7,
-   "finished_at": "23:41:44",
-   "cells_converged_pct": 42.9714,
-   "worst_change_pct": 1428.71,
+   "finished_at": "21:28:47",
+   "cells_converged_pct": 43.5821,
+   "worst_change_pct": 1422.85,
    "worst_quantity": null
   },
   {
    "it": 8,
-   "finished_at": "23:59:47",
-   "cells_converged_pct": 71.018,
-   "worst_change_pct": 88.162,
-   "worst_quantity": "n(H2)"
+   "finished_at": "22:45:54",
+   "cells_converged_pct": 71.4261,
+   "worst_change_pct": 93.442,
+   "worst_quantity": "T(H0)"
   },
   {
    "it": 9,
-   "finished_at": "00:17:39",
-   "cells_converged_pct": 91.3379,
-   "worst_change_pct": 33.403,
+   "finished_at": "00:02:32",
+   "cells_converged_pct": 91.8321,
+   "worst_change_pct": 36.513,
    "worst_quantity": "T(H0)"
   },
   {
    "it": 10,
-   "finished_at": "00:35:32",
-   "cells_converged_pct": 97.2304,
-   "worst_change_pct": 16.676,
-   "worst_quantity": "T(H0)"
+   "finished_at": "01:18:54",
+   "cells_converged_pct": 97.4942,
+   "worst_change_pct": 18.604,
+   "worst_quantity": "He2+"
   },
   {
    "it": 11,
-   "finished_at": "00:54:59",
-   "cells_converged_pct": 98.9911,
-   "worst_change_pct": 9.173,
+   "finished_at": "02:35:05",
+   "cells_converged_pct": 98.8592,
+   "worst_change_pct": 11.03,
    "worst_quantity": "He2+"
   },
   {
    "it": 12,
-   "finished_at": "01:12:42",
-   "cells_converged_pct": 99.5196,
-   "worst_change_pct": 5.356,
+   "finished_at": "03:51:05",
+   "cells_converged_pct": 99.3725,
+   "worst_change_pct": 6.436,
    "worst_quantity": "He2+"
   },
   {
    "it": 13,
-   "finished_at": "01:30:59",
-   "cells_converged_pct": 99.5563,
-   "worst_change_pct": 3.105,
+   "finished_at": "05:07:01",
+   "cells_converged_pct": 99.393,
+   "worst_change_pct": 3.699,
    "worst_quantity": "He2+"
   },
   {
    "it": 14,
-   "finished_at": "01:49:02",
-   "cells_converged_pct": 99.545,
-   "worst_change_pct": 1.791,
+   "finished_at": "06:23:04",
+   "cells_converged_pct": 99.4074,
+   "worst_change_pct": 2.115,
    "worst_quantity": "He2+"
   },
   {
    "it": 15,
-   "finished_at": "02:06:45",
-   "cells_converged_pct": 99.5337,
-   "worst_change_pct": 1.232,
-   "worst_quantity": "He+"
+   "finished_at": "07:39:15",
+   "cells_converged_pct": 99.4714,
+   "worst_change_pct": 1.203,
+   "worst_quantity": "He2+"
   },
   {
    "it": 16,
-   "finished_at": "02:24:23",
-   "cells_converged_pct": 99.4744,
-   "worst_change_pct": 0.949,
+   "finished_at": "08:55:16",
+   "cells_converged_pct": 99.5191,
+   "worst_change_pct": 0.896,
    "worst_quantity": "He+"
   },
   {
    "it": 17,
-   "finished_at": "02:42:49",
-   "cells_converged_pct": 99.5563,
-   "worst_change_pct": 0.72,
+   "finished_at": "10:12:53",
+   "cells_converged_pct": 99.5166,
+   "worst_change_pct": 0.713,
    "worst_quantity": "He+"
   },
   {
    "it": 18,
-   "finished_at": "03:00:31",
-   "cells_converged_pct": 99.61,
-   "worst_change_pct": 0.542,
+   "finished_at": "11:28:58",
+   "cells_converged_pct": 99.5038,
+   "worst_change_pct": 0.554,
    "worst_quantity": "He+"
   }
  ],
  "verdict": [
-  "NOT CONVERGED after  18 iterations: He+ changed   0.542% over the last window (limit  0.00%)",
-  "converged cells  99.61% (minConvergence  90.00%, reported only - D-392)"
+  "NOT CONVERGED after  18 iterations: He+ changed   0.554% over the last window (limit  0.00%)",
+  "converged cells  99.50% (minConvergence  90.00%, reported only - D-392)"
  ],
  "cells": {
-  "active": 35384,
-  "flagged": 2,
+  "active": 117289,
+  "flagged": 7,
   "flagged_av": [
-   0.153542,
-   0.235254
+   0.159692,
+   0.160684,
+   0.161335,
+   0.162436,
+   0.162533,
+   0.226444,
+   0.232499
   ],
-  "used": 35382,
-  "av_min": 0.00850355,
-  "av_max": 0.67178,
-  "a_front": 0.135909,
-  "r_min_pc": 0.0151651,
+  "used": 117282,
+  "av_min": 0.00566903,
+  "av_max": 0.674615,
+  "a_front": 0.139617,
+  "r_min_pc": 0.0101101,
   "r_max_pc": 0.606605
  },
  "h2_model": true,
  "product": "pn150k",
  "title": "150 kK planetary nebula (pn150k)",
- "run": "pn-s64",
+ "run": "pn-61",
  "release": "production code (source of 6e08049, DEVLOG D-467)",
  "release_commit": "53c17eb",
  "built_from": "6e08049",
- "built_from_check": "git diff --quiet 6e08049 HEAD -- source Makefile dataPDR: rc 0 (2026-11-20)",
+ "built_from_check": "git diff --quiet 6e08049 HEAD -- source Makefile dataPDR: rc 0 (2026-11-21)",
  "cloudy": {
   "code": "Cloudy c25.00, static sphere",
   "prefix": "_d458/cl-pn/150k",
@@ -195,6 +200,6 @@
   "zones": 654,
   "name": "cloudy-pn"
  },
- "model_label": "MOCASSIN-PDR, 64x packets",
+ "model_label": "MOCASSIN-PDR, 61^3",
  "cloudy_label": "Cloudy c25.00, static sphere"
 }

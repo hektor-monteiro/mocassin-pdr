@@ -1,7 +1,7 @@
 {
  "product": "hiipdr",
- "generated_utc": "2026-11-20T21:59:57Z",
- "docs_git_sha": "4bcce190f3286e869a1f98228ed0b4d42f9e1169",
+ "generated_utc": "2026-11-21T15:33:50Z",
+ "docs_git_sha": "bb68e7f0e10b7732a935d02d916576b32a920ae7",
  "docs_bench_dirty": true,
  "script": {
   "reduce.py": "564bb9a4eef1af9010adb07fb40ae0d55f0afd685c00ef7b4c653e923e755fc6",
@@ -9,7 +9,7 @@
  },
  "manifest": {
   "path": "repo:docs/bench/manifest.toml",
-  "sha256": "58caa67405bb10529010ade69656c9edf5fb29cac7141e8e6b9d00dcbaf38428"
+  "sha256": "f2520c4f00b8571024eb4c074ccb81c5bb7a000d15760cb17174fb2f262282a5"
  },
  "python": "3.13.13",
  "numpy": "2.3.5",
