@@ -485,6 +485,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-483 | **Audit of the chemistry behind the CO gaps against Cloudy: MOCASSIN's REDUCED network against Cloudy c25.00's effective network, reaction by reaction, and both codes' CO budgets at matched depths (the user: "I Think we should try to understand the differences in molecular lines we are finding. Maybe a full audit on the chemical reactions taken into account in Cloudy and in Mocassin would help elucidate this.").** Three things make the CO profiles differ, two of them not reactions. (1) C+ + OH -> CO+ + H and -> CO + H+: Cloudy's mole_co_umisthack.dat overrides UMIST with Dubernet et al. (1992), 2.7e-9 (T/300)^-0.35 per branch, against REDUCED's flat 7.7e-10 - 6.6x at 50 K; it carries the shallow CO deficit (hiipdr A_V 0.6-1.0: Cloudy's CO formation 4.8-6.1x, OH and C+ equal, photodissociation per CO 0.9-1.4x, so CO 0.19-0.23 of Cloudy's predicted and measured). (2) CO photodissociation: Cloudy's th85rate_co is 2.0e-10 x its 6-13.6 eV field x a CO escape probability that stays 0.99-1.00 (no H2 shielding); MOCASSIN's (D-350) takes its own 11.2-13.6 eV window field and the vDB88 CO/H2 shielding. Reproduced exactly (k_Cloudy / formula 1.00 at every depth); the window share falls 1.3 -> 0.016 and the shielding 1 -> 0.31 from A_V 0.5 to 2.56, so hiipdr's CO there is photodissociated 422x more slowly per molecule, all of its 130x excess at equal formation; pn150k 1.0-3.5x. (3) pn150k only: Cloudy's suprathermal ionization (cosmic rays plus secondary ionization by fast photoelectrons) is 1800/217/29/6/2x its cosmic-ray input at A_V 0.16/0.20/0.25/0.30/0.35, which MOCASSIN does not have; its H2+, H3+ (also HeH+ and ArH+ routes), OH+, H2O+ and OH follow, and MOCASSIN's H3+, OH, HCO+ and CO are 0.003-0.27 of Cloudy's at A_V 0.22-0.33. Network counts: 323 distinct MOCASSIN reactions, 282 matched in Cloudy, 41 MOCASSIN-only (mostly atomic channels Cloudy keeps in its ion solver), 14 Cloudy-only among REDUCED's species (none in a CO channel above 2%), 14 Cloudy overrides from its Federman and umisthack files; other differences of 1.5-8x in the CH chain (C+ + H2 radiative association 4-8x lower in Cloudy, so MOCASSIN's CH is 3-10x Cloudy's and CH + O makes 7-28% of its CO). Attribution of (3) and the coefficient's effect in a full model are not yet tested; tests proposed | Audited, nothing changed | 2026-11-21 |
 | D-484 | **The two attribution tests D-483 proposed, run in Cloudy, with the audit's comparisons published as a page (the user: "put the comparisons on a page, then proceed with suggested tests"). Plan and predictions.** pn-csup: pn150k's static sphere with `set csupra -15.706`, its own suprathermal rate at A_V >= 0.5 (1.97e-16) held everywhere, so the secondary ionization by fast photoelectrons goes and the cosmic rays stay (`no secondary ionization` is not used: it also cuts the cosmic-ray secondaries per primary from 0.286 to 0.05). hii-cpoh and pn-cpoh: both static spheres with C+ + OH -> CO+ + H and -> CO + H+ at MOCASSIN's 7.7e-10 flat, through a copy of mole_co_umisthack.dat in each run directory (Cloudy's search path puts '.' before its data directory; Cloudy itself untouched). Same binary (2026-08-18) and data as D-458's references; Cloudy is deterministic, so no control. Predicted: pn-csup moves H3+, OH and CO at A_V 0.22-0.33 2-30x down toward MOCASSIN's and leaves A_V >= 0.45 within 30%; the cpoh runs lower Cloudy's CO 4-6.5x at hiipdr A_V 0.6-1.0 and 2-5x in pn150k's CO zone and lines; runs in runs/_d484 **Results:** all rc 0 (235/237/594 s); 7 of 11 predictions met, 1 mostly, 2 partly, 1 missed. C+ + OH confirmed as the shallow deficit: the local file gives 7.70e-10 in every zone; Cloudy's CO falls 4.2-5.6x at hiipdr A_V 0.6-1.0 (MOCASSIN/Cloudy 0.19-0.23 -> 0.80-1.27) and 2.3-5.1x in pn150k's CO zone, its CO lines 3.1-4.1x (MOCASSIN's CO 2-1 0.57 -> 1.92 of Cloudy's, 6-5 0.12 -> 0.50), nothing else above 0.2%; deep hiipdr it falls 3.4-4.4x (missed: HCO+, made from CO, falls with it), so the photodissociation gap grows to 89-453x. Secondary ionization confirmed for x(H+) behind pn150k's front (MOCASSIN/Cloudy 0.17-0.77 -> 0.49-1.78) but only ~2x in OH and CO at A_V 0.28-0.33 (MOCASSIN's CO 0.012 -> 0.026 at 0.28), CO lines -10 to -33%; the rest of that deficit is plausibly the H2 crossing (H2 0.24, OH ~ H2^2), untested | Done | 2026-11-21 |
 | D-485 | **C+ + OH: the UMIST and Dubernet values compared, and which the literature adopts (the user: "What is the main difference from the umist and Dubernet? What is the most adopted in the literature?"). A discussion; nothing changed.** The reaction is barrierless and capture-limited, and OH's 1.67 D dipole raises the capture rate above Langevin's (9.1e-10) and makes it grow at low T. REDUCED's flat 7.7e-10 per branch is an old UMIST constant with no dipole term. UMIST RATE12/RATE22 and KIDA compute ion-dipole reactions with the Su & Chesnavich (1982) capture formula (RATE22 recalculated 788 of them; Cloudy's base file transcribes C+ + OH -> CO+ + H as 7.7e-10 (T/300)^-0.5); networks built on them (e.g. Gong, Ostriker & Wolfire 2017) use this dipole-enhanced, T-dependent rate, the mainstream choice. Dubernet, Gargaud & McCarroll (1992) is an adiabatic-capture calculation; Cloudy applies its 2.7e-9 (T/300)^-0.35 to each branch, a total of 5.4e-9 at 300 K and 1.0e-8 at 50 K, 1.5-1.75x the Su-Chesnavich total capture rate (3.1e-9, 6.7e-9) that bounds the sum of all channels, which suggests a total rate counted once per branch (inference; the 1992 paper not retrieved). Dagdigian (2019), for open-shell OH with Lambda-doubling, gives 2.2e-9 (300/T)^0.107 for the CO+ channel. Recommended, for the user's decision: the RATE22 entry read from the ratefile itself, with both branches summing to no more than the capture rate | Discussed | 2026-11-21 |
+| D-486 | **RATE22's C+ + OH read from the ratefile itself, before the adoption the user asked for ("adopt the UMIST 2022"): D-485's recommendation rested on a misreading, and is corrected. Nothing changed yet.** rate22_final.rates (umistdatabase.uk, 8,767 reactions) has one C+ + OH entry: 2232 IN C+ + OH -> CO+ + H, 7.70e-10 (T/300)^-0.50, 10-41000 K, accuracy L, method C, Prasad & Huntress (1980). There is no CO + H+ branch, and the entry is not one of the 529 'Millar i-d' recalculated ion-dipole reactions: it is the 1980 estimate with the generic ion-dipole T^-0.5. D-485 took Cloudy's transcription as one of two equal branches and called the UMIST value a Su-Chesnavich capture rate; both wrong. RATE22's total is 1.22x REDUCED's (1.54e-9 flat) at 50 K, 1.73x at 20 K, 0.87x at 100 K and 0.50x at 300 K, so adopting it raises MOCASSIN's CO by roughly 10% at 50 K and 40-60% at 20-25 K, not the doubling D-485 estimated; the shallow gap to Cloudy (1.0e-8 at 50 K) stays about 5x. The capture estimate (6.7e-9 at 50 K) and Dagdigian (2019, 2.7e-9 at 50 K, CO+ channel) both lie above RATE22. The choice is returned to the user | Corrected | 2026-11-21 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -51632,3 +51633,66 @@ planned, with the benchmarks rerun.
   retrieved.
 
 Status: Discussed, nothing changed.
+
+## D-486 - RATE22's C+ + OH, read from the ratefile: D-485 corrected (2026-11-21)
+
+The user, after D-485: "adopt the UMIST 2022". Before planning the change, the
+RATE22 entry was read from the database's own ratefile, as D-485 recommended.
+
+### The file
+
+- **Source.** https://umistdatabase.uk/files/rate22_final.rates. umistdatabase.net
+  is a frameset wrapper around the .uk site.
+- **Contents.** 8,767 lines, downloaded 2026-11-21 to the session's scratchpad
+  (sha256 prefix in the commit). Fields: index:type:R1:R2:P1-P4:NE:alpha:beta:
+  gamma:Tmin:Tmax:accuracy:method:DOI:reference.
+- **The entry.** Only one reaction has C+ and OH as reactants:
+
+      2232:IN:C+:OH:CO+:H:::1:7.70e-10:-0.50:0.0:10:41000:L:C:"10.1086/190665":"Prasad and Huntress 1980"
+
+### What it means
+
+- **There is no C+ + OH -> CO + H+ branch in RATE22.** All of the reaction goes
+  to CO+ + H.
+- **The entry was not recalculated.** RATE22's 529 recalculated ion-dipole
+  reactions carry the label "Millar i-d". This one keeps Prasad & Huntress's
+  1980 value at 300 K, method C (calculated), accuracy L, with the generic
+  ion-dipole (T/300)^-0.5. H3+ + OH and He+ + OH are treated the same way.
+- **REDUCED's two branches look like an older release's split** of a 7.7e-10
+  value, with the temperature dependence lost.
+
+### Correction to D-485
+
+D-485 was wrong on three counts:
+1. It took Cloudy's base-file line, `C+,OH=>CO+,H 7.7e-10 (T/300)^-0.5`, as one
+   of two equal UMIST branches. It is the whole RATE22 reaction.
+2. It said the UMIST value comes from the Su-Chesnavich capture calculation.
+   For this reaction it does not.
+3. Its arithmetic followed from those. It gave 2.4x REDUCED at 50 K, and
+   MOCASSIN's shallow CO roughly doubled.
+
+The totals, in cm3 s^-1:
+
+| T (K) | REDUCED (two branches) | RATE22 (one branch) | RATE22 / REDUCED | Capture estimate (D-485) | Dagdigian 2019 (CO+ channel) | Cloudy (Dubernet x 2) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 | 1.54e-9 | 2.98e-9 | 1.93 | 1.0e-8 | 2.9e-9 | 1.4e-8 |
+| 50 | 1.54e-9 | 1.89e-9 | 1.22 | 6.7e-9 | 2.7e-9 | 1.0e-8 |
+| 100 | 1.54e-9 | 1.33e-9 | 0.87 | 4.9e-9 | 2.5e-9 | 7.9e-9 |
+| 300 | 1.54e-9 | 7.70e-10 | 0.50 | 3.1e-9 | 2.2e-9 | 5.4e-9 |
+
+### The effect on MOCASSIN, estimated
+
+CO+ goes to CO through H + CO+ for most of its loss. It also goes through
+H2 + CO+ -> HCO+, which leads to CO as well. A smaller part is lost to
+recombination, e- + CO+ -> C + O. With the direct CO + H+ branch gone, the
+change in CO formation is about:
+- +10% at 50 K (hiipdr A_V 0.5-1.0);
+- +40-60% at 20-25 K (the shielded gas);
+- -15-20% near 100 K.
+
+The shallow gap to Cloudy stays about 5x. These are estimates, not runs.
+
+### Status
+
+The choice goes back to the user, with the corrected numbers. Nothing in the
+code or data has changed.
