@@ -484,6 +484,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-482 | **Per-iteration snapshot copies removed (94 GB); pdr-photoionization pushed to main.** The snap/, snaps/ and work/ folders of d365-pn81, d365-hii61, d391-cv-pn41b, d391-cv-hii31, _d476/pn-s64, _d478/pn-61 and _d478/hii-41 deleted, a file list left beside each; every run's output, inputs and logs kept; free space 54 -> 141 GB; docs reduce --verify identical (16 files) afterwards. main 5c49121 -> this commit (D-475..D-482), dry-run first, a fast-forward; docs and h2-model already matched origin and were not pushed; no tag. | Done | 2026-11-21 |
 | D-483 | **Audit of the chemistry behind the CO gaps against Cloudy: MOCASSIN's REDUCED network against Cloudy c25.00's effective network, reaction by reaction, and both codes' CO budgets at matched depths (the user: "I Think we should try to understand the differences in molecular lines we are finding. Maybe a full audit on the chemical reactions taken into account in Cloudy and in Mocassin would help elucidate this.").** Three things make the CO profiles differ, two of them not reactions. (1) C+ + OH -> CO+ + H and -> CO + H+: Cloudy's mole_co_umisthack.dat overrides UMIST with Dubernet et al. (1992), 2.7e-9 (T/300)^-0.35 per branch, against REDUCED's flat 7.7e-10 - 6.6x at 50 K; it carries the shallow CO deficit (hiipdr A_V 0.6-1.0: Cloudy's CO formation 4.8-6.1x, OH and C+ equal, photodissociation per CO 0.9-1.4x, so CO 0.19-0.23 of Cloudy's predicted and measured). (2) CO photodissociation: Cloudy's th85rate_co is 2.0e-10 x its 6-13.6 eV field x a CO escape probability that stays 0.99-1.00 (no H2 shielding); MOCASSIN's (D-350) takes its own 11.2-13.6 eV window field and the vDB88 CO/H2 shielding. Reproduced exactly (k_Cloudy / formula 1.00 at every depth); the window share falls 1.3 -> 0.016 and the shielding 1 -> 0.31 from A_V 0.5 to 2.56, so hiipdr's CO there is photodissociated 422x more slowly per molecule, all of its 130x excess at equal formation; pn150k 1.0-3.5x. (3) pn150k only: Cloudy's suprathermal ionization (cosmic rays plus secondary ionization by fast photoelectrons) is 1800/217/29/6/2x its cosmic-ray input at A_V 0.16/0.20/0.25/0.30/0.35, which MOCASSIN does not have; its H2+, H3+ (also HeH+ and ArH+ routes), OH+, H2O+ and OH follow, and MOCASSIN's H3+, OH, HCO+ and CO are 0.003-0.27 of Cloudy's at A_V 0.22-0.33. Network counts: 323 distinct MOCASSIN reactions, 282 matched in Cloudy, 41 MOCASSIN-only (mostly atomic channels Cloudy keeps in its ion solver), 14 Cloudy-only among REDUCED's species (none in a CO channel above 2%), 14 Cloudy overrides from its Federman and umisthack files; other differences of 1.5-8x in the CH chain (C+ + H2 radiative association 4-8x lower in Cloudy, so MOCASSIN's CH is 3-10x Cloudy's and CH + O makes 7-28% of its CO). Attribution of (3) and the coefficient's effect in a full model are not yet tested; tests proposed | Audited, nothing changed | 2026-11-21 |
 | D-484 | **The two attribution tests D-483 proposed, run in Cloudy, with the audit's comparisons published as a page (the user: "put the comparisons on a page, then proceed with suggested tests"). Plan and predictions.** pn-csup: pn150k's static sphere with `set csupra -15.706`, its own suprathermal rate at A_V >= 0.5 (1.97e-16) held everywhere, so the secondary ionization by fast photoelectrons goes and the cosmic rays stay (`no secondary ionization` is not used: it also cuts the cosmic-ray secondaries per primary from 0.286 to 0.05). hii-cpoh and pn-cpoh: both static spheres with C+ + OH -> CO+ + H and -> CO + H+ at MOCASSIN's 7.7e-10 flat, through a copy of mole_co_umisthack.dat in each run directory (Cloudy's search path puts '.' before its data directory; Cloudy itself untouched). Same binary (2026-08-18) and data as D-458's references; Cloudy is deterministic, so no control. Predicted: pn-csup moves H3+, OH and CO at A_V 0.22-0.33 2-30x down toward MOCASSIN's and leaves A_V >= 0.45 within 30%; the cpoh runs lower Cloudy's CO 4-6.5x at hiipdr A_V 0.6-1.0 and 2-5x in pn150k's CO zone and lines; runs in runs/_d484 **Results:** all rc 0 (235/237/594 s); 7 of 11 predictions met, 1 mostly, 2 partly, 1 missed. C+ + OH confirmed as the shallow deficit: the local file gives 7.70e-10 in every zone; Cloudy's CO falls 4.2-5.6x at hiipdr A_V 0.6-1.0 (MOCASSIN/Cloudy 0.19-0.23 -> 0.80-1.27) and 2.3-5.1x in pn150k's CO zone, its CO lines 3.1-4.1x (MOCASSIN's CO 2-1 0.57 -> 1.92 of Cloudy's, 6-5 0.12 -> 0.50), nothing else above 0.2%; deep hiipdr it falls 3.4-4.4x (missed: HCO+, made from CO, falls with it), so the photodissociation gap grows to 89-453x. Secondary ionization confirmed for x(H+) behind pn150k's front (MOCASSIN/Cloudy 0.17-0.77 -> 0.49-1.78) but only ~2x in OH and CO at A_V 0.28-0.33 (MOCASSIN's CO 0.012 -> 0.026 at 0.28), CO lines -10 to -33%; the rest of that deficit is plausibly the H2 crossing (H2 0.24, OH ~ H2^2), untested | Done | 2026-11-21 |
+| D-485 | **C+ + OH: the UMIST and Dubernet values compared, and which the literature adopts (the user: "What is the main difference from the umist and Dubernet? What is the most adopted in the literature?"). A discussion; nothing changed.** The reaction is barrierless and capture-limited, and OH's 1.67 D dipole raises the capture rate above Langevin's (9.1e-10) and makes it grow at low T. REDUCED's flat 7.7e-10 per branch is an old UMIST constant with no dipole term. UMIST RATE12/RATE22 and KIDA compute ion-dipole reactions with the Su & Chesnavich (1982) capture formula (RATE22 recalculated 788 of them; Cloudy's base file transcribes C+ + OH -> CO+ + H as 7.7e-10 (T/300)^-0.5); networks built on them (e.g. Gong, Ostriker & Wolfire 2017) use this dipole-enhanced, T-dependent rate, the mainstream choice. Dubernet, Gargaud & McCarroll (1992) is an adiabatic-capture calculation; Cloudy applies its 2.7e-9 (T/300)^-0.35 to each branch, a total of 5.4e-9 at 300 K and 1.0e-8 at 50 K, 1.5-1.75x the Su-Chesnavich total capture rate (3.1e-9, 6.7e-9) that bounds the sum of all channels, which suggests a total rate counted once per branch (inference; the 1992 paper not retrieved). Dagdigian (2019), for open-shell OH with Lambda-doubling, gives 2.2e-9 (300/T)^0.107 for the CO+ channel. Recommended, for the user's decision: the RATE22 entry read from the ratefile itself, with both branches summing to no more than the capture rate | Discussed | 2026-11-21 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -51545,3 +51546,89 @@ D-483 gave the deep hiipdr CO, recomputed with Cloudy's photodissociation, as
 - runs/_d484: queue.sh, the three run directories, and ana/tests484.py.
 
 Status: Done.
+
+## D-485 - C+ + OH: the UMIST and Dubernet values, and the literature (2026-11-21)
+
+The user, after D-484: "What is the main difference from the umist and
+Dubernet? What is the most adopted in the literature?"
+
+### The physics
+
+C+ + OH has no barrier. Its rate is set by capture: how fast the ion and the
+molecule are drawn together. Two parts of the attraction matter:
+- **The polarizability.** It gives the Langevin rate, about 9.1e-10 cm3 s^-1
+  for C+ + OH, with no temperature dependence.
+- **OH's permanent dipole, 1.67 D.** It adds an ion-dipole attraction. This
+  raises the rate above Langevin's and makes it grow as the gas cools.
+
+The capture rate bounds the sum of all product channels, here CO+ + H and
+CO + H+.
+
+### The values
+
+Each value as each source writes it, in cm3 s^-1:
+
+| Value | Form | Where it comes from |
+| :--- | :--- | :--- |
+| REDUCED (MOCASSIN, from 3D-PDR) | 7.7e-10 per branch, flat | an old UMIST release; no dipole term |
+| UMIST RATE22 | 7.7e-10 (T/300)^-0.5 for CO+ + H, as Cloudy's base file transcribes it | Su & Chesnavich (1982) capture with the dipole moment; RATE22 recalculated 788 ion-dipole reactions this way, within about 20% for dipoles above 1 D (Millar et al. 2024) |
+| KIDA (Woon & Herbst 2009) | k_L (0.62 + 0.4767 x), x = mu_D / sqrt(2 alpha k T) | the same capture formula |
+| Dubernet, Gargaud & McCarroll (1992) | 2.7e-9 (T/300)^-0.3508, applied by Cloudy to each branch | an adiabatic capture calculation for an ion and a dipolar molecule |
+| Dagdigian (2019) | 2.2e-9 (300/T)^0.107, CO+ channel | OH treated as an open-shell 2Pi molecule with Lambda-doubling; the T^-1/2 rise at low T is reduced |
+
+The total rate over both branches, at each temperature:
+
+| T (K) | Su-Chesnavich capture | REDUCED | UMIST22, if both branches equal | Dubernet, as Cloudy applies it |
+| ---: | ---: | ---: | ---: | ---: |
+| 10 | 1.4e-8 | 1.5e-9 | 8.4e-9 | 1.8e-8 |
+| 50 | 6.7e-9 | 1.5e-9 | 3.8e-9 | 1.0e-8 |
+| 100 | 4.9e-9 | 1.5e-9 | 2.7e-9 | 7.9e-9 |
+| 300 | 3.1e-9 | 1.5e-9 | 1.5e-9 | 5.4e-9 |
+
+The capture column is computed here. It takes k_L = 9.1e-10, an OH
+polarizability of 1.0 Å^3 and 1.67 D.
+
+### What it shows
+
+**Cloudy's total looks double-counted.** As Cloudy applies it, the Dubernet
+value exceeds the capture rate by 1.5-1.75x from 50 to 300 K. The capture rate
+is the upper bound on the total. Dubernet's 2.7e-9 at 300 K is close to the
+total capture rate, so it looks like a total rate entered once per branch.
+- This is an inference. The 1992 paper was not retrieved.
+- Cloudy's data-file citation, "ApJ, 239, 855", does not identify it.
+
+**What the literature uses.**
+- **The mainstream treatment** is the dipole-enhanced, temperature-dependent
+  capture rate: UMIST RATE12/RATE22 and KIDA, and the networks built on them.
+  Gong, Ostriker & Wolfire (2017) state they follow UMIST 2012 and KIDA, and
+  that their C+ + OH is higher than Nelson & Langer's (1999).
+- **The flat value** belongs to older UMIST releases, the ones 3D-PDR's REDUCED
+  network comes from.
+- **Dubernet's value** was found only in Cloudy's umisthack file.
+
+### Recommendation
+
+This is for the user's decision. Adopt the current UMIST entry, read from the
+RATE22 ratefile itself rather than from Cloudy's transcription. Keep the two
+branches summing to no more than the capture rate.
+
+Against D-484's test, and by the arithmetic of D-483:
+- that is 2.4x REDUCED's value at 50 K;
+- it would roughly double MOCASSIN's shallow CO, to about 0.45-0.55 of
+  Cloudy's at hiipdr A_V 0.6-1.0;
+- the rest of the gap would then be Cloudy's larger, apparently double-counted
+  rate.
+
+It is a data change to rates_reduced.d, rows 94 and 95, so it would be
+planned, with the benchmarks rerun.
+
+### Sources
+
+- Millar et al. 2024, A&A 682, A109 (RATE22).
+- Gong, Ostriker & Wolfire 2017, ApJ 843, 38.
+- arXiv:1811.02679, the table with k_L and the capture form for C+ + OH.
+- A&A 2021 aa39915-20, Table 5, which cites Dagdigian (2019).
+- Dubernet, Gargaud & McCarroll 1992 and Woon & Herbst 2009 were not
+  retrieved.
+
+Status: Discussed, nothing changed.
