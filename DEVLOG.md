@@ -482,6 +482,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-480 | **A simple best-model page per fixture, and the docs on the best runs (the user: "these pages are becoming a bit long and confusing ... I also want simple one with just the comparison of the latest best model to Cloudy, showing the The whole model, star to cloud edge, AFTER RÖLLIG ET AL. (2007), FIG. 4 and comparing the most important line intesities. This should be done for hiipdr and pn150kk. The docs should also be always updated with the best model results we get").** The long pages keep their update sections. New: "hiipdr Best Model" (https://claude.ai/artifact/U2sBwswRNEpQJkbTLYShJj, hii-41) and "pn150k Best Model" (https://claude.ai/artifact/Bftav6q37AmMBcKazvUfYR, pn-s64 until pn-61 finishes): headline numbers, the three whole-model figures (whole480.py: d260_roellig with H2 + H2* and Cloudy's A_V at zone middles), and 33/36 lines with a MOCASSIN/Cloudy ratio chart (hiipdr 14 within 25%, 23 within 2x; pn150k 15 and 28). Docs: manifest products moved from rel-hii31/rel-pn41 to hii-41/pn-s64 (inputs committed, reduce.py takes a run's own label and build), data re-reduced with no mismatch, hiipdr.md, pn150k.md and benchmarks/index.md rewritten on the new numbers | Done | 2026-11-20 |
 | D-481 | **pn-61 becomes pn150k's best model: the best-model page, the docs and the long page move to it (D-480's standing rule).** pn150k Best Model republished on pn-61 (https://claude.ai/artifact/Bftav6q37AmMBcKazvUfYR, version 2: 16 of 36 lines within 25% of Cloudy's, 28 within 2x; figures from whole480.py at 61^3; the meta line now reads the run's own rank count). Docs: manifest run pn-61 (5 ranks, 22:03:47; inputs committed), product pn150k on it, data re-reduced with no mismatch (7 flagged cells), pn150k.md and benchmarks/index.md rewritten on its numbers. 150 kK PN Against Cloudy version 34 (https://claude.ai/artifact/DofNhQwr6apCKo2BR8y1JV): a new first section with pn-LC, pn-s64 and pn-61 beside Cloudy (tables, four Roellig panels, findings), 51 section references shifted, header, headline numbers and meta line; hiipdr Against Cloudy version 34 republished with a link to its best-model page | Done | 2026-11-21 |
 | D-482 | **Per-iteration snapshot copies removed (94 GB); pdr-photoionization pushed to main.** The snap/, snaps/ and work/ folders of d365-pn81, d365-hii61, d391-cv-pn41b, d391-cv-hii31, _d476/pn-s64, _d478/pn-61 and _d478/hii-41 deleted, a file list left beside each; every run's output, inputs and logs kept; free space 54 -> 141 GB; docs reduce --verify identical (16 files) afterwards. main 5c49121 -> this commit (D-475..D-482), dry-run first, a fast-forward; docs and h2-model already matched origin and were not pushed; no tag. | Done | 2026-11-21 |
+| D-483 | **Audit of the chemistry behind the CO gaps against Cloudy: MOCASSIN's REDUCED network against Cloudy c25.00's effective network, reaction by reaction, and both codes' CO budgets at matched depths (the user: "I Think we should try to understand the differences in molecular lines we are finding. Maybe a full audit on the chemical reactions taken into account in Cloudy and in Mocassin would help elucidate this.").** Three things make the CO profiles differ, two of them not reactions. (1) C+ + OH -> CO+ + H and -> CO + H+: Cloudy's mole_co_umisthack.dat overrides UMIST with Dubernet et al. (1992), 2.7e-9 (T/300)^-0.35 per branch, against REDUCED's flat 7.7e-10 - 6.6x at 50 K; it carries the shallow CO deficit (hiipdr A_V 0.6-1.0: Cloudy's CO formation 4.8-6.1x, OH and C+ equal, photodissociation per CO 0.9-1.4x, so CO 0.19-0.23 of Cloudy's predicted and measured). (2) CO photodissociation: Cloudy's th85rate_co is 2.0e-10 x its 6-13.6 eV field x a CO escape probability that stays 0.99-1.00 (no H2 shielding); MOCASSIN's (D-350) takes its own 11.2-13.6 eV window field and the vDB88 CO/H2 shielding. Reproduced exactly (k_Cloudy / formula 1.00 at every depth); the window share falls 1.3 -> 0.016 and the shielding 1 -> 0.31 from A_V 0.5 to 2.56, so hiipdr's CO there is photodissociated 422x more slowly per molecule, all of its 130x excess at equal formation; pn150k 1.0-3.5x. (3) pn150k only: Cloudy's suprathermal ionization (cosmic rays plus secondary ionization by fast photoelectrons) is 1800/217/29/6/2x its cosmic-ray input at A_V 0.16/0.20/0.25/0.30/0.35, which MOCASSIN does not have; its H2+, H3+ (also HeH+ and ArH+ routes), OH+, H2O+ and OH follow, and MOCASSIN's H3+, OH, HCO+ and CO are 0.003-0.27 of Cloudy's at A_V 0.22-0.33. Network counts: 323 distinct MOCASSIN reactions, 282 matched in Cloudy, 41 MOCASSIN-only (mostly atomic channels Cloudy keeps in its ion solver), 14 Cloudy-only among REDUCED's species (none in a CO channel above 2%), 14 Cloudy overrides from its Federman and umisthack files; other differences of 1.5-8x in the CH chain (C+ + H2 radiative association 4-8x lower in Cloudy, so MOCASSIN's CH is 3-10x Cloudy's and CH + O makes 7-28% of its CO). Attribution of (3) and the coefficient's effect in a full model are not yet tested; tests proposed | Audited, nothing changed | 2026-11-21 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -51079,3 +51080,254 @@ What this costs:
 - **Tags.** None pushed.
 
 Status: Done.
+
+## D-483 - Audit of the chemistry behind the CO gaps against Cloudy (2026-11-21)
+
+### Request and method
+
+After D-482 the user put the hiipdr inner-edge test aside: "I dont think the
+inner-edge test is so critical. I Think we should try to understand the
+differences in molecular lines we are finding. Maybe a full audit on the
+chemical reactions taken into account in Cloudy and in Mocassin would help
+elucidate this."
+
+The gaps being explained are those of the best models against Cloudy as a
+static sphere (D-476, D-478):
+
+| Model | Run | What differs from Cloudy |
+| :--- | :--- | :--- |
+| hiipdr | hii-41 | CO 0.12-0.25 of Cloudy's at A_V 0.5-1.3; 17-130x at A_V 2.0-2.9; CO lines 35-75x |
+| pn150k | pn-61 | CO 0.012-0.25 at A_V 0.22-0.34; 0.5-2.6x at A_V 0.45-0.67; CO lines 0.12-0.83x |
+
+Cloudy references: runs/_d458/cl-hii/hiipdr and runs/_d458/cl-pn/150k.
+
+No model was run and nothing was changed. The audit has three parts.
+
+1. **The networks.** runs/_d483/ana/netcmp.py reads Cloudy's effective network
+   the way mole_create_react builds it:
+   - mole_co_base.dat, then mole_co_federman.dat (lgFederman, default true),
+     then mole_co_umisthack.dat (lgLeidenHack, default false), then lithium,
+     deuterium, misc and Phosphorus;
+   - a later definition of a label replaces an earlier one (newreact: "duplicate
+     reaction ... using new version").
+   - Cloudy's exclusion of C+,OH=>CO,H+ needs lgProtElim false. Its default is
+     true, so the reaction stays.
+   - The script then matches every reaction of dataPDR/rates_reduced.d against
+     that network and evaluates both coefficients at 10-8000 K. MOCASSIN's rate
+     uses calc_reac_rates' clamps and temperature ranges, Cloudy's hmrate4 its own.
+   - Each MOCASSIN reaction carries an importance: its largest share of any
+     species' formation or loss in the sampled cells beyond the front of
+     hii-41 and pn-61 (pdrReacRates.out).
+   - Output: runs/_d483/ana/netcmp.txt.
+2. **The budgets.** tools/d356_compare.py reads MOCASSIN's pdrReacRates.out and
+   Cloudy's saved `save chemistry rates` (.COcr/.COde, .OHcr/.OHde, .H2pcr/.H2pde,
+   .H3pcr/.H3pde) at matched depths, for CO, OH, H2+ and H3+. state.py compares
+   the gas state that feeds them.
+3. **The photodissociation of CO, taken apart** (copd.py, vdb.py). Each code's
+   rate per molecule is written as 2.0e-10 × field × shielding. Cloudy's
+   suprathermal ionization rate is read from its H2+ budget (csupra.py).
+
+### The networks
+
+**Size.**
+- MOCASSIN: 332 rows, 323 distinct reactions, 33 species and five elements
+  (H, He, C, O, Mg).
+- Cloudy: 2,440 reactions in its data files, plus the hydrogen chemistry
+  written in mole_reactions.cpp. Of them, 296 have all their species among
+  REDUCED's.
+
+| Set | Count | What it holds |
+| :--- | ---: | :--- |
+| In both | 282 | most with identical coefficients (the same UMIST source) |
+| MOCASSIN only | 41 | mostly atomic channels Cloudy keeps in its ion solver (recombination, cosmic-ray ionization and charge transfer of H, He, C, O, Mg), or in code under its own function (H2 + H2+ -> H3+ is `h2ph3p`) |
+| Cloudy only, among REDUCED's species | 14 | none carries 2% of any CO channel. The H3+ formation H+ + H2 -> H3+ (1e-16, Galli & Palla 1998) makes 3-6% of Cloudy's H3+ at pn150k A_V 0.22-0.28 |
+| Defined twice in Cloudy, the later file used | 14 | from mole_co_federman.dat and mole_co_umisthack.dat |
+
+**Coefficients that differ, in reactions that carry a budget** (k_Cloudy /
+k_MOCASSIN at 10, 20, 50, 100, 300 K):
+
+| Reaction | MOCASSIN | Cloudy (file) | Ratio |
+| :--- | :--- | :--- | :--- |
+| C+ + OH -> CO+ + H, and -> CO + H+ | 7.7e-10 each, flat | 2.7e-9 (T/300)^-0.3508 each, Dubernet et al. 1992 (umisthack; it replaces base's UMIST2022 7.7e-10 (T/300)^-0.5) | 11.6, 9.1, 6.6, 5.2, 3.5 |
+| C+ + H2 -> CH2+ + photon | 4.0e-16 (T/300)^-0.2 | 1.0e-16 (federman) | 0.13, 0.15, 0.18, 0.20, 0.25 |
+| CH + O -> CO + H | 6.6e-11 | 9.5e-11 (T/300)^0.5 (federman) | 0.26, 0.37, 0.59, 0.83, 1.44 |
+| CH + O -> HCO+ + e- | 2.0e-11 (T/300)^0.44 | 1.09e-11 (T/300)^-2.19 exp(-165/T) | 3e-4, 0.18, 2.2, 1.9, 0.31 |
+| HCO+ + e- -> CO + H | 1.1e-7 (T/300)^-1 | 2.4e-7 (T/300)^-0.69 (federman) | 0.76, 0.94, 1.25, 1.55, 2.2 |
+| CO+ + e- -> C + O | 2.0e-7 (T/300)^-0.48 | 1.0e-7 (T/300)^-0.46 (federman) | 0.47-0.50 |
+| CO+ + H2 -> HCO+ + H | 1.8e-9 | 1.4e-9 (federman) | 0.78 |
+| CH3+ + e- -> CH2 + H / C + H + H2 / CH + H + H | | | 0.5 / 0.33 / 3.2-4.5 |
+| H3O+ + e- -> H2O + H | 3.3e-7 (T/300)^-0.3 | 1.08e-7 (T/300)^-0.5 | 0.65-0.33 |
+| H3+ + O -> OH+ + H2 | 8.0e-10 | 1.14e-9 (T/300)^-0.156 exp(-1.41/T) | 2.1, 2.0, 1.8, 1.7, 1.4 |
+| CH2 + H -> CH + H2 | 6.64e-11 | 6.64e-11 exp(-370/T) | 1e-16 - 0.29 |
+
+The photodissociation coefficients, those of OH, H2O, CH, CH2, CH3, O2 and
+CH+, agree or differ by less than 2x (CH3: 0.54). In both codes they multiply
+the local 6-13.6 eV field, A_V = 0 in MOCASSIN since D-350. CO is the exception,
+below.
+
+**What Cloudy's chemistry has and REDUCED does not**, among what reached a budget:
+- H2*, vibrationally excited H2. O + H2* -> OH makes 11-30% of Cloudy's OH at
+  pn150k A_V 0.15-0.16.
+- H-. H- + O -> OH + e- makes 75% of Cloudy's OH at pn150k A_V 0.153.
+- HeH+ and ArH+. Their reactions with H2 make 73% and 11% of Cloudy's H3+ at
+  pn150k A_V 0.22.
+- Nitrogen, sulphur, silicon and chlorine chemistry (L-46 for chlorine). No
+  N, S or Si channel reaches 2% of Cloudy's CO formation or loss at any
+  matched depth.
+- Grain ices. CO freeze-out stays below 2% of CO's loss.
+
+### Cause 1: C+ + OH, the shallow deficit
+
+At hiipdr A_V 0.6-1.0:
+- **The inputs match.** OH (0.85-1.1), C+ (1.00) and n_e (0.97) agree.
+- **Both codes form CO the same way.** It forms through C+ + OH -> CO + H+ and
+  through H + CO+, where CO+ comes from C+ + OH as well.
+- **CO is destroyed the same way.** Photodissociation is 100% of its loss in
+  both, and the rate per molecule matches within 0.93-1.39.
+- **Formation is where they differ.** Cloudy forms CO 4.8, 5.1 and 6.1 times
+  faster at A_V 0.60, 0.71 and 0.97, against 6.6 for the coefficient alone. The
+  remainder is MOCASSIN's CH+ + O -> CO+ route.
+
+So the coefficient predicts MOCASSIN's CO there at 0.19-0.23 of Cloudy's, and
+the measured value is 0.19-0.23.
+
+**The three values on record:**
+- MOCASSIN's flat 7.7e-10 is an older UMIST value.
+- UMIST2022, kept in Cloudy's base file, is 7.7e-10 (T/300)^-0.5: 2.4x the flat
+  value at 50 K.
+- Dubernet et al. (1992), the value Cloudy uses, is 6.6x at 50 K.
+
+The choice between them belongs to the primary sources, not to the match.
+Whether to change it is the user's decision, and it would be a data change to
+rates_reduced.d, so it would be planned.
+
+### Cause 2: the photodissociation of CO, the deep excess
+
+**Cloudy** (`th85rate_co`, mole_reactions.cpp; `CO,PHOTON=>C,O:th85rate_co:2.0e-10`,
+mole_co_base.dat:32):
+- k = 2.0e-10 × G0(TH85)/1.66 × esca0k2(tau_CO);
+- G0(TH85) is the local 6-13.6 eV intensity in Habing units: attenuated
+  incident, outward diffuse continuum and lines;
+- tau_CO = 4.4e-15 N(CO) / b[km/s] / (1 + 0.6019 sqrt(T)), Hollenbach, Takahashi
+  & Tielens (1991) eq. 12;
+- there is no H2 shielding of CO.
+
+**MOCASSIN** (COPDRATE, shield.F90):
+- k = 2.0e-10 × its own 11.2-13.6 eV window field, direct and diffuse per ray
+  (`ray_lw_factor`, D-350) × the van Dishoeck & Black (1988) table in N(CO)
+  and N(H2).
+
+The decomposition (copd.py) reproduces Cloudy's rate exactly: its saved rate
+over the formula is 1.00 at every matched depth. The pieces:
+
+| hiipdr A_V | 0.49 | 0.71 | 0.97 | 1.31 | 1.60 | 2.06 | 2.56 |
+| :--- | --- | --- | --- | --- | --- | --- | --- |
+| 6-13.6 eV field, Cloudy / MOCASSIN | 1.05 | 1.13 | 0.97 | 1.14 | 1.31 | 1.61 | 2.06 |
+| Cloudy's CO shielding (esca0k2) | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 0.999 | 0.996 |
+| MOCASSIN's window share / Draine's | 1.29 | 1.02 | 0.69 | 0.40 | 0.25 | 0.096 | 0.016 |
+| MOCASSIN's vDB88 shielding (radial columns) | 1.00 | 1.00 | 1.00 | 0.81 | 0.64 | 0.44 | 0.31 |
+| k per CO, Cloudy / MOCASSIN | 0.81 | 1.10 | 1.39 | 3.5 | 8.2 | 39 | 422 |
+
+For pn150k at A_V 0.15-0.67 the same ratio is 1.04-3.5, with a window share of
+0.90-0.62 and shielding of 1.0-0.54.
+
+**At hiipdr A_V 2.56 this accounts for the whole excess.**
+- The two codes form CO at the same rate (7.8 and 8.3e-18 cm^-3 s^-1).
+- MOCASSIN's CO loss is 33% photodissociation and 66% He+ + CO; Cloudy's is
+  99.8% photodissociation.
+- With Cloudy's photodissociation, MOCASSIN's loss per molecule would rise
+  140x, and its CO would fall from 1.3e-7 to 9.5e-10, against Cloudy's 1.0e-9.
+- The deep cells are where hiipdr's CO lines come from, so this is the cause
+  of the 35-75x in the lines.
+
+**The window share is the larger factor.**
+- MOCASSIN's field in the CO band falls about 60 times faster than the 6-13.6
+  eV integral by A_V 2.56. The extinction rises toward 912 Å, as D-349 measured.
+- Cloudy's rate follows the integral, so the 6-11 eV light that dissociates no
+  CO keeps destroying it.
+- The window field and the line shielding are the physics of CO
+  photodissociation, so this is a divergence to report, not a MOCASSIN defect
+  (CLAUDE.md: report divergence, do not tune it away).
+- The split between window share and shielding uses radial columns for the
+  table. The direct ray's are radial, the diffuse rays' are not, so the split
+  is approximate. Their product is not.
+
+### Cause 3, pn150k only: secondary ionization
+
+In Cloudy, H2 + CRPHOT -> H2+ + e- is `h2crphot`, 2.02 × csupra(H).
+- csupra (heat_sum.cpp) is cosmic rays plus the secondary ionization by fast
+  photoelectrons (SeconIoniz of H-like and He-like ions, and of metals).
+- MOCASSIN has cosmic rays only. Every photoelectron's energy becomes heat.
+
+Cloudy's csupra, read from its H2+ budget (csupra.py), over its cosmic-ray
+input of 2.0e-16 per H:
+
+| pn150k A_V | 0.10 | 0.14 | 0.16 | 0.20 | 0.25 | 0.30 | 0.35 | 0.40 | >= 0.5 |
+| :--- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| csupra / cosmic rays | 900 | 1224 | 1824 | 217 | 29 | 6.1 | 2.1 | 1.3 | 1.0 |
+
+hiipdr's 40 kK star gives 0.99-1.01 beyond A_V 0.5.
+
+Where the excess lies, MOCASSIN's molecules fall furthest below Cloudy's. At
+pn150k A_V 0.278:
+
+| Quantity | MOCASSIN / Cloudy |
+| :--- | ---: |
+| H3+ | 0.011 |
+| OH | 0.061 |
+| H2O | 0.028 |
+| HCO+ | 0.017 |
+| CO | 0.012 |
+| H2 | 0.24 |
+| H+ | 0.17 |
+| O+ | 0.20 |
+| n_e | 0.53 |
+
+The budgets show the chain:
+- **H2+.** Cloudy makes it 49 times faster: 73% through csupra and 16% through
+  photoionization of H2.
+- **H3+.** It comes from H2+ + H2, and closer to the front from HeH+ + H2.
+- **OH.** Cloudy makes 73% of its OH by e- + H2O+, through O+ + H2 and H3+ + O
+  -> OH+ -> H2O+. Cloudy's OH formation there is 22 times MOCASSIN's, and its
+  CO formation 103 times.
+
+The lower x(H+) behind MOCASSIN's front was already noted on the pn150k
+benchmark page as a likely effect of secondary ionization, not yet measured.
+
+The H2 deficit at those depths belongs to the H/H2 crossing, D-399's pieces.
+
+### What this does not establish
+
+- **That secondary ionization causes pn150k's shallow deficit.** That needs its
+  own test. Cloudy has `no secondary ionization` (parse_dont.cpp: heat
+  efficiency 1, as MOCASSIN, but it also sets Cosmic_ray_sec2prim to 0.05) and
+  `set csupra` (holds the rate fixed). A pn150k static-sphere Cloudy run takes
+  4 minutes (242 s).
+- **How the coefficient acts in a full model.** The arithmetic above holds the
+  rest of the state fixed. The test is a run of either code with the other
+  code's value: Cloudy through a local data file ahead of its own on
+  CLOUDY_DATA_PATH, MOCASSIN through a run-local pdrDataDir copy.
+- **Why Cloudy's 6-13.6 eV field is 1.6-2.1x MOCASSIN's at hiipdr A_V 2.0-2.6.**
+- **The CH chain.** It gives MOCASSIN 3-10x Cloudy's CH beyond A_V 1.6, and its
+  share of pn150k's deep CO, 7-28% through CH + O and CH2 + O. Its cause is C+ +
+  H2 radiative association, 4-8x lower in Cloudy (Federman's file). Its weight in
+  the CO lines is not measured.
+- **N, S, Si and Cl chemistry and the ices.** They are below 2% of every CO
+  channel. Their indirect effect, through C+, O and e-, is not measured.
+
+### The H2 lines
+
+The H2 lines are not chemistry. The ortho and para excesses against Cloudy
+come from the pumping lines' damping width (L-56, H-026), and the crossing gaps
+from D-399's pieces.
+
+### Files
+
+runs/_d483/ana (untracked):
+- netcmp.py and netcmp.txt;
+- copd.py, copd_hii.txt and copd_pn.txt;
+- vdb.py;
+- state.py, state_hii.txt and state_pn.txt;
+- csupra.py, csupra_hii.txt and csupra_pn.txt.
+
+Status: Audited, nothing changed.
