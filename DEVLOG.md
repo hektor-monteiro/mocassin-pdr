@@ -487,6 +487,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-485 | **C+ + OH: the UMIST and Dubernet values compared, and which the literature adopts (the user: "What is the main difference from the umist and Dubernet? What is the most adopted in the literature?"). A discussion; nothing changed.** The reaction is barrierless and capture-limited, and OH's 1.67 D dipole raises the capture rate above Langevin's (9.1e-10) and makes it grow at low T. REDUCED's flat 7.7e-10 per branch is an old UMIST constant with no dipole term. UMIST RATE12/RATE22 and KIDA compute ion-dipole reactions with the Su & Chesnavich (1982) capture formula (RATE22 recalculated 788 of them; Cloudy's base file transcribes C+ + OH -> CO+ + H as 7.7e-10 (T/300)^-0.5); networks built on them (e.g. Gong, Ostriker & Wolfire 2017) use this dipole-enhanced, T-dependent rate, the mainstream choice. Dubernet, Gargaud & McCarroll (1992) is an adiabatic-capture calculation; Cloudy applies its 2.7e-9 (T/300)^-0.35 to each branch, a total of 5.4e-9 at 300 K and 1.0e-8 at 50 K, 1.5-1.75x the Su-Chesnavich total capture rate (3.1e-9, 6.7e-9) that bounds the sum of all channels, which suggests a total rate counted once per branch (inference; the 1992 paper not retrieved). Dagdigian (2019), for open-shell OH with Lambda-doubling, gives 2.2e-9 (300/T)^0.107 for the CO+ channel. Recommended, for the user's decision: the RATE22 entry read from the ratefile itself, with both branches summing to no more than the capture rate | Discussed | 2026-11-21 |
 | D-486 | **RATE22's C+ + OH read from the ratefile itself, before the adoption the user asked for ("adopt the UMIST 2022"): D-485's recommendation rested on a misreading, and is corrected. Nothing changed yet.** rate22_final.rates (umistdatabase.uk, 8,767 reactions) has one C+ + OH entry: 2232 IN C+ + OH -> CO+ + H, 7.70e-10 (T/300)^-0.50, 10-41000 K, accuracy L, method C, Prasad & Huntress (1980). There is no CO + H+ branch, and the entry is not one of the 529 'Millar i-d' recalculated ion-dipole reactions: it is the 1980 estimate with the generic ion-dipole T^-0.5. D-485 took Cloudy's transcription as one of two equal branches and called the UMIST value a Su-Chesnavich capture rate; both wrong. RATE22's total is 1.22x REDUCED's (1.54e-9 flat) at 50 K, 1.73x at 20 K, 0.87x at 100 K and 0.50x at 300 K, so adopting it raises MOCASSIN's CO by roughly 10% at 50 K and 40-60% at 20-25 K, not the doubling D-485 estimated; the shallow gap to Cloudy (1.0e-8 at 50 K) stays about 5x. The capture estimate (6.7e-9 at 50 K) and Dagdigian (2019, 2.7e-9 at 50 K, CO+ channel) both lie above RATE22. The choice is returned to the user | Corrected | 2026-11-21 |
 | D-487 | **C+ + OH: KIDA and Dagdigian (2019) checked, the option the user chose after D-486 ("Check KIDA + Dagdigian first"). Nothing changed.** KIDA's reaction search returns HTTP 500 for C+, so its entry could not be read. Dagdigian, J. Chem. Phys. 151, 054306 (2019), 'Quantum statistical study of the C+ + OH -> CO + H+/CO+ + H reaction', is the one dedicated calculation for this reaction, with OH treated in its 2Pi rotational levels; the publisher page was refused by the permission check and not read. Gerin & Liszt (2021, A&A, arXiv:2102.09861; read) state that it gives the rate coefficient and branching ratio over 10-1000 K, and adopt the CO+ channel as 2.2e-9 (300/T)^0.107: 2.7e-9 at 50 K, 1.7x REDUCED's two-branch total and 1.4x RATE22's whole reaction, with a weak temperature dependence. Recommended: Dagdigian (2019), both channels from the paper itself; the CO + H+ channel (its branching ratio) is the one number missing, and the paper is needed before a plan can be written | Discussed | 2026-11-21 |
+| D-488 | **Dagdigian (2019) read, after the user had WebFetch allowed for pubs.aip.org and aipp.silverchair-cdn.com (project .claude/settings.local.json, kept out of git by .git/info/exclude). Nothing changed in the code.** Quantum statistical theory (Manolopoulos) on three ic-MRCI-F12 surfaces: CO + H+ on 1 1A' (barrierless), CO+ + H on 1 3A' and 2 1A' (submerged barriers). Branching CO+ + H 0.80, CO + H+ 0.20, independent of collision energy and so of T. The computed k(T) is the total over both channels for C+(2P1/2) + OH(j = 3/2 F1); 2P3/2 is unreactive in the adiabatic approximation. It falls only slightly with T and approaches KIDA's (Su-Chesnavich, like Dubernet's) near 300 K; UMIST's (Prasad & Huntress 1980) is 'much smaller' with a similar T dependence. The rate table is in the supplementary zip, refused by the server (HTTP 403), so whether Gerin & Liszt's 2.2e-9 (300/T)^0.107 is the total or the CO+ channel is not settled; the two readings differ by 25% (total at 50 K 2.7e-9 or 3.3e-9, 1.7-2.2x REDUCED's). The supplementary table is needed before planning | Discussed | 2026-11-21 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -51752,5 +51753,65 @@ For the user's decision: adopt Dagdigian (2019).
 how it varies with temperature, and the paper's own fit or table for both
 channels. The plan cannot be written without them, and the paper could not be
 read here.
+
+Status: Discussed, nothing changed.
+
+## D-488 - Dagdigian (2019) read: the branching, and what is still missing (2026-11-21)
+
+**Access.** The user asked for WebFetch to be allowed for pubs.aip.org and its
+CDN, aipp.silverchair-cdn.com.
+- The two allow rules are in .claude/settings.local.json, created for this.
+- The file is excluded from git through .git/info/exclude, so the tracked
+  .gitignore did not change.
+- The article page was then read in full, apart from its reference list.
+
+**Dagdigian, P. J. 2019, J. Chem. Phys. 151, 054306** (doi 10.1063/1.5115992).
+- **Surfaces.** ic-MRCI-F12/aug-cc-pVTZ stationary points on three surfaces:
+  - CO + H+ forms on 1 1A', with a barrierless entrance;
+  - CO+ + H forms on 1 3A' and 2 1A', with submerged barriers.
+  Both channels are therefore open at interstellar temperatures.
+- **Method.** The quantum statistical method of Manolopoulos and co-workers, on
+  the three entrance-channel surfaces. OH is in its spin-orbit and
+  Lambda-doublet j, F1 levels.
+- **Spin-orbit states.** Only C+(2P1/2) correlates adiabatically with the
+  reacting states, so the total cross section is (1/8)[sigma(1 1A') +
+  3 sigma(1 3A') + sigma(2 1A')]. 2P3/2, 63.4 cm-1 higher, is unreactive in this
+  approximation.
+- **Branching.** CO + H+ is 0.20 and CO+ + H is 0.80, independent of collision
+  energy and therefore of temperature.
+- **The rate.** k(T) is the thermal average of that total cross section,
+  for C+(2P1/2) + OH(j = 3/2 F1). j = 5/2 F1 gives "somewhat smaller" values.
+  The rate falls only slightly with T and approaches KIDA's near 300 K.
+- **Comparison with the databases.** KIDA uses Su-Chesnavich capture. Dubernet
+  et al. (1992, A&A 259, 373) is a statistical adiabatic capture calculation.
+  The two are similar and fall significantly with T. UMIST's value (Prasad &
+  Huntress 1980) is "much smaller", with a similar T dependence.
+- **CO+ + H -> CO + H+.** This onward step needs a nonadiabatic coupling that
+  was not computed; it is likely much slower than C+ + OH.
+
+**What is missing.** The rate table, "temperatures up to 1000 K", is in the
+supplementary archive
+(https://aipp.silverchair-cdn.com/jcp/article-supplement/198751/zip/054306_1_supplements/).
+The server returned HTTP 403. Gerin & Liszt (2021) fit "C+ + OH forming CO+" as
+2.2e-9 (300/T)^0.107, but it is not clear whether they took the total or 0.80 of
+it:
+
+| Reading | CO+ + H | CO + H+ | Total at 50 K | Over REDUCED (1.54e-9) |
+| :--- | :--- | :--- | ---: | ---: |
+| Gerin & Liszt's fit is the CO+ channel | 2.20e-9 (T/300)^-0.107 | 0.55e-9 (T/300)^-0.107 | 3.3e-9 | 2.2x |
+| Gerin & Liszt's fit is the total | 1.76e-9 (T/300)^-0.107 | 0.44e-9 (T/300)^-0.107 | 2.7e-9 | 1.7x |
+
+**The effect on MOCASSIN.** CO+ goes on to CO for about 84% of it at
+hiipdr A_V 0.5-1.0. With that, MOCASSIN's CO formation there rises about
+1.6-2.0x. The shallow gap to Cloudy narrows from about 5x to about 2.5-3x.
+
+**A caveat for the plan.** The rate is for ground-state C+. Taking it for all of
+C+ overestimates it where 2P3/2 is populated. Dagdigian notes that interstellar
+internal temperatures are about 20 K, so only 2P1/2 matters there. A rate that
+depends on the populations would be a code change, outside this one.
+
+**Next.** Read the supplementary table: the user downloads the archive, or a
+copy is found elsewhere. Then plan the change to rates_reduced.d rows 94 and 95
+from the paper's own numbers.
 
 Status: Discussed, nothing changed.
