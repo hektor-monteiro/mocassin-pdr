@@ -51903,3 +51903,30 @@ models.
    Hbeta and the ionized lines change by less than 1%. The front-cell lines may
    move within D-334's seed scatter (Monte Carlo divergence).
 5. **Cost.** hii-41b takes 4.5-7.5 h and pn-61b 20-31 h.
+
+### Part 1 result (code-executor, reviewed)
+
+**Commit 2a89e0c**, on 2223c95, changes 5 files: rates_reduced.d, UPSTREAM.md,
+references.bib, chemistry.md and data.md. The rates_reduced.d diff is lines 94
+and 95 only:
+
+    94,C+,OH,,CO+,H,,,2.1201E-09,-0.2213,4.941,L,10,41000,C,
+    95,C+,OH,,CO,H+,,,5.3002E-10,-0.2213,4.941,,0,0,,
+
+Both docs sentences stay on their existing lines. The main session read the diff
+and reran the check.
+
+**Checks**
+- **runs/_d489/check_rates.py.** Both rows deviate from 0.80 and 0.20 of
+  Dagdigian's table by at most 4.69% (at 1000 K). row94/row95 is 4.000038 at
+  every T. PASS.
+- **Builds** (runs/_d466/build-R489.log). The four flavours, h2Test, h2Slab and
+  qhTest all give rc 0 with 0 errors. The script's `version` line is empty, as in
+  build-R.log; its grep no longer matches.
+- **Docs.** pytest gives 109 passed. fortref has 1903 references and 0 problems,
+  and sphinx gives rc 0 with no warnings.
+
+**No blockers.**
+
+**Next.** Part 2 is set up: runs/_d489/hii-41b and pn-61b, with inputs identical
+to hii-41's and pn-61's and binary md5 40a39310. The queue is launched next.
