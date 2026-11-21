@@ -481,6 +481,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-479 | **hiipdr Against Cloudy version 34 (https://claude.ai/artifact/PBCP2hf3SzMMn5t6PYLDtx, version id 1795209352-7a0b): the model on the 41^3 grid (the user: "while you wait, update the hiipdr artifact with the higher resolution run").** A new first section sets hii-LC (31^3, this page's model), hii-s64 (31^3 at 64x) and hii-41 (41^3, D-478) beside Cloudy as a static sphere: run and transition table, lines over Hbeta with the 41/31 ratio over Hbeta and in luminosity, four Roellig panels, and the inner-edge table (where each grid starts its gas, with D-381's Hbeta). The header, the headline numbers and the meta line say what 41^3 gives; 58 section references move down by one. The page's own model stays hii-LC, as version 30 kept it; built from version 33 as published by runs/_d478/page/build_hii34.py | Done | 2026-11-20 |
 | D-480 | **A simple best-model page per fixture, and the docs on the best runs (the user: "these pages are becoming a bit long and confusing ... I also want simple one with just the comparison of the latest best model to Cloudy, showing the The whole model, star to cloud edge, AFTER RÖLLIG ET AL. (2007), FIG. 4 and comparing the most important line intesities. This should be done for hiipdr and pn150kk. The docs should also be always updated with the best model results we get").** The long pages keep their update sections. New: "hiipdr Best Model" (https://claude.ai/artifact/U2sBwswRNEpQJkbTLYShJj, hii-41) and "pn150k Best Model" (https://claude.ai/artifact/Bftav6q37AmMBcKazvUfYR, pn-s64 until pn-61 finishes): headline numbers, the three whole-model figures (whole480.py: d260_roellig with H2 + H2* and Cloudy's A_V at zone middles), and 33/36 lines with a MOCASSIN/Cloudy ratio chart (hiipdr 14 within 25%, 23 within 2x; pn150k 15 and 28). Docs: manifest products moved from rel-hii31/rel-pn41 to hii-41/pn-s64 (inputs committed, reduce.py takes a run's own label and build), data re-reduced with no mismatch, hiipdr.md, pn150k.md and benchmarks/index.md rewritten on the new numbers | Done | 2026-11-20 |
 | D-481 | **pn-61 becomes pn150k's best model: the best-model page, the docs and the long page move to it (D-480's standing rule).** pn150k Best Model republished on pn-61 (https://claude.ai/artifact/Bftav6q37AmMBcKazvUfYR, version 2: 16 of 36 lines within 25% of Cloudy's, 28 within 2x; figures from whole480.py at 61^3; the meta line now reads the run's own rank count). Docs: manifest run pn-61 (5 ranks, 22:03:47; inputs committed), product pn150k on it, data re-reduced with no mismatch (7 flagged cells), pn150k.md and benchmarks/index.md rewritten on its numbers. 150 kK PN Against Cloudy version 34 (https://claude.ai/artifact/DofNhQwr6apCKo2BR8y1JV): a new first section with pn-LC, pn-s64 and pn-61 beside Cloudy (tables, four Roellig panels, findings), 51 section references shifted, header, headline numbers and meta line; hiipdr Against Cloudy version 34 republished with a link to its best-model page | Done | 2026-11-21 |
+| D-482 | **Per-iteration snapshot copies removed (94 GB); pdr-photoionization pushed to main.** The snap/, snaps/ and work/ folders of d365-pn81, d365-hii61, d391-cv-pn41b, d391-cv-hii31, _d476/pn-s64, _d478/pn-61 and _d478/hii-41 deleted, a file list left beside each; every run's output, inputs and logs kept; free space 54 -> 141 GB; docs reduce --verify identical (16 files) afterwards. main 5c49121 -> this commit (D-475..D-482), dry-run first, a fast-forward; docs and h2-model already matched origin and were not pushed; no tag. | Done | 2026-11-21 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -51022,5 +51023,59 @@ Model" (republished, version id 1795275561-ef63; the rest is unchanged).
 3.9 GB (hii-41/snap), plus D-476's 5.0 GB. Their contents are summarized in
 snap478_*.json and snap476_pn-s64.json; 54 GB is free. They are deleted only
 on the user's word.
+
+Status: Done.
+
+## D-482 - Snapshot copies removed; production pushed to main (2026-11-21)
+
+The user asked for the unnecessary files to be cleared to free disk space, and for
+the changes to be pushed.
+
+### What was removed
+
+Per-iteration copies of the model state, taken by each run's snap.sh, and the line
+calculations made from them. 94 GB in all (decimal):
+
+| Folder | GB | Analysis it served | Recorded in |
+| :--- | ---: | :--- | :--- |
+| runs/d365-pn81/snaps | 28.71 | Monte Carlo noise, pn150k 81^3 | D-365, D-366, D-368, D-370 |
+| runs/d365-hii61/snaps | 15.93 | Monte Carlo noise, hiipdr 61^3 | D-365, D-379 |
+| runs/d391-cv-pn41b/snaps, work | 7.95 + 7.96 | convergence trail, pn150k | D-391 |
+| runs/d391-cv-hii31/snaps, work, work20 | 3.22 + 3.23 + 0.16 | convergence trail, hiipdr | D-391 |
+| runs/_d476/pn-s64/snap | 5.34 | CO per iteration | D-476 (snap476_pn-s64.json) |
+| runs/_d478/pn-61/snap | 17.60 | CO per iteration | D-478 (snap478_pn-61.json) |
+| runs/_d478/hii-41/snap | 4.08 | CO per iteration | D-478 (snap478_hii-41.json) |
+
+- **Method.** Each folder was listed first, into `<run>/<folder>.deleted-2026-11-21.txt`
+  (the size and path of every file), then removed with `find -delete` and `rmdir`.
+- **What was kept.** Every run's final state (output/), its inputs, run.log, binary and
+  analysis files.
+- **Free space** went from 54 GB to 141 GB.
+
+### Why these were the unnecessary ones
+
+- **D-476 and D-478.** Their copies were read once, for CO after every iteration, and
+  that reading is in the JSON files above.
+- **D-365 and D-391.** These ran on the physics before D-366, D-402 and v2.0 (D-477), and
+  their analyses are recorded.
+
+What this costs:
+- tools/d365_noise.py and tools/d391_convtrail.py can no longer be re-run on those four runs;
+- a new trail needs the run repeated with snap.sh.
+
+### Checks
+
+- `docs/bench/reduce.py --verify` gives rc 0, with all 16 data files identical, after the
+  removal. It reads the runs' output folders, not the snapshot copies.
+- No model was running.
+
+### The push
+
+- **Production.** pdr-photoionization goes to main, from 5c49121 to this commit: D-475's
+  record through D-482. It is a dry-run first, which must show a fast-forward, then the
+  named ref only.
+- **docs and h2-model.** Both match origin (0 commits ahead) and are not pushed. They
+  still lack the merges of D-473 onward, which were not asked for.
+- **Tags.** None pushed.
 
 Status: Done.
