@@ -486,6 +486,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-484 | **The two attribution tests D-483 proposed, run in Cloudy, with the audit's comparisons published as a page (the user: "put the comparisons on a page, then proceed with suggested tests"). Plan and predictions.** pn-csup: pn150k's static sphere with `set csupra -15.706`, its own suprathermal rate at A_V >= 0.5 (1.97e-16) held everywhere, so the secondary ionization by fast photoelectrons goes and the cosmic rays stay (`no secondary ionization` is not used: it also cuts the cosmic-ray secondaries per primary from 0.286 to 0.05). hii-cpoh and pn-cpoh: both static spheres with C+ + OH -> CO+ + H and -> CO + H+ at MOCASSIN's 7.7e-10 flat, through a copy of mole_co_umisthack.dat in each run directory (Cloudy's search path puts '.' before its data directory; Cloudy itself untouched). Same binary (2026-08-18) and data as D-458's references; Cloudy is deterministic, so no control. Predicted: pn-csup moves H3+, OH and CO at A_V 0.22-0.33 2-30x down toward MOCASSIN's and leaves A_V >= 0.45 within 30%; the cpoh runs lower Cloudy's CO 4-6.5x at hiipdr A_V 0.6-1.0 and 2-5x in pn150k's CO zone and lines; runs in runs/_d484 **Results:** all rc 0 (235/237/594 s); 7 of 11 predictions met, 1 mostly, 2 partly, 1 missed. C+ + OH confirmed as the shallow deficit: the local file gives 7.70e-10 in every zone; Cloudy's CO falls 4.2-5.6x at hiipdr A_V 0.6-1.0 (MOCASSIN/Cloudy 0.19-0.23 -> 0.80-1.27) and 2.3-5.1x in pn150k's CO zone, its CO lines 3.1-4.1x (MOCASSIN's CO 2-1 0.57 -> 1.92 of Cloudy's, 6-5 0.12 -> 0.50), nothing else above 0.2%; deep hiipdr it falls 3.4-4.4x (missed: HCO+, made from CO, falls with it), so the photodissociation gap grows to 89-453x. Secondary ionization confirmed for x(H+) behind pn150k's front (MOCASSIN/Cloudy 0.17-0.77 -> 0.49-1.78) but only ~2x in OH and CO at A_V 0.28-0.33 (MOCASSIN's CO 0.012 -> 0.026 at 0.28), CO lines -10 to -33%; the rest of that deficit is plausibly the H2 crossing (H2 0.24, OH ~ H2^2), untested | Done | 2026-11-21 |
 | D-485 | **C+ + OH: the UMIST and Dubernet values compared, and which the literature adopts (the user: "What is the main difference from the umist and Dubernet? What is the most adopted in the literature?"). A discussion; nothing changed.** The reaction is barrierless and capture-limited, and OH's 1.67 D dipole raises the capture rate above Langevin's (9.1e-10) and makes it grow at low T. REDUCED's flat 7.7e-10 per branch is an old UMIST constant with no dipole term. UMIST RATE12/RATE22 and KIDA compute ion-dipole reactions with the Su & Chesnavich (1982) capture formula (RATE22 recalculated 788 of them; Cloudy's base file transcribes C+ + OH -> CO+ + H as 7.7e-10 (T/300)^-0.5); networks built on them (e.g. Gong, Ostriker & Wolfire 2017) use this dipole-enhanced, T-dependent rate, the mainstream choice. Dubernet, Gargaud & McCarroll (1992) is an adiabatic-capture calculation; Cloudy applies its 2.7e-9 (T/300)^-0.35 to each branch, a total of 5.4e-9 at 300 K and 1.0e-8 at 50 K, 1.5-1.75x the Su-Chesnavich total capture rate (3.1e-9, 6.7e-9) that bounds the sum of all channels, which suggests a total rate counted once per branch (inference; the 1992 paper not retrieved). Dagdigian (2019), for open-shell OH with Lambda-doubling, gives 2.2e-9 (300/T)^0.107 for the CO+ channel. Recommended, for the user's decision: the RATE22 entry read from the ratefile itself, with both branches summing to no more than the capture rate | Discussed | 2026-11-21 |
 | D-486 | **RATE22's C+ + OH read from the ratefile itself, before the adoption the user asked for ("adopt the UMIST 2022"): D-485's recommendation rested on a misreading, and is corrected. Nothing changed yet.** rate22_final.rates (umistdatabase.uk, 8,767 reactions) has one C+ + OH entry: 2232 IN C+ + OH -> CO+ + H, 7.70e-10 (T/300)^-0.50, 10-41000 K, accuracy L, method C, Prasad & Huntress (1980). There is no CO + H+ branch, and the entry is not one of the 529 'Millar i-d' recalculated ion-dipole reactions: it is the 1980 estimate with the generic ion-dipole T^-0.5. D-485 took Cloudy's transcription as one of two equal branches and called the UMIST value a Su-Chesnavich capture rate; both wrong. RATE22's total is 1.22x REDUCED's (1.54e-9 flat) at 50 K, 1.73x at 20 K, 0.87x at 100 K and 0.50x at 300 K, so adopting it raises MOCASSIN's CO by roughly 10% at 50 K and 40-60% at 20-25 K, not the doubling D-485 estimated; the shallow gap to Cloudy (1.0e-8 at 50 K) stays about 5x. The capture estimate (6.7e-9 at 50 K) and Dagdigian (2019, 2.7e-9 at 50 K, CO+ channel) both lie above RATE22. The choice is returned to the user | Corrected | 2026-11-21 |
+| D-487 | **C+ + OH: KIDA and Dagdigian (2019) checked, the option the user chose after D-486 ("Check KIDA + Dagdigian first"). Nothing changed.** KIDA's reaction search returns HTTP 500 for C+, so its entry could not be read. Dagdigian, J. Chem. Phys. 151, 054306 (2019), 'Quantum statistical study of the C+ + OH -> CO + H+/CO+ + H reaction', is the one dedicated calculation for this reaction, with OH treated in its 2Pi rotational levels; the publisher page was refused by the permission check and not read. Gerin & Liszt (2021, A&A, arXiv:2102.09861; read) state that it gives the rate coefficient and branching ratio over 10-1000 K, and adopt the CO+ channel as 2.2e-9 (300/T)^0.107: 2.7e-9 at 50 K, 1.7x REDUCED's two-branch total and 1.4x RATE22's whole reaction, with a weak temperature dependence. Recommended: Dagdigian (2019), both channels from the paper itself; the CO + H+ channel (its branching ratio) is the one number missing, and the paper is needed before a plan can be written | Discussed | 2026-11-21 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -51696,3 +51697,60 @@ The shallow gap to Cloudy stays about 5x. These are estimates, not runs.
 
 The choice goes back to the user, with the corrected numbers. Nothing in the
 code or data has changed.
+
+## D-487 - C+ + OH: KIDA and Dagdigian (2019) checked (2026-11-21)
+
+The user chose "Check KIDA + Dagdigian first" when D-486 returned the choice.
+
+### What was read and what was not
+
+**KIDA.** https://kida.astrochem-tools.org/ was searched through its species pages.
+The reaction search for C+
+(`/search?species=C%2B&reactprod=both&ionneutral=ion&astroplaneto=Both&isomers=0&ids=187`)
+returns HTTP 500 with no body. KIDA's C+ + OH entry is therefore not known here.
+The Su-Chesnavich form KIDA uses for ion-dipole reactions is the capture estimate
+of D-485.
+
+**Dagdigian, P. J. 2019, J. Chem. Phys. 151, 054306**, "Quantum statistical study
+of the C+ + OH -> CO + H+/CO+ + H reaction: reaction rate and product branching
+ratio at interstellar temperatures".
+- It is a quantum statistical calculation of both channels, with OH in the
+  rotational levels of its 2Pi state.
+- The publisher's page redirects to a CDN host, and the permission check refused
+  that fetch. It was not worked around.
+- So the paper's own numbers were not read: the total rate, the branching
+  ratio, its temperature range (a search snippet says 1-100 K for the total) and
+  the comparison with the databases.
+
+**Gerin & Liszt (2021)**, "CO+ as a probe of the origin of CO in diffuse
+interstellar clouds", A&A, arXiv:2102.09861. Read from the PDF's text. It says:
+"The rate of the reaction of OH and C+ was recently calculated by Dagdigian
+(2019), providing accurate information on the rate coefficient and branching
+ratio over a temperature range 10 - 1000 K. We approximate the rate constant for
+C+ + OH forming CO+ as k = 2.2 x 10^-9 (300/T)^0.107 cm3 s^-1". Its Table 5 has
+the same row for C+ + OH -> CO+ + H.
+
+### The candidates, totals or channels, in cm3 s^-1
+
+| T (K) | REDUCED (two branches, flat) | RATE22 (CO+ + H only) | Dagdigian, CO+ channel | Capture estimate (total) |
+| ---: | ---: | ---: | ---: | ---: |
+| 20 | 1.54e-9 | 2.98e-9 | 2.9e-9 | 1.0e-8 |
+| 50 | 1.54e-9 | 1.89e-9 | 2.7e-9 | 6.7e-9 |
+| 100 | 1.54e-9 | 1.33e-9 | 2.5e-9 | 4.9e-9 |
+| 300 | 1.54e-9 | 7.70e-10 | 2.2e-9 | 3.1e-9 |
+
+### Recommendation
+
+For the user's decision: adopt Dagdigian (2019).
+- It is the only calculation made for this reaction.
+- It treats OH's open-shell structure, which tempers the low-temperature rise
+  of the simple capture formula.
+- It is newer than RATE22's 1980 estimate, and it is what recent observational
+  work on CO+ adopts.
+
+**What is needed first.** The paper's CO + H+ channel: its branching ratio and
+how it varies with temperature, and the paper's own fit or table for both
+channels. The plan cannot be written without them, and the paper could not be
+read here.
+
+Status: Discussed, nothing changed.
