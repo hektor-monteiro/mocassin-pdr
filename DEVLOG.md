@@ -483,6 +483,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-481 | **pn-61 becomes pn150k's best model: the best-model page, the docs and the long page move to it (D-480's standing rule).** pn150k Best Model republished on pn-61 (https://claude.ai/artifact/Bftav6q37AmMBcKazvUfYR, version 2: 16 of 36 lines within 25% of Cloudy's, 28 within 2x; figures from whole480.py at 61^3; the meta line now reads the run's own rank count). Docs: manifest run pn-61 (5 ranks, 22:03:47; inputs committed), product pn150k on it, data re-reduced with no mismatch (7 flagged cells), pn150k.md and benchmarks/index.md rewritten on its numbers. 150 kK PN Against Cloudy version 34 (https://claude.ai/artifact/DofNhQwr6apCKo2BR8y1JV): a new first section with pn-LC, pn-s64 and pn-61 beside Cloudy (tables, four Roellig panels, findings), 51 section references shifted, header, headline numbers and meta line; hiipdr Against Cloudy version 34 republished with a link to its best-model page | Done | 2026-11-21 |
 | D-482 | **Per-iteration snapshot copies removed (94 GB); pdr-photoionization pushed to main.** The snap/, snaps/ and work/ folders of d365-pn81, d365-hii61, d391-cv-pn41b, d391-cv-hii31, _d476/pn-s64, _d478/pn-61 and _d478/hii-41 deleted, a file list left beside each; every run's output, inputs and logs kept; free space 54 -> 141 GB; docs reduce --verify identical (16 files) afterwards. main 5c49121 -> this commit (D-475..D-482), dry-run first, a fast-forward; docs and h2-model already matched origin and were not pushed; no tag. | Done | 2026-11-21 |
 | D-483 | **Audit of the chemistry behind the CO gaps against Cloudy: MOCASSIN's REDUCED network against Cloudy c25.00's effective network, reaction by reaction, and both codes' CO budgets at matched depths (the user: "I Think we should try to understand the differences in molecular lines we are finding. Maybe a full audit on the chemical reactions taken into account in Cloudy and in Mocassin would help elucidate this.").** Three things make the CO profiles differ, two of them not reactions. (1) C+ + OH -> CO+ + H and -> CO + H+: Cloudy's mole_co_umisthack.dat overrides UMIST with Dubernet et al. (1992), 2.7e-9 (T/300)^-0.35 per branch, against REDUCED's flat 7.7e-10 - 6.6x at 50 K; it carries the shallow CO deficit (hiipdr A_V 0.6-1.0: Cloudy's CO formation 4.8-6.1x, OH and C+ equal, photodissociation per CO 0.9-1.4x, so CO 0.19-0.23 of Cloudy's predicted and measured). (2) CO photodissociation: Cloudy's th85rate_co is 2.0e-10 x its 6-13.6 eV field x a CO escape probability that stays 0.99-1.00 (no H2 shielding); MOCASSIN's (D-350) takes its own 11.2-13.6 eV window field and the vDB88 CO/H2 shielding. Reproduced exactly (k_Cloudy / formula 1.00 at every depth); the window share falls 1.3 -> 0.016 and the shielding 1 -> 0.31 from A_V 0.5 to 2.56, so hiipdr's CO there is photodissociated 422x more slowly per molecule, all of its 130x excess at equal formation; pn150k 1.0-3.5x. (3) pn150k only: Cloudy's suprathermal ionization (cosmic rays plus secondary ionization by fast photoelectrons) is 1800/217/29/6/2x its cosmic-ray input at A_V 0.16/0.20/0.25/0.30/0.35, which MOCASSIN does not have; its H2+, H3+ (also HeH+ and ArH+ routes), OH+, H2O+ and OH follow, and MOCASSIN's H3+, OH, HCO+ and CO are 0.003-0.27 of Cloudy's at A_V 0.22-0.33. Network counts: 323 distinct MOCASSIN reactions, 282 matched in Cloudy, 41 MOCASSIN-only (mostly atomic channels Cloudy keeps in its ion solver), 14 Cloudy-only among REDUCED's species (none in a CO channel above 2%), 14 Cloudy overrides from its Federman and umisthack files; other differences of 1.5-8x in the CH chain (C+ + H2 radiative association 4-8x lower in Cloudy, so MOCASSIN's CH is 3-10x Cloudy's and CH + O makes 7-28% of its CO). Attribution of (3) and the coefficient's effect in a full model are not yet tested; tests proposed | Audited, nothing changed | 2026-11-21 |
+| D-484 | **The two attribution tests D-483 proposed, run in Cloudy, with the audit's comparisons published as a page (the user: "put the comparisons on a page, then proceed with suggested tests"). Plan and predictions.** pn-csup: pn150k's static sphere with `set csupra -15.706`, its own suprathermal rate at A_V >= 0.5 (1.97e-16) held everywhere, so the secondary ionization by fast photoelectrons goes and the cosmic rays stay (`no secondary ionization` is not used: it also cuts the cosmic-ray secondaries per primary from 0.286 to 0.05). hii-cpoh and pn-cpoh: both static spheres with C+ + OH -> CO+ + H and -> CO + H+ at MOCASSIN's 7.7e-10 flat, through a copy of mole_co_umisthack.dat in each run directory (Cloudy's search path puts '.' before its data directory; Cloudy itself untouched). Same binary (2026-08-18) and data as D-458's references; Cloudy is deterministic, so no control. Predicted: pn-csup moves H3+, OH and CO at A_V 0.22-0.33 2-30x down toward MOCASSIN's and leaves A_V >= 0.45 within 30%; the cpoh runs lower Cloudy's CO 4-6.5x at hiipdr A_V 0.6-1.0 and 2-5x in pn150k's CO zone and lines; runs in runs/_d484 | Planned | 2026-11-21 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -51331,3 +51332,84 @@ runs/_d483/ana (untracked):
 - csupra.py, csupra_hii.txt and csupra_pn.txt.
 
 Status: Audited, nothing changed.
+
+## D-484 - Two attribution tests in Cloudy, and the audit's page: plan and predictions (2026-11-21)
+
+The user, after D-483: "put the comparisons on a page, then proceed with
+suggested tests".
+
+D-483 named three causes of the CO gaps between the codes. Two of them change
+when an input is changed in Cloudy, without touching MOCASSIN or Cloudy's
+installation. The third, the CO photodissociation prescription, would need a
+code change in either code; the audit measured it directly, and it is not
+tested here.
+
+### The runs
+
+All three runs are in runs/_d484. Each starts from a copy of the D-458 static
+sphere's input, runs on the same binary (cloudy.exe, 2026-08-18) with the same
+data files (2025-08-26), and is otherwise unchanged. Cloudy is deterministic, so
+any difference from D-458's output is the test's.
+
+| Run | Fixture | The one change |
+| :--- | :--- | :--- |
+| pn-csup | pn150k | `set csupra -15.706` |
+| hii-cpoh | hiipdr | C+ + OH -> CO+ + H and -> CO + H+ at 7.7e-10, 0, 0, MOCASSIN's REDUCED value |
+| pn-cpoh | pn150k | the same |
+
+**pn-csup.** The setting holds Cloudy's suprathermal H ionization rate at
+1.97e-16 s^-1 everywhere. That is its own value at A_V >= 0.5, where the
+cosmic rays alone set it (D-483's csupra.py). The secondary ionization by fast
+photoelectrons goes, and the cosmic-ray rate in the molecular gas stays.
+- **Not `no secondary ionization`.** That command (parse_dont.cpp, heat_sum.cpp)
+  also sets the cosmic-ray secondaries per primary to 0.05, against 0.286 in
+  neutral gas by default, so it would change the cosmic-ray rate as well.
+- **What `set csupra` does not change.** The photoelectron heating efficiency
+  stays Shull & van Steenberg's. The energy that went into secondary ionization
+  is dropped rather than turned into heat. MOCASSIN turns all of it into heat,
+  so the gas just behind the front may be cooler than in either.
+
+**The cpoh runs.** The change goes in a copy of mole_co_umisthack.dat in each
+run directory, with only the two C+,OH lines edited. Cloudy's search path
+expands "+" to ". : <root>/data" (cpu.cpp), so the run directory is searched
+first. The file is read last of the CO files, so it replaces base's UMIST2022
+7.7e-10 (T/300)^-0.5 for the CO+ branch too.
+
+**Queue.**
+- runs/_d484/queue.sh runs pn-csup, then pn-cpoh, then hii-cpoh, one at a time.
+- It runs under systemd-run --user with timeout 3600 each.
+- Before each run it waits until no mocassin, mocassin.new, mocassinWarm or
+  cloudy.exe process exists.
+- D-458's run times were 243 s for pn150k and 598 s for hiipdr.
+
+### Predictions
+
+**pn-csup** (against D-458's 150k, at matched A_V):
+1. csupra equals 1.97e-16 s^-1 at every depth.
+2. At A_V 0.22-0.33, H3+ falls 3-30x, and OH and CO fall 2-10x, toward
+   MOCASSIN's. MOCASSIN/Cloudy CO goes from 0.012-0.06 to 0.05-0.5.
+3. x(H+) at A_V 0.16-0.25 falls. MOCASSIN/Cloudy goes from 0.17-0.7 to 0.5-1.2.
+4. At A_V >= 0.45 Cloudy's CO stays within 30%.
+5. The CO lines fall 10-40%, so MOCASSIN's CO 2-1 goes from 0.56 to 0.6-0.9 of
+   Cloudy's.
+6. Hbeta changes by less than 1%. The H/H2 crossing moves by less than 0.02
+   mag. [O I] 6300 A changes by more than 5%; its direction is not predicted.
+
+**hii-cpoh and pn-cpoh:**
+7. The saved creation rate of C+,OH=>H+,CO over n(C+) n(OH) is 7.7e-10 at every
+   zone. This shows the local file was read.
+8. hiipdr A_V 0.6-1.0: Cloudy's CO falls 4-6.5x. MOCASSIN/Cloudy goes from
+   0.19-0.23 to 0.8-1.3.
+9. hiipdr A_V 2.0-2.9: Cloudy's CO falls 1.5-3x, because C+ + OH carries half
+   its formation there. MOCASSIN's excess grows by the same factor.
+10. pn150k A_V 0.28-0.67: Cloudy's CO falls 2-5x, and its CO lines with it.
+    MOCASSIN's CO 2-1 goes from 0.56 to 1.1-2.8 of Cloudy's, and CO 6-5 from 0.12
+    to 0.25-0.6.
+11. H2, the H/H2 crossing, the PDR temperature and the ionized gas's lines move
+    by less than 2% in both.
+
+### The page
+
+The page shows D-483's comparisons: the three causes, with the CO budgets, the
+decomposition of the CO photodissociation, the suprathermal ionization and the
+coefficient table. The tests' results are added to it when the runs are read.
