@@ -51930,3 +51930,66 @@ and reran the check.
 
 **Next.** Part 2 is set up: runs/_d489/hii-41b and pn-61b, with inputs identical
 to hii-41's and pn-61's and binary md5 40a39310. The queue is launched next.
+
+### Results, hiipdr (hii-41b, 2026-11-21)
+
+**The run.** It ended rc 0 at 23:14:58, with 5:24:22 per processor against
+hii-41's 5:18:31. pn-61b started at 23:14:59 on 5 ranks. The A/B is
+runs/_d489/ana/ab489.py, written to ab489_hii.txt and .json. The script was
+tested on hii-41 against itself, where every ratio was 1.000.
+
+**The in-run check.** R(94)/(n(C+) n(OH)) is 0.8 k_fit(T) within 0.01% at all 16
+sampled cells, and R94/R95 is 3.9998-4.0002. hii-41 gives -22% to -75% against
+the same fit, so the check tells the two coefficients apart.
+
+**What did not change.** These match to better than 0.1%:
+- Hbeta, at -0.000%;
+- every atomic line, the largest change 0.00%;
+- the 26 H2 lines, at 0.00%;
+- H2, C, C+, H+ and T_gas in every A_V bin, all 1.000 within 0.007;
+- the front (A_V 0.4416), H = 2H2 (1.3968) and C+ = C (2.8010 -> 2.8006).
+
+The CO change does not reach the thermal balance or the Monte Carlo, so the run
+did not diverge: an exact A/B.
+
+**CO, test over reference, binned medians:**
+
+| A_V | 0.42-0.46 | 0.50 | 0.54-0.84 | 0.92-1.30 | 1.43 | 1.56 | 1.70-2.0 | 2.2-2.9 |
+| :--- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CO | 0.44-0.50 | 0.89 | 1.66-1.96 | 1.99-2.05 | 1.89 | 1.66 | 1.35-1.47 | 1.24-1.32 |
+
+- **The fall just behind the front** was not predicted. That gas is warm and
+  partly ionized, so most CO+ recombines (e- + CO+ -> C + O) instead of meeting
+  H. The new branching sends only 0.2 of the reaction directly to CO, against 0.5
+  before, and above a few thousand K the new total is also below the old one
+  (0.83x at 8000 K). CO there is a trace and makes no CO line.
+- **The other species.** OH falls by 0-5% at A_V < 1.5 and by 8-30% at
+  A_V 1.7-2.9: more is consumed by C+. HCO+ rises 1.0-2.4x, made from the extra
+  CO. CH is unchanged.
+
+**MOCASSIN/Cloudy CO at the sampled cells**, before -> after:
+
+| A_V | 0.49 | 0.60 | 0.71 | 0.97 | 1.05 | 1.31 | 1.60 | 2.06 | 2.56 |
+| :--- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Before | 0.12 | 0.20 | 0.22 | 0.23 | 0.14 | 0.24 | 1.42 | 20.4 | 136 |
+| After | 0.17 | 0.35 | 0.41 | 0.46 | 0.28 | 0.49 | 2.31 | 27.1 | 170 |
+
+**The CO lines** go x1.27 (1-0 to 4-3), x1.28 (6-5) and x1.31-1.35 (7-6, 8-7).
+Against Cloudy's they are now about 63, 91, 103, 52, 30 and 12.7x for 1-0 to 6-5,
+from 50, 72, 81, 41, 24 and 9.9x. The CO photodissociation prescription,
+D-483's cause 2, now dominates the gap.
+
+**Predictions, hiipdr:**
+
+| # | Verdict | Outcome |
+| ---: | :--- | :--- |
+| 1 | Met | in-run 0.8 k_fit within 0.01%, R94/R95 = 4 |
+| 2, A_V 0.5-1.3 | Mostly met | x1.66-2.05 from A_V 0.54, but x0.89 (bin) and x1.40 (cell) at A_V 0.49-0.50. MOCASSIN/Cloudy is 0.28-0.49 from A_V 0.6, 0.17 at 0.49 |
+| 2, A_V 2.0-2.9 | Met | x1.24-1.35; 170 at A_V 2.56, inside 160-240 |
+| 2, CO lines | Met | x1.27-1.35 |
+| 2, OH | Partly | deep OH falls 20-30% at A_V 2.2-2.9, more than 0-15% |
+| 4 | Met | unchanged to better than 0.1% |
+| 5 | Met | 5:24:22 |
+
+**Not yet done.** pn-61b, about 22 h. Then, under the D-480 rule and for both
+models together: the docs, the Best Model and long pages, and the audit page.
