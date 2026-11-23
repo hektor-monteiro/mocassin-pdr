@@ -490,7 +490,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-488 | **Dagdigian (2019) read, after the user had WebFetch allowed for pubs.aip.org and aipp.silverchair-cdn.com (project .claude/settings.local.json, kept out of git by .git/info/exclude). Nothing changed in the code.** Quantum statistical theory (Manolopoulos) on three ic-MRCI-F12 surfaces: CO + H+ on 1 1A' (barrierless), CO+ + H on 1 3A' and 2 1A' (submerged barriers). Branching CO+ + H 0.80, CO + H+ 0.20, independent of collision energy and so of T. The computed k(T) is the total over both channels for C+(2P1/2) + OH(j = 3/2 F1); 2P3/2 is unreactive in the adiabatic approximation. It falls only slightly with T and approaches KIDA's (Su-Chesnavich, like Dubernet's) near 300 K; UMIST's (Prasad & Huntress 1980) is 'much smaller' with a similar T dependence. The rate table is in the supplementary zip, refused by the server (HTTP 403), so whether Gerin & Liszt's 2.2e-9 (300/T)^0.107 is the total or the CO+ channel is not settled; the two readings differ by 25% (total at 50 K 2.7e-9 or 3.3e-9, 1.7-2.2x REDUCED's). The supplementary table is needed before planning | Discussed | 2026-11-21 |
 | D-489 | **C+ + OH (reactions 94, 95) from Dagdigian (2019): plan and predictions (the user approved the plan, after choosing Dagdigian in D-487/D-488 and supplying the paper's supplementary table).** The total k = 2.6501e-9 (T/300)^-0.2213 exp(-4.941/T), fitted to the table (runs/_d488/suppl/QS_rate_coeff.txt, 286 points, 10-1000 K) within 4.7%, split 0.80 CO+ + H / 0.20 CO + H+: alpha 2.1201e-9 and 5.3002e-10, replacing 3D-PDR's flat 7.7e-10 per branch, 2.3x the old total at 10-50 K, 2.1x at 100 K, 1.7x at 300 K. The executor changes the two rows, UPSTREAM.md, the bibliography and the chemistry and data pages; then hii-41 and pn-61 are rerun as exact A/Bs (same binary 40a39310, input, seed, np; only the rate file differs) as hii-41b and pn-61b, the new best models. Predicted: hiipdr CO x1.6-2.3 at A_V 0.5-1.3 and x1.2-1.8 deep, its CO lines x1.2-1.8 (further from Cloudy's); pn150k CO x1.5-2.3 at A_V 0.2-0.45, its CO lines x1.4-2.0 (CO 2-1 0.57 -> 0.8-1.15 of Cloudy's); everything else within 1%; runs in runs/_d489 **Results:** both exact A/Bs ran (hii-41b 5:24:22, pn-61b 22:05:21, rc 0); the in-run rate is 0.8 k_fit within 0.01% in both; Hbeta, atomic and H2 lines, transitions and temperatures unchanged to 1e-4. CO x1.66-2.05 at hiipdr A_V 0.54-1.3 (MOCASSIN/Cloudy 0.12-0.25 -> 0.17-0.49) and x1.5-2.0 at pn150k A_V 0.20-0.45, but x0.34-0.89 just behind both fronts (CO+ recombines there; the new branching sends 0.2 directly to CO); CO lines x1.27-1.35 (hiipdr, now 13-103x Cloudy's) and x1.31-1.37 (pn150k, 0.17-1.06 of Cloudy's, CO 2-1 0.75). Predictions: mostly met; pn150k's CO lines rose less than the 1.4-2.0x predicted. hii-41b and pn-61b are the best models: docs (manifest, data, hiipdr.md, pn150k.md, index.md, status header) and both Best Model pages moved to them | Done | 2026-11-22 |
 | D-490 | **Audit of every rate coefficient in the REDUCED network** against UMIST RATE22, KIDA kida.uva.2024 and Cloudy c25 (318/308/248 rows matched; the evaluator reproduces the run's coefficients within 1.5e-4), weighted by an offline re-solve of the network at the 31 sampled cells of hii-41b and pn-61b (unchanged re-solve within 1.2% of the run). One coefficient changes CO: H + O -> OH + hv, 1978 estimate in REDUCED, RATE22 and Cloudy; Svensson, Gustafsson & Nyman 2015 (quantum, in KIDA 2024) is 15x slower at 50 K -> offline CO -0.4 to -0.9 dex, OH -0.9 to -1.2 dex at hiipdr A_V 0.5-1.05 and pn A_V 0.22. A 32-row consensus set (RATE22 = KIDA, or newer measurements) moves deep CO up to +0.33 dex, HCO+ +-0.5, CH x3. Cloudy's own coefficients (C+ + OH aside) move MOCASSIN's CO by +-0.14 dex at most. Missing processes: ions on grains (rows 330/331 not in the ODEs), H2(v) chemistry, secondary ionization, 1988 CO shielding. Page: Rate Coefficient Audit. No code change | Done | 2026-11-22 |
-| D-491 | **Cloudy against MOCASSIN, reactions and processes, and what the current PDR and H2 literature recommends** (the user, before any change). Plan: inventory Cloudy c25's network and processes from its data and source; rerun copies of runs/_d458/cl-hii and cl-pn with only extra 'save chemistry rates' and 'save species densities all' (prediction: every physical output byte-identical, Cloudy is deterministic) to weigh each Cloudy-only channel in each key species' budget; review the literature; rank the differences | In progress | 2026-11-22 |
+| D-491 | **Cloudy against MOCASSIN, reactions and processes, and the PDR/H2 literature.** Cloudy c25: 441 species, 2,440 reactions; MOCASSIN 33, 332. Weighted by Cloudy's own budgets (byte-identical reruns of the D-458 models with every key species' chemistry rates and the ion solver's rates): CO has no Cloudy-only channel above 5% anywhere; what MOCASSIN lacks and matters is H2* chemistry (68-96% of CH, 25-69% of CH+, 35% of pn OH at the front), HeH+ (~80% of H3+ just inside the PDR, 20% of He+ loss), secondary ionization (D-484) and, in pn150k, chlorine (33-53% of deep H2 loss). Test: no grain neutralization changes nothing behind either front by more than 1-5% (prediction missed; the PAH-based estimate of D-490 does not apply to these grains). Freeze-out negligible; N/S/Si chemistry under 5%. Page: Cloudy and MOCASSIN Chemistry. No code change | Done | 2026-11-22 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -52450,3 +52450,140 @@ every line within 1%.
   after the pgrep -x check.
 - **Prediction.** Every physical output is byte-identical to D-458's, and every
   chemistry file to cl-*-chem's.
+
+### The ion-solver reruns (2026-11-22 22:58)
+
+runs/_d491/cl-pn-ion ended with rc 0 at 22:48:40 and cl-hii-ion at 22:58:33.
+- **The prediction is met.**
+  - The chemistry and density files are byte-identical to cl-*-chem's: 79
+    files for pn150k, 60 for hiipdr.
+  - .ovr, .pdr and .phy are byte-identical to D-458's.
+- **What the hydrogen file holds.** `save ionization rates hydrogen` writes the
+  hion layout (photoionization, collisional ionization, RecTot, secondary
+  ionization). It has 3,482 rows for 713 zones, so the rows do not line up with
+  the zones.
+- **What was completed.** The budgets of He, C and O (one row per zone,
+  ionization out of and recombination into each stage). Hydrogen stays
+  network-only.
+
+### Results
+
+**The networks.**
+- **Cloudy c25** (data/mole_*.dat in load order): 2,440 effective reactions
+  over 441 species.
+  - Rate functions: hmrate 2,049, th85rate 118, crnurate 67, hmrate_exo 43,
+    crnurate_noalbedo 41, grn_abs 40, grn_photo 39, vib_evap 37, and five
+    special.
+- **MOCASSIN:** 33 species and 332 reactions (H, He, C, O, Mg).
+- **How Cloudy's reactions were classed** (runs/_d491/ana/cloudy491.py):
+  - in MOCASSIN, matched as sets, with Cloudy's CRPHOT and MOCASSIN's CRP
+    taken as one (D-484), H2 formation on grains as one whether Cloudy makes H2
+    or H2*, and MOCASSIN's host photoionization of H, He, C, O, Mg and H2;
+  - same species, reaction missing;
+  - or by the first species MOCASSIN lacks: H2*, H-, HeH+/ArH+, grain, N, S,
+    Si, Cl, metals, larger C, D.
+
+**The weight of each channel MOCASSIN lacks, in Cloudy's budgets.** Shares are
+in % at the sampled A_V, behind the front:
+- **hiipdr** (A_V 0.49, 0.60, 0.71, 0.97, 1.31, 1.60, 2.06, 2.56):
+  - CH formation, H2* + C: 79, 81, 82, 68, then 0;
+  - CH+ formation, H2* + C+: 25, 28, 29, 28, 17, 5, 1, 0;
+  - CH+ loss, CH+ + hv -> C+ + H, a branch REDUCED lacks: 24, 16, 11, 4;
+  - H3+ formation, HeH+ + H2: 80, 79, 78, 77, then about 1;
+  - H3+ formation, H + H2+ -> H3+ + hv: 11-13;
+  - He+ loss to HeH+ (with the ion solver): 20, 21, 21, 21, 11, 4, 1, 1.
+- **pn150k** (A_V 0.153, 0.164, 0.221, 0.278, 0.334, 0.448, 0.505, 0.675):
+  - OH formation: H- + O 68 at 0.153; H2* + O 35 at 0.164;
+  - CH formation: H- + C 55 at 0.153; H2* + C 90 and 96 at 0.164 and 0.221;
+  - CH+ formation, H2* + C+: 3, 43, 69, 63, 52, 27, 19, 7;
+  - H2O formation: H- 44, H2* 20-25 at the front;
+  - H3+ formation: HeH+ + H2 64 and 84 at 0.164 and 0.221; H + H2+ -> H3+ 97
+    at 0.153;
+  - H2 loss to Cl+ + H2 and HCl+ + H2: 0, 0, 0, 33, 42, 51, 53, 45;
+  - He+ loss to HeH+: up to 11.
+- **No channel above 5% in either model** for: CO, HCO+, H2 in hiipdr, OH in
+  hiipdr's PDR, and, with the ion solver included, C, C+, O and O+.
+
+**Network-only shares overstated the atoms (step 2's limit).**
+- "H2* + C takes 80% of C's loss" and "chlorine converts 27-70% of C+ to C"
+  were fractions of the network part alone.
+- With photoionization and recombination added, every channel MOCASSIN lacks
+  is under 3% of C, C+, O and O+.
+- That hypothesis is withdrawn.
+
+**The other processes** (from Cloudy's source, D-483, D-484, D-399 and this
+entry):
+
+| Process | Status |
+| :--- | :--- |
+| H2 formation on grains | Both Cazaux & Tielens 2002 (Cloudy hmi.cpp and mole_reactions.cpp; MOCASSIN with its own grain area, D-195) |
+| H2 level model | Both: 302 levels, formation pumping (MOCASSIN Takahashi & Uehara 2001) |
+| CO photodissociation | Differs (D-483); MOCASSIN's window and shielding is the recommended form, but with the 1988 table |
+| Other photorates | Field-scaled in both |
+| Secondary ionization | Cloudy only (D-484) |
+| Ion recombination on grains | Cloudy only, negligible here (test) |
+| Freeze-out | Cloudy only, negligible here |
+| PAHs | In neither model |
+
+**The literature** (Wolfire, Vallini & Chevance 2022, ARA&A 60, 247, read
+through Section 7.1, and the papers it cites):
+- **H2 formation (3.2.3):** "still uncertain"; Eley-Rideal formation on warm
+  grains is 3-4x the diffuse rate (Le Bourlot et al. 2012; Bron et al. 2014;
+  Wakelam et al. 2017).
+- **H2* chemistry (3.2.4):** needed for CH+ and SH+ (Agundez et al. 2010;
+  Zanchet et al. 2019).
+- **Grain-assisted recombination (3.2.6):** through PAHs, "quite uncertain".
+- **CO shielding:** Visser et al. 2009. **Photorates:** Heays et al. 2017.
+- **Cosmic rays (3.2.5):** zeta_p about 2e-16, roughly 1/N; zeta_H2 about
+  2.3 zeta_p.
+- **Networks (3.2.7):** UMIST "becoming somewhat dated".
+- **Code comparisons (5.1, Rollig et al. 2007):** abundances agree within
+  2-3x and the CO ladder within 10-100x. The differences come mostly through
+  the gas temperature.
+- **HeH+:** detected in NGC 7027 (Gusten et al. 2019; Neufeld et al. 2020).
+- **Chlorine:** Neufeld & Wolfire 2009; their 2021 update finds the H2Cl+
+  recombination rate overestimated by about ten.
+
+### What it means
+
+The differences that matter for these two models, in order:
+1. **H2* chemistry.** Recommended by the literature and carried by Cloudy. It
+   needs no new physics in MOCASSIN, only the use of the level model's
+   populations, which are computed in every cell (the rule of one reality per
+   quantity). It would move CH, CH+ and pn150k's OH at the front.
+2. **HeH+.** About ten reactions; ~80% of H3+ formation just inside the PDR;
+   an observable in planetary nebulae.
+3. **Secondary ionization** in MOCASSIN's ion and energy balance (D-484).
+4. **The coefficient updates of D-490.**
+5. **Later:** chlorine (pn150k's deep H2, D-399), H- at fronts, Visser et al.
+   2009 shielding as a test, and photorates integrated over the local spectrum.
+
+None of these touches CO's own budget. CO moves only through its precursors and
+the photodissociation divergence.
+
+### Correction to D-490
+
+D-490 listed ion recombination on grains among four missing processes that
+"need a design". The test here shows it does not matter for these models'
+grains, so it drops out. The Rate Coefficient Audit page is updated to say so.
+
+### Not known
+
+- **What H2* chemistry and HeH+ would do in MOCASSIN.** The shares are
+  Cloudy's, in Cloudy's solution.
+- **The hydrogen budget with the ion solver.** The hion rows do not line up
+  with the zones.
+- **The effect of the H- channels on the electrons.** Their large shares of
+  the electron budget are mostly attachment and photodetachment, a closed
+  cycle; this was not resolved.
+
+### Files
+
+- `runs/_d491/`:
+  - queue.sh, queue_nogn.sh, queue_ion.sh;
+  - cl-hii-chem, cl-pn-chem, cl-hii-ion, cl-pn-ion, cl-hii-nogn, cl-pn-nogn;
+  - ana/cloudy491.py, ana/test491.py and their .json.
+- The page: `runs/_d491/page/build_cmp491.py`, published as Cloudy and
+  MOCASSIN Chemistry (https://claude.ai/artifact/R1yF5hAAjrhB9iFoh3JQKJ).
+
+Status: Done (analysis). Nothing pushed.
