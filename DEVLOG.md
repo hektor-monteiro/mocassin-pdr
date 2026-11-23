@@ -52362,7 +52362,7 @@ mocassin in terms of reactions and processes considered."
 4. **Rank** the differences by their weight in the two models and by the
    literature's view.
 
-### Step 2 result, and a plan addition (2026-11-22 22:35)
+### Step 2 result, and a plan addition (2026-11-22 22:29)
 
 **The diagnostic reruns.** Both ended with rc 0: pn150k at 22:17:48 and
 hiipdr at 22:27:42.
@@ -52395,3 +52395,58 @@ hiipdr at 22:27:42.
     - C at A_V 0.3-0.68 changes by less than 40%.
     - x(H+) behind the front rises 0-30%.
     - The lines change by less than 2%.
+
+### The grain-neutralization test (2026-11-22 22:43)
+
+**The runs.** runs/_d491/cl-pn-nogn ended with rc 0 at 22:33:02 and cl-hii-nogn
+at 22:42:54. The comparison is runs/_d491/ana/test491.py and test491.json.
+
+**hiipdr, against D-458:**
+- Every species behind the front is unchanged to within 1.1%: C+, C, CO, OH,
+  e-, H2, CH and HCO+. The exceptions are H+, x1.09 at A_V 2.56 and x1.21 at
+  2.90 (H+ is a trace there), and the zone at the front itself (A_V 0.45), which
+  moved with the front (0.446 -> 0.447).
+- C+ = C stays at A_V 2.9206 (2.9204).
+- Hbeta changes by +0.25% and every line by less than 1%.
+
+**pn150k:** every species behind the front is within 5%, x(H+) +1.4-4.2%, and
+every line within 1%.
+
+**Predictions.**
+
+| Model | Prediction | Verdict |
+| :--- | :--- | :--- |
+| hiipdr | Hbeta, front and ionized-gas T within 1% | Met |
+| hiipdr | C+/C x1.2-3, C+ = C 0.1-0.5 mag deeper, x_e x1.1-2 | Missed: all unchanged |
+| hiipdr | CO within 1.5x | Met trivially |
+| pn150k | C+ within 3%, C within 40%, x(H+) +0-30%, lines within 2% | Met |
+
+**What it means.**
+- With these models' grains, ion recombination on grains does not matter.
+  - hiipdr's are silicate in 10 bins; pn150k's are ISM graphite.
+  - Neither has PAHs or very small grains.
+- D-490's estimate, grain recombination 4.6x radiative at hiipdr A_V 2.5,
+  used Weingartner & Draine's fits. Those assume a population down to PAH
+  sizes.
+- D-490's "missing process" (rows 330 and 331, GRAINRECOMB) is therefore not
+  a difference that matters for these models. The fits behind GRAINRECOMB
+  would overstate it for them.
+
+**A limit of the D-491 budgets found on the way.**
+- Cloudy's `save chemistry rates` files hold only its molecular network.
+  - For C, C+, H, H+, O, O+, He+ and e-, the photoionization, recombination
+    and ion-solver charge transfer are absent.
+  - For example, the He+ files hold only the HeH+ channels.
+- So for those species the class shares are fractions of the network part
+  alone. They overstate the Cloudy-only channels.
+- The molecular budgets are complete. The H2 and CO files include
+  photodissociation, and CH, CH+, OH, H3+, H2O and HCO+ are all in the network.
+
+**Plan addition: complete the atomic budgets.**
+- **The runs.** Copies of runs/_d491/cl-hii-chem and cl-pn-chem with
+  `save ionization rates` added for hydrogen, helium, carbon and oxygen. These
+  give the ion solver's total ionization and recombination rate per stage.
+  They go in runs/_d491/cl-hii-ion and cl-pn-ion and run under systemd-run
+  after the pgrep -x check.
+- **Prediction.** Every physical output is byte-identical to D-458's, and every
+  chemistry file to cl-*-chem's.
