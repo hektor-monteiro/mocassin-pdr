@@ -90,6 +90,28 @@ built_from_check = "git diff --quiet 6e08049 HEAD -- source Makefile dataPDR: rc
 model_label = "MOCASSIN-PDR, 41^3"
 devlog = "D-478"
 
+[run.hii-41b]
+path = "_d489/hii-41b"
+inputs = "docs/bench/inputs/hii-41b"
+fixture = "benchmarks/pdr/hiipdr/input"
+version = "d466-fieldaverage-reverted-1-gb1c85e1-dirty"   # run.log line 1 (the build's git describe)
+binary_md5 = "40a3931094276a127bd39f628311186b" # mocassin.new = runs/_d478/bin/mocassin.3d.R, hii-41's binary
+build = "make PDR=1 PDRGEOM=3D all"
+launch = "mpirun --mca osc ^ucx -np 14 ./mocassin.new"
+ranks = 14
+seed = 1001
+grid = "41^3, symmetricXYZ octant"
+nphotons = 683000000                             # as hii-41 (D-478)
+max_iterations = 15                              # input.in maxIterateMC 15 90.
+iterations = 15                                  # run.log: 15 "finished at" summaries
+run_time = "05:24:22"                            # run.log "total run time per processor 05:24:22 (HMS)"
+date = "2026-11-21"                              # runs/_d489/hii-41b/DONE "rc=0 2026-11-21 23:14:58"
+release = "production code (source of 6e08049, data of 2a89e0c: C+ + OH from Dagdigian 2019, DEVLOG D-489)"
+built_from = "2a89e0c"
+built_from_check = "git diff --quiet 2a89e0c HEAD -- source Makefile dataPDR: rc 0 (2026-11-22); 6e08049..2a89e0c changes dataPDR/rates_reduced.d rows 94-95 and UPSTREAM.md only"
+model_label = "MOCASSIN-PDR, 41^3"
+devlog = "D-489"
+
 [run.pn-s64]
 path = "_d476/pn-s64"
 inputs = "docs/bench/inputs/pn-s64"
@@ -141,6 +163,28 @@ devlog = "D-478"
 # `reduce.py --check-cloudy` compares with the run's own (`run_input`). rin_cm is the inner radius of
 # the Cloudy input (its `radius` command), from which the radius of a zone is rin_cm + depth.
 
+[run.pn-61b]
+path = "_d489/pn-61b"
+inputs = "docs/bench/inputs/pn-61b"
+fixture = "benchmarks/pdr/pn150k/input"
+version = "d466-fieldaverage-reverted-1-gb1c85e1-dirty"
+binary_md5 = "40a3931094276a127bd39f628311186b" # pn-61's binary (runs/_d478/bin/mocassin.3d.R)
+build = "make PDR=1 PDRGEOM=3D all"
+launch = "mpirun --mca osc ^ucx -np 5 ./mocassin.new"
+ranks = 5                                        # all the memory allows at 61^3 (D-478)
+seed = 1001
+grid = "61^3, symmetricXYZ octant"
+nphotons = 864000000                             # as pn-61 (D-478)
+max_iterations = 18
+iterations = 18
+run_time = "22:05:21"
+date = "2026-11-22"                              # runs/_d489/pn-61b/DONE "rc=0 2026-11-22 21:20:30"
+release = "production code (source of 6e08049, data of 2a89e0c: C+ + OH from Dagdigian 2019, DEVLOG D-489)"
+built_from = "2a89e0c"
+built_from_check = "git diff --quiet 2a89e0c HEAD -- source Makefile dataPDR: rc 0 (2026-11-22); 6e08049..2a89e0c changes dataPDR/rates_reduced.d rows 94-95 and UPSTREAM.md only"
+model_label = "MOCASSIN-PDR, 61^3"
+devlog = "D-489"
+
 [ref.cloudy-hii]
 code = "Cloudy c25.00, static sphere"
 prefix = "_d458/cl-hii/hiipdr"
@@ -171,7 +215,7 @@ alignment = "A_V = A_front + A_V,ref"
 
 [product.hiipdr]
 title = "hiipdr (Bisbas et al. 2015, section 5.4)"
-run = "hii-41"                                   # the best run (D-480); rel-hii31 until then
+run = "hii-41b"                                  # the best run (D-489); hii-41 from D-480, rel-hii31 before
 cloudy = "cloudy-hii"
 reference = "3dpdr-sec54"
 lineset = "hii"
@@ -179,7 +223,7 @@ h2_top = 40
 
 [product.pn150k]
 title = "150 kK planetary nebula (pn150k)"
-run = "pn-61"                                    # the best run (D-481); pn-s64 from D-480, rel-pn41 before
+run = "pn-61b"                                   # the best run (D-489); pn-61 from D-481, pn-s64 from D-480, rel-pn41 before
 cloudy = "cloudy-pn"
 lineset = "pn"
 h2_top = 40

@@ -54,31 +54,32 @@ balance was not reached or reached 30,000 K, or whose ionisation balance failed)
 
 ## The runs
 
-The MOCASSIN results are the best runs so far ({devlog}`D-480`, {devlog}`D-481`), and these pages
+The MOCASSIN results are the best runs so far ({devlog}`D-480`, {devlog}`D-481`, {devlog}`D-489`), and these pages
 move to each new best run when it supersedes them. Both are the production code, built from the source of
-commit `6e08049` ({devlog}`D-467`):
+commit `6e08049` ({devlog}`D-467`), with the data of `2a89e0c`, where C⁺ + OH takes the rate of
+{cite:t}`Dagdigian2019` ({devlog}`D-489`):
 
 - **Build.** The 3D build, `make PDR=1 PDRGEOM=3D all`, after the other three flavours, each
-  with rc 0 (binary md5 `40a39310`). `source/`, `Makefile` and `dataPDR/` are unchanged from
-  `6e08049` at the commit these pages were reduced at.
+  with rc 0 (binary md5 `40a39310`). At the commit these pages were reduced at, `source/` and
+  `Makefile` are unchanged from `6e08049` and `dataPDR/` from `2a89e0c`.
 - **Run settings.** `randomSeed 1001`. `convTotals 1.e-6` makes the run use every iteration of
   `maxIterateMC`, so the models are compared at fixed iteration counts.
-  - `hiipdr` (`hii-41`): $41^3$ cells and $6.83\times10^8$ packets per iteration, 15 iterations,
-    5 h 19 min on 14 MPI ranks.
-  - `pn150k` (`pn-61`): $61^3$ cells and $8.64\times10^8$ packets, 18 iterations, 22 h 04 min on
+  - `hiipdr` (`hii-41b`): $41^3$ cells and $6.83\times10^8$ packets per iteration, 15 iterations,
+    5 h 24 min on 14 MPI ranks.
+  - `pn150k` (`pn-61b`): $61^3$ cells and $8.64\times10^8$ packets, 18 iterations, 22 h 05 min on
     5 ranks, all the memory allows at this grid.
 
   Each is 64 times the packet tracks per cell that the default count gives on the fixture's own
   grid ($31^3$ and $41^3$), the count recommended for carbon and CO ({devlog}`D-409`,
   {devlog}`D-476`). The packets were scaled by $(40/30)^2$ and $(60/40)^2$ for the finer grids
   ({devlog}`D-478`).
-- **Inputs.** Each run's exact input is committed in `docs/bench/inputs/` (`hii-41`, `pn-61`),
+- **Inputs.** Each run's exact input is committed in `docs/bench/inputs/` (`hii-41b`, `pn-61b`),
   including `pn150k`'s abundance file with the trace elements set to zero.
 - **Convergence.** At the end the largest change of the model-integrated quantities over the
   last three iterations was:
-  - 1.73% in `hiipdr` (the O⁺ emission measure; 2.29% and 3.07% in the two iterations before),
+  - 1.73% in `hiipdr` (the O⁺ emission measure; 2.28% and 3.07% in the two iterations before),
     within the default stopping tolerance of 2%;
-  - 0.55% in `pn150k` (He⁺), within it.
+  - 0.56% in `pn150k` (He⁺), within it.
 
 Until {devlog}`D-480` these pages showed the release runs of `pdr-coupling-v2.0`, `rel-hii31` and
 `rel-pn41` ({devlog}`D-429`, {devlog}`D-430`). They ran at $6\times10^6$ packets, on $31^3$ and
@@ -91,7 +92,7 @@ with `sphere static`. The committed inputs match the physics commands of those r
 (sec:bench-since)=
 ### From the release runs to these
 
-Four steps separate the release runs from the runs shown.
+Five steps separate the release runs from the runs shown.
 
 **Two fixes made after `pdr-coupling-v2.0.2`.** The collisional excitation of H I is emitted
 as well as cooled ({devlog}`D-447`). A Q file's largest grain, and the charge transfer of the
@@ -133,6 +134,15 @@ in every file but `SED.out`. No page here reads a gas model's `SED.out`, and the
 - The lines of the front's cells fall by 8–12%: [O I] 6300 Å −11%, [S II] −9% and [Ne II]
   12.8 μm −12%.
 
+**C⁺ + OH from {cite:t}`Dagdigian2019`** ({devlog}`D-489`), in place of 3D-PDR's older UMIST value,
+after the audit of the CO chemistry against Cloudy ({devlog}`D-483`, {devlog}`D-484`). Both models
+were rerun with only the rate file changed:
+- CO rises up to twofold where C⁺ + OH makes it: 1.7–2.05 times at `hiipdr`'s $A_V$ 0.54–1.3, and
+  1.5–2.0 times at `pn150k`'s 0.20–0.45. Just behind the ionisation fronts it falls, because most
+  of the reaction now goes to CO⁺, which recombines there.
+- The CO lines rise 1.27–1.35 times on `hiipdr` and 1.31–1.37 times on `pn150k`.
+- Hβ, the atomic and H₂ lines, the transitions and the temperatures do not move.
+
 ## How the pages are made
 
 The figures and tables are built in two stages, so that Read the Docs, which cannot run
@@ -148,12 +158,12 @@ MOCASSIN, rebuilds them from committed data:
 To reproduce a run, build the code it ran and run the committed input:
 
 ```bash
-cp -r docs/bench/inputs/hii-41 /tmp/hii-41-input
-git checkout f74455d          # D-467: source/, Makefile and dataPDR/ as at 6e08049
-make clean && make PDR=1 PDRGEOM=3D PREFIX=$HOME/.local/mocassin-d467 install
-mkdir -p myrun/output && cp -r /tmp/hii-41-input myrun/input
+cp -r docs/bench/inputs/hii-41b /tmp/hii-41b-input
+git checkout 2a89e0c          # D-489: source/ and Makefile as at 6e08049, dataPDR/ with Dagdigian 2019
+make clean && make PDR=1 PDRGEOM=3D PREFIX=$HOME/.local/mocassin-d489 install
+mkdir -p myrun/output && cp -r /tmp/hii-41b-input myrun/input
 # delete the pdrDataDir line from myrun/input/input.in
-cd myrun && mpirun -np 14 $HOME/.local/mocassin-d467/bin/mocassin
+cd myrun && mpirun -np 14 $HOME/.local/mocassin-d489/bin/mocassin
 ```
 
 The release runs reproduce the same way from `docs/bench/inputs/rel-hii31` and `rel-pn41` on

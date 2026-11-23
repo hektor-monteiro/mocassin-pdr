@@ -488,7 +488,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-486 | **RATE22's C+ + OH read from the ratefile itself, before the adoption the user asked for ("adopt the UMIST 2022"): D-485's recommendation rested on a misreading, and is corrected. Nothing changed yet.** rate22_final.rates (umistdatabase.uk, 8,767 reactions) has one C+ + OH entry: 2232 IN C+ + OH -> CO+ + H, 7.70e-10 (T/300)^-0.50, 10-41000 K, accuracy L, method C, Prasad & Huntress (1980). There is no CO + H+ branch, and the entry is not one of the 529 'Millar i-d' recalculated ion-dipole reactions: it is the 1980 estimate with the generic ion-dipole T^-0.5. D-485 took Cloudy's transcription as one of two equal branches and called the UMIST value a Su-Chesnavich capture rate; both wrong. RATE22's total is 1.22x REDUCED's (1.54e-9 flat) at 50 K, 1.73x at 20 K, 0.87x at 100 K and 0.50x at 300 K, so adopting it raises MOCASSIN's CO by roughly 10% at 50 K and 40-60% at 20-25 K, not the doubling D-485 estimated; the shallow gap to Cloudy (1.0e-8 at 50 K) stays about 5x. The capture estimate (6.7e-9 at 50 K) and Dagdigian (2019, 2.7e-9 at 50 K, CO+ channel) both lie above RATE22. The choice is returned to the user | Corrected | 2026-11-21 |
 | D-487 | **C+ + OH: KIDA and Dagdigian (2019) checked, the option the user chose after D-486 ("Check KIDA + Dagdigian first"). Nothing changed.** KIDA's reaction search returns HTTP 500 for C+, so its entry could not be read. Dagdigian, J. Chem. Phys. 151, 054306 (2019), 'Quantum statistical study of the C+ + OH -> CO + H+/CO+ + H reaction', is the one dedicated calculation for this reaction, with OH treated in its 2Pi rotational levels; the publisher page was refused by the permission check and not read. Gerin & Liszt (2021, A&A, arXiv:2102.09861; read) state that it gives the rate coefficient and branching ratio over 10-1000 K, and adopt the CO+ channel as 2.2e-9 (300/T)^0.107: 2.7e-9 at 50 K, 1.7x REDUCED's two-branch total and 1.4x RATE22's whole reaction, with a weak temperature dependence. Recommended: Dagdigian (2019), both channels from the paper itself; the CO + H+ channel (its branching ratio) is the one number missing, and the paper is needed before a plan can be written | Discussed | 2026-11-21 |
 | D-488 | **Dagdigian (2019) read, after the user had WebFetch allowed for pubs.aip.org and aipp.silverchair-cdn.com (project .claude/settings.local.json, kept out of git by .git/info/exclude). Nothing changed in the code.** Quantum statistical theory (Manolopoulos) on three ic-MRCI-F12 surfaces: CO + H+ on 1 1A' (barrierless), CO+ + H on 1 3A' and 2 1A' (submerged barriers). Branching CO+ + H 0.80, CO + H+ 0.20, independent of collision energy and so of T. The computed k(T) is the total over both channels for C+(2P1/2) + OH(j = 3/2 F1); 2P3/2 is unreactive in the adiabatic approximation. It falls only slightly with T and approaches KIDA's (Su-Chesnavich, like Dubernet's) near 300 K; UMIST's (Prasad & Huntress 1980) is 'much smaller' with a similar T dependence. The rate table is in the supplementary zip, refused by the server (HTTP 403), so whether Gerin & Liszt's 2.2e-9 (300/T)^0.107 is the total or the CO+ channel is not settled; the two readings differ by 25% (total at 50 K 2.7e-9 or 3.3e-9, 1.7-2.2x REDUCED's). The supplementary table is needed before planning | Discussed | 2026-11-21 |
-| D-489 | **C+ + OH (reactions 94, 95) from Dagdigian (2019): plan and predictions (the user approved the plan, after choosing Dagdigian in D-487/D-488 and supplying the paper's supplementary table).** The total k = 2.6501e-9 (T/300)^-0.2213 exp(-4.941/T), fitted to the table (runs/_d488/suppl/QS_rate_coeff.txt, 286 points, 10-1000 K) within 4.7%, split 0.80 CO+ + H / 0.20 CO + H+: alpha 2.1201e-9 and 5.3002e-10, replacing 3D-PDR's flat 7.7e-10 per branch, 2.3x the old total at 10-50 K, 2.1x at 100 K, 1.7x at 300 K. The executor changes the two rows, UPSTREAM.md, the bibliography and the chemistry and data pages; then hii-41 and pn-61 are rerun as exact A/Bs (same binary 40a39310, input, seed, np; only the rate file differs) as hii-41b and pn-61b, the new best models. Predicted: hiipdr CO x1.6-2.3 at A_V 0.5-1.3 and x1.2-1.8 deep, its CO lines x1.2-1.8 (further from Cloudy's); pn150k CO x1.5-2.3 at A_V 0.2-0.45, its CO lines x1.4-2.0 (CO 2-1 0.57 -> 0.8-1.15 of Cloudy's); everything else within 1%; runs in runs/_d489 | Planned | 2026-11-21 |
+| D-489 | **C+ + OH (reactions 94, 95) from Dagdigian (2019): plan and predictions (the user approved the plan, after choosing Dagdigian in D-487/D-488 and supplying the paper's supplementary table).** The total k = 2.6501e-9 (T/300)^-0.2213 exp(-4.941/T), fitted to the table (runs/_d488/suppl/QS_rate_coeff.txt, 286 points, 10-1000 K) within 4.7%, split 0.80 CO+ + H / 0.20 CO + H+: alpha 2.1201e-9 and 5.3002e-10, replacing 3D-PDR's flat 7.7e-10 per branch, 2.3x the old total at 10-50 K, 2.1x at 100 K, 1.7x at 300 K. The executor changes the two rows, UPSTREAM.md, the bibliography and the chemistry and data pages; then hii-41 and pn-61 are rerun as exact A/Bs (same binary 40a39310, input, seed, np; only the rate file differs) as hii-41b and pn-61b, the new best models. Predicted: hiipdr CO x1.6-2.3 at A_V 0.5-1.3 and x1.2-1.8 deep, its CO lines x1.2-1.8 (further from Cloudy's); pn150k CO x1.5-2.3 at A_V 0.2-0.45, its CO lines x1.4-2.0 (CO 2-1 0.57 -> 0.8-1.15 of Cloudy's); everything else within 1%; runs in runs/_d489 **Results:** both exact A/Bs ran (hii-41b 5:24:22, pn-61b 22:05:21, rc 0); the in-run rate is 0.8 k_fit within 0.01% in both; Hbeta, atomic and H2 lines, transitions and temperatures unchanged to 1e-4. CO x1.66-2.05 at hiipdr A_V 0.54-1.3 (MOCASSIN/Cloudy 0.12-0.25 -> 0.17-0.49) and x1.5-2.0 at pn150k A_V 0.20-0.45, but x0.34-0.89 just behind both fronts (CO+ recombines there; the new branching sends 0.2 directly to CO); CO lines x1.27-1.35 (hiipdr, now 13-103x Cloudy's) and x1.31-1.37 (pn150k, 0.17-1.06 of Cloudy's, CO 2-1 0.75). Predictions: mostly met; pn150k's CO lines rose less than the 1.4-2.0x predicted. hii-41b and pn-61b are the best models: docs (manifest, data, hiipdr.md, pn150k.md, index.md, status header) and both Best Model pages moved to them | Done | 2026-11-22 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -51993,3 +51993,101 @@ D-483's cause 2, now dominates the gap.
 
 **Not yet done.** pn-61b, about 22 h. Then, under the D-480 rule and for both
 models together: the docs, the Best Model and long pages, and the audit page.
+
+### Results, pn150k (pn-61b, 2026-11-22)
+
+**The run.** It ended rc 0 at 21:20:30, with 22:05:21 per processor against
+pn-61's 22:03:47. The A/B is runs/_d489/ana/ab489_pn.txt and .json.
+
+**The in-run check.** R(94)/(n(C+) n(OH)) is 0.8 k_fit(T) within 0.00% at all 15
+sampled cells, and R94/R95 is 3.9999-4.0002.
+
+**What did not change.**
+- Hbeta changes by +0.000%, and every atomic line by 0.00%.
+- The 25 H2 lines change by -0.01% to +0.01%.
+- H2, C, C+, H+ and T_gas stay within 0.6% in every A_V bin.
+- The front stays at A_V 0.1396, and H = 2H2 goes from 0.4188 to 0.4187.
+
+**CO, test over reference, binned medians:**
+
+| A_V | 0.10-0.16 | 0.163 | 0.175 | 0.19-0.20 | 0.22-0.45 | 0.49-0.65 |
+| :--- | --- | --- | --- | --- | --- | --- |
+| CO | 0.34-0.81 | 0.72 | 1.04 | 1.26-1.49 | 1.68-1.99 | 1.22-1.57 |
+
+- **The fall just behind the front** is the same mechanism as in hiipdr.
+- **The other species.** OH falls by 1-31% from A_V 0.19, and HCO+ rises 1.1-2.45x.
+
+**MOCASSIN/Cloudy CO at the sampled cells**, before -> after:
+
+| A_V | 0.153 | 0.164 | 0.221 | 0.278 | 0.334 | 0.448 | 0.505 | 0.675 |
+| :--- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Before | 2.83 | 0.63 | 0.25 | 0.0125 | 0.065 | 0.52 | 0.79 | 2.58 |
+| After | 1.62 | 0.45 | 0.43 | 0.025 | 0.12 | 0.88 | 1.18 | 3.11 |
+
+**The CO lines** go x1.31-1.37 (1-0 to 6-5), up to x1.49 for 9-8. Over Cloudy's,
+1-0 to 6-5 are now 1.06, 0.75, 0.51, 0.36, 0.25 and 0.17, from 0.81, 0.57, 0.39,
+0.27, 0.19 and 0.12.
+
+**Predictions, pn150k:**
+
+| # | Verdict | Outcome |
+| ---: | :--- | :--- |
+| 1 | Met | in-run 0.8 k_fit within 0.00%, R94/R95 = 4 |
+| 3, A_V 0.2-0.45 | Met | x1.49-1.99 |
+| 3, A_V 0.5-0.67 | Met | x1.22-1.57 |
+| 3, CO lines | Missed, narrowly | x1.31-1.37, not 1.4-2.0. CO 2-1 is 0.75, not 0.8-1.15, and 6-5 is 0.166, not 0.17-0.24. The lines weigh the gas beyond A_V 0.45, which rose less, and they lost the CO just behind the front |
+| 4 | Met | unchanged within 0.01% (lines) |
+| 5 | Met | 22:05:21 |
+
+### Overall
+
+**Correction to the hiipdr results.** They said the run "did not diverge: an
+exact A/B". The convergence record differs at the 1e-4 level (largest change
+1.727% against 1.732%), and the lines and fronts at the 1e-5 level. The divergence
+is real but about a thousandth of the CO change.
+
+**What the adoption did.** The C+ + OH coefficient was D-483's cause 1. Taking
+Dagdigian's rate in place of REDUCED's raises CO where C+ + OH makes it, about
+twofold, as predicted. The rate is the only calculation made for this reaction.
+- **hiipdr.** The shallow deficit shrinks from 0.12-0.25 of Cloudy's to
+  0.28-0.49 at A_V 0.6-1.3. The rest is Cloudy's faster rate (Dubernet's, applied
+  per branch, D-485).
+- **pn150k.** The CO lines are now 0.17-1.06 of Cloudy's, against 0.12-0.81.
+- **The deep excess** is cause 2, the photodissociation divergence, and it now
+  dominates the hiipdr gap: 111x at A_V 2.5, and CO lines 13-103x.
+- **Unexpected.** CO falls just behind both ionization fronts. In that gas a CO+
+  route loses to recombination, and the new branching follows the calculation.
+
+### Done under the D-480 rule
+
+- **Docs.** In docs/bench/manifest.toml:
+  - run entries hii-41b and pn-61b, with inputs identical to hii-41's and pn-61's
+    (docs/bench/inputs);
+  - the products moved to them;
+  - the data re-reduced, and `--verify` gives 16 files identical.
+
+  The pages changed:
+  - **hiipdr.md:** the run, and CO at 0.55 of Cloudy's at A_V 1.0 and 111x at 2.5
+    from the docs data; CO lines 13-103x; the causes.
+  - **pn150k.md:** the run; eight flagged cells (six at A_V 0.161-0.163, two at
+    0.218 and 0.232); the CO lines; the causes. The x(H+) gap behind the front is
+    now attributed to secondary ionization (D-484).
+  - **benchmarks/index.md:** the runs, provenance (2a89e0c), convergence (1.73% and
+    0.56%), a fifth history step, and the reproduce recipe on 2a89e0c.
+  - **The status page's header** names the new runs. Its line count is unchanged.
+- **Docs checks.** pytest gives 109 passed. fortref has 1909 references and 0
+  problems, and sphinx gives rc 0.
+- **Pages.**
+  - **hiipdr Best Model** version 2 (https://claude.ai/artifact/U2sBwswRNEpQJkbTLYShJj):
+    14 of 33 lines within 25% of Cloudy's, 23 within 2x.
+  - **pn150k Best Model** version 3 (https://claude.ai/artifact/Bftav6q37AmMBcKazvUfYR):
+    16 of 36 and 29, against 28 before (CO 2-1 is now within 2x).
+  - Both are built by runs/_d480/build480.py. Its fixture table now points at
+    runs/_d489, and its CO paragraphs give the causes in place of "not known".
+    The figures come from runs/_d489/fig, by whole480.py.
+  - Numbers: runs/_d489/ana/nums489.py and nums489x.py, copies of D-478's with
+    their own output names.
+- **Next.** The long pages' new first sections and the audit page's adoption
+  section.
+
+Status: Done.
