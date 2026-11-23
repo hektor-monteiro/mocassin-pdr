@@ -4976,7 +4976,7 @@ module pdr_mod
         ib = int((log10(av) + 2.5d0)*10.d0)
         if (ib < 0 .or. ib > 40) return
         if (nIterateMC /= iterLast) then
-           if (lun > 0) close(lun)
+           if (lun /= -1) close(lun)
            open(newunit=lun, file='output/pdrReacRates.out', status='replace', &
                 & action='write')
            write(lun, '(a,i4,a,i4,a,i5)') '# D-356 reaction rates, MC iteration', &
@@ -4988,7 +4988,7 @@ module pdr_mod
               write(lun, '(1x,a)', advance='no') trim(adjustl(pdrSpecies(j)))
            end do
            write(lun, *)
-           if (lunH > 0) close(lunH)
+           if (lunH /= -1) close(lunH)
            lunH = -1
            if (hlrN > 0) then
               open(newunit=lunH, file='output/h2LevelRates.out', status='replace', action='write')
@@ -5047,7 +5047,7 @@ module pdr_mod
         ! es13.4e3: a plain es12.4 drops the E of a three-digit exponent
         write(lun, '(999es13.4e3)') xs(1:pdrNspecMod), xi(1:pdrNspecMod), R
         flush(lun)
-        if (lunH > 0 .and. hlrSet) then
+        if (lunH /= -1 .and. hlrSet) then
            write(lunH, '(i7,2es13.5,999es13.5e3)') cellP, av, Tg, (hlrKnet(i), hlrKlev(i), i = 1, hlrN), &
                 & hlrPop(1:size(hlrPop))
            flush(lunH)
