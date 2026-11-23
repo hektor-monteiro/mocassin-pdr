@@ -23,6 +23,23 @@ $$ (eq:odes)
 
  with two-body coefficients $k_{jk}$, $k_{ij}$ \[cm$^3$ s$^{-1}$\] and first-order rates $k_j$, $k_i$ \[s$^{-1}$\] (photoreactions and cosmic rays, {ref}`sec:photorates`). Grain formation enters as $R_{\mathrm f}\,x(\mathrm H)\,n_{\mathrm H}$ in $\mathrm{d}x(\mathrm{H_2})/\mathrm{d}t$ and twice that as a loss of H. Inside the right-hand side the electron abundance is not a free variable: it is the sum of the network’s cations plus `xe_extra`, the electrons of the ions the network has no species for (higher stages, other elements), supplied by the bridge ({devlog}`D-402`; {src}`pdr/odes_reduced.c::f@"x_e = chemistry_module_mp_xe_extra_+x[0]+x[1]+x[3]+x[5]+x[6]+x[7]+x[8]+x[9]+x[10]+x[12]+x[13]+x[14]+x[15]+x[18]+x[19]+x[22]+x[23]+x[26]; /* D-402 xe_extra */"`).
 
+(sec:h2levels)=
+## Reactions of H$_2$ by level
+In the 3D build, five reactions of H$_2$ take a coefficient for each rovibrational level $l$ of $X$, and the cell's coefficient is their mean over the level model's populations $n_l$ ({ref}`sec:h2model`):
+
+$$
+k(T) = \frac{\sum_l n_l\,k_l(T)}{\sum_l n_l},
+$$ (eq:klevels)
+
+with $k_l$ the level's own coefficient where one is given and the network's thermal coefficient otherwise ({src}`pdr_mod.f90::applyH2LevelRates`, {devlog}`D-492`), at the temperature of the network's other coefficients. The coefficients are read from `dataPDR/rates_h2_levels.d` ({src}`pdr_mod.f90::readH2LevelRates`), which `tools/d492_h2_level_rates.py` writes:
+
+- C$^+$ + H$_2$ → CH$^+$ + H (reaction 52), every level: the statistical quantum state-to-state coefficients of {cite:t}`GonzalezLezana2026` for the 31 levels up to $(v,J)=(1,10)$ and $(2,5)$, summed over products and fitted with Eq. {eq}`eq:arrhenius` to within 3.4% at 50–1500 K; higher levels take the nearest computed one. Over Boltzmann populations they give 1.3–1.7 times the thermal coefficient Hierl et al. (1997) measured, at 100–1500 K, and 11–18 times REDUCED's at 300–1500 K;
+- O + H$_2$ → OH + H (reaction 13), every level: Table 1 of {cite:t}`Veselinova2021` ($v\le7$, $J\le10$; higher levels take the nearest), whose Boltzmann mean is 0.5–1.5 times REDUCED's coefficient at 300–8000 K;
+- C + H$_2$ → CH + H and CH + H$_2$ → CH$_2$ + H (reactions 9 and 10), which are endothermic and have no state-specific data: for $v\ge1$, the network's $\gamma$ is lowered by the level's energy, $k_l=\alpha(T/300)^{\beta}\exp[-\max(0,\gamma-E_l/k_{\mathrm B})/T]$, so that C reacts with $v\ge2$ at about the collision rate, as {cite:t}`Agundez2010` expect;
+- OH + H$_2$ → H$_2$O + H (reaction 14): $v\ge1$ at the $v=1$ coefficient of {cite:t}`Agundez2010`, $1.52\times10^{-11}(T/300)^{1.33}e^{-902/T}$ cm$^3$ s$^{-1}$.
+
+For reactions 9, 10 and 14, $v=0$ keeps the network's coefficient. The chemistry's removal of excited molecules is not returned to the level balance: in hiipdr and pn150k it is at most $5\times10^{-4}$ of their radiative decay. Cloudy instead lumps the levels above 4100 cm$^{-1}$ into one species, H$_2^*$, which reacts with C, C$^+$, O and OH without a barrier. The 1D build has no level populations and keeps the network's coefficients. For the cells of `output/pdrReacRates.out`, `output/h2LevelRates.out` gives each reaction's network and level-mean coefficients and the populations used.
+
 (sec:seed)=
 ## Initial conditions and seeding
 **First visit of a cell.**

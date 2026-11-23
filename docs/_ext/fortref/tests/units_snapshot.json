@@ -197,7 +197,7 @@
    "source/pdr/spline.F90": 4,
    "source/pdr/updatelte.F90": 1,
    "source/pdrSmokeTest.f90": 1,
-   "source/pdr_mod.f90": 46,
+   "source/pdr_mod.f90": 49,
    "source/ph_mod.f90": 19,
    "source/photon_mod.f90": 12,
    "source/qhTest.f90": 1,

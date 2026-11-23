@@ -13,6 +13,8 @@ The table lists the data files that enter the path from the field to the molecul
   - the 33 species, initial abundances (unused: seeding is MOCASSIN’s) and masses; 3D-PDR {cite:p}`Bisbas2012`
 * - `dataPDR/rates_reduced.d`
   - 332 reactions in UMIST format: number, reactants, products, $\alpha$, $\beta$, $\gamma$, source code, $T_{\min}$, $T_{\max}$, accuracy; 331 from 3D-PDR (a subset of UMIST, {cite:t}`Woodall2007` or {cite:t}`McElroy2013`, release not recorded; {ref}`sec:network`); reaction 332 added in this project with the coefficient of Cloudy’s `mole_co_umisthack.dat`, attributed there to {cite:t}`Janev1987`; reactions 94 and 95 (C$^+$ + OH) carry the rate of {cite:t}`Dagdigian2019` ({devlog}`D-489`)
+* - `dataPDR/rates_h2_levels.d`
+  - rate coefficients of five reactions of H$_2$ by rovibrational level ({ref}`sec:h2levels`): C$^+$ + H$_2$ from the supplementary tables of {cite:t}`GonzalezLezana2026`, summed over products and fitted; O + H$_2$, Table 1 of {cite:t}`Veselinova2021`; OH + H$_2$($v=1$) from {cite:t}`Agundez2010`; written by `tools/d492_h2_level_rates.py` ({devlog}`D-492`)
 * - `dataPDR/12c+.dat`, `12c.dat`, `16o.dat`, `12co.dat`
   - coolant level data in LAMDA format {cite:p}`Schoier2005`; for `16o.dat` and `12c.dat` the $^1D$/$^1S\to{}^3P_J$ collision rates are split by $g_J/9$ (`pdr/UPSTREAM.md`, {devlog}`D-285`)
 * - `dataPDR/h2/energy_X.dat`

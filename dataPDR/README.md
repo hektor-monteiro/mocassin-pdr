@@ -18,6 +18,8 @@ distributes them and are not read.
 Changed here, as recorded in `source/pdr/UPSTREAM.md`:
 - `rates_reduced.d`: reaction 332, e⁻ + H₂⁺ → e⁻ + H + H⁺, appended (DEVLOG D-395),
   with the coefficient Cloudy's `mole_co_umisthack.dat` attributes to Janev et al. 1987;
+- `rates_reduced.d`: reactions 94 and 95, C⁺ + OH, at the quantum statistical rate of Dagdigian 2019
+  (J. Chem. Phys. 151, 054306), fitted and split 0.80/0.20 (DEVLOG D-489);
 - `species_reduced.d`: the H₂⁺ and CH₅⁺ entries (lines 4 and 6) exchanged so that the
   species order matches the generated `odes_reduced.c` (DEVLOG D-357).
 
@@ -33,3 +35,10 @@ Changed here: in `12c.dat` and `16o.dat` the collision rates from the ¹D and ¹
 the ³P term are split among the ³P_J levels by g_J/9 (DEVLOG D-285; `tools/d285_split_3p.py`),
 marked in the files.
 
+## Reactions of H₂ by level (`rates_h2_levels.d`)
+
+Written by `tools/d492_h2_level_rates.py` (DEVLOG D-492); its header gives the format. C⁺ + H₂ → CH⁺ + H:
+per-level totals of the statistical quantum state-to-state coefficients of González-Lezana et al. 2026
+(Phys. Chem. Chem. Phys. 28, 4065, supplementary information Part A), fitted here. O + H₂ → OH + H: Table 1 of
+Veselinova et al. 2021 (A&A 648, A76). OH + H₂(v ≥ 1): the H₂(v = 1) coefficient of Agúndez et al. 2010
+(ApJ 713, 662, Table 1). Cite those papers.

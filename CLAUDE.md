@@ -25,8 +25,9 @@ vendored under `source/pdr/` (44 files) and driven through `source/pdr_mod.f90`.
 The H2 level model (`source/h2_mod.f90`, called from `pdr_mod`'s
 `h2LevelModel`; data in `dataPDR/h2/`, from Cloudy c25.00) solves H2's 302
 X-state levels with UV pumping, shielding and trapping in every cell of the 3D
-build. It sets the chemistry's H2 photodissociation rate and the H2 heating
-every PDR iteration, and writes the H2 lines on the finished model.
+build. It sets the chemistry's H2 photodissociation rate, the coefficients of
+five H2 reactions by level (D-492) and the H2 heating every PDR iteration, and
+writes the H2 lines on the finished model.
 
 ## The rule that outranks the others
 
