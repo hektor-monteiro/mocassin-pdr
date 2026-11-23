@@ -489,6 +489,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-487 | **C+ + OH: KIDA and Dagdigian (2019) checked, the option the user chose after D-486 ("Check KIDA + Dagdigian first"). Nothing changed.** KIDA's reaction search returns HTTP 500 for C+, so its entry could not be read. Dagdigian, J. Chem. Phys. 151, 054306 (2019), 'Quantum statistical study of the C+ + OH -> CO + H+/CO+ + H reaction', is the one dedicated calculation for this reaction, with OH treated in its 2Pi rotational levels; the publisher page was refused by the permission check and not read. Gerin & Liszt (2021, A&A, arXiv:2102.09861; read) state that it gives the rate coefficient and branching ratio over 10-1000 K, and adopt the CO+ channel as 2.2e-9 (300/T)^0.107: 2.7e-9 at 50 K, 1.7x REDUCED's two-branch total and 1.4x RATE22's whole reaction, with a weak temperature dependence. Recommended: Dagdigian (2019), both channels from the paper itself; the CO + H+ channel (its branching ratio) is the one number missing, and the paper is needed before a plan can be written | Discussed | 2026-11-21 |
 | D-488 | **Dagdigian (2019) read, after the user had WebFetch allowed for pubs.aip.org and aipp.silverchair-cdn.com (project .claude/settings.local.json, kept out of git by .git/info/exclude). Nothing changed in the code.** Quantum statistical theory (Manolopoulos) on three ic-MRCI-F12 surfaces: CO + H+ on 1 1A' (barrierless), CO+ + H on 1 3A' and 2 1A' (submerged barriers). Branching CO+ + H 0.80, CO + H+ 0.20, independent of collision energy and so of T. The computed k(T) is the total over both channels for C+(2P1/2) + OH(j = 3/2 F1); 2P3/2 is unreactive in the adiabatic approximation. It falls only slightly with T and approaches KIDA's (Su-Chesnavich, like Dubernet's) near 300 K; UMIST's (Prasad & Huntress 1980) is 'much smaller' with a similar T dependence. The rate table is in the supplementary zip, refused by the server (HTTP 403), so whether Gerin & Liszt's 2.2e-9 (300/T)^0.107 is the total or the CO+ channel is not settled; the two readings differ by 25% (total at 50 K 2.7e-9 or 3.3e-9, 1.7-2.2x REDUCED's). The supplementary table is needed before planning | Discussed | 2026-11-21 |
 | D-489 | **C+ + OH (reactions 94, 95) from Dagdigian (2019): plan and predictions (the user approved the plan, after choosing Dagdigian in D-487/D-488 and supplying the paper's supplementary table).** The total k = 2.6501e-9 (T/300)^-0.2213 exp(-4.941/T), fitted to the table (runs/_d488/suppl/QS_rate_coeff.txt, 286 points, 10-1000 K) within 4.7%, split 0.80 CO+ + H / 0.20 CO + H+: alpha 2.1201e-9 and 5.3002e-10, replacing 3D-PDR's flat 7.7e-10 per branch, 2.3x the old total at 10-50 K, 2.1x at 100 K, 1.7x at 300 K. The executor changes the two rows, UPSTREAM.md, the bibliography and the chemistry and data pages; then hii-41 and pn-61 are rerun as exact A/Bs (same binary 40a39310, input, seed, np; only the rate file differs) as hii-41b and pn-61b, the new best models. Predicted: hiipdr CO x1.6-2.3 at A_V 0.5-1.3 and x1.2-1.8 deep, its CO lines x1.2-1.8 (further from Cloudy's); pn150k CO x1.5-2.3 at A_V 0.2-0.45, its CO lines x1.4-2.0 (CO 2-1 0.57 -> 0.8-1.15 of Cloudy's); everything else within 1%; runs in runs/_d489 **Results:** both exact A/Bs ran (hii-41b 5:24:22, pn-61b 22:05:21, rc 0); the in-run rate is 0.8 k_fit within 0.01% in both; Hbeta, atomic and H2 lines, transitions and temperatures unchanged to 1e-4. CO x1.66-2.05 at hiipdr A_V 0.54-1.3 (MOCASSIN/Cloudy 0.12-0.25 -> 0.17-0.49) and x1.5-2.0 at pn150k A_V 0.20-0.45, but x0.34-0.89 just behind both fronts (CO+ recombines there; the new branching sends 0.2 directly to CO); CO lines x1.27-1.35 (hiipdr, now 13-103x Cloudy's) and x1.31-1.37 (pn150k, 0.17-1.06 of Cloudy's, CO 2-1 0.75). Predictions: mostly met; pn150k's CO lines rose less than the 1.4-2.0x predicted. hii-41b and pn-61b are the best models: docs (manifest, data, hiipdr.md, pn150k.md, index.md, status header) and both Best Model pages moved to them | Done | 2026-11-22 |
+| D-490 | **Audit of every rate coefficient in the REDUCED network** against UMIST RATE22, KIDA kida.uva.2024 and Cloudy c25 (318/308/248 rows matched; the evaluator reproduces the run's coefficients within 1.5e-4), weighted by an offline re-solve of the network at the 31 sampled cells of hii-41b and pn-61b (unchanged re-solve within 1.2% of the run). One coefficient changes CO: H + O -> OH + hv, 1978 estimate in REDUCED, RATE22 and Cloudy; Svensson, Gustafsson & Nyman 2015 (quantum, in KIDA 2024) is 15x slower at 50 K -> offline CO -0.4 to -0.9 dex, OH -0.9 to -1.2 dex at hiipdr A_V 0.5-1.05 and pn A_V 0.22. A 32-row consensus set (RATE22 = KIDA, or newer measurements) moves deep CO up to +0.33 dex, HCO+ +-0.5, CH x3. Cloudy's own coefficients (C+ + OH aside) move MOCASSIN's CO by +-0.14 dex at most. Missing processes: ions on grains (rows 330/331 not in the ODEs), H2(v) chemistry, secondary ionization, 1988 CO shielding. Page: Rate Coefficient Audit. No code change | Done | 2026-11-22 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -52115,3 +52116,218 @@ twofold, as predicted. The rate is the only calculation made for this reaction.
   go-ahead.
 
 Status: Done.
+
+## D-490 - Audit of every rate coefficient in the REDUCED network (2026-11-22)
+
+The user, after D-489: "Since the CO audit found that the sourced 3DPDR values
+were out of date considering the current literature, we should check other
+rates as well. Run an audit on all the chemical reaction rates being used."
+
+This entry is analysis only. No code or data changed. A rate change goes
+through a plan, as D-489 did.
+
+### What was compared
+
+- **MOCASSIN:** the 332 rows of `dataPDR/rates_reduced.d`:
+  - 278 two-body;
+  - 28 photoreactions;
+  - 8 cosmic-ray;
+  - 15 cosmic-ray-photon;
+  - 3 grain rows.
+- **UMIST RATE22:** `rate22_final.rates` from umistdatabase.uk, downloaded
+  2026-11-22 to `runs/_d490/ref_umist/`.
+  - 8,767 lines; sha256 prefix 2f83cdd0905e5dd5.
+  - Fields: index:type:R1:R2:P1-P4:NE, then per range
+    alpha:beta:gamma:Tmin:Tmax:source type:accuracy:DOI:reference.
+- **KIDA 2024:** `kida.uva.2024.zip` from kida.astrochem-tools.org
+  (Wakelam et al. 2024, A&A 689, A63), in `runs/_d490/ref_kida/`.
+  - 8,278 rate coefficients.
+  - Each carries its formula: Kooij, or ion-dipole ionpol1 and ionpol2.
+  - Each carries an uncertainty factor and a recommendation: 1 none,
+    2 validated, 3 recommended.
+- **Cloudy c25.00:** the `mole_*.dat` files in load order, through D-483's
+  `netcmp.py`. Two-body hmrate entries only.
+
+**Matched,** reactants and products as multisets:
+- RATE22: 316 of the 329 non-grain rows. Not found: 11, 23, 25, 26, 91, 95,
+  100, 154, 226, 267, 268, 286, 332.
+- KIDA: 306. Not found: 23, 26, 91, 95, 161, 178, 204, 260, 267, 268, 298, 305,
+  308, 317-320, 323-327, 332.
+- Cloudy: 248 two-body rows.
+
+**How each was compared:**
+- Two-body coefficients on a grid from 10 to 8000 K. MOCASSIN's are
+  evaluated as calc_reac_rates evaluates them: temperature ranges, gamma < 0
+  clamped at Tmin, gamma < -200 zeroed below Tmin.
+- Photoreactions by alpha, since MOCASSIN uses A_V = 0 (D-350).
+- Cosmic-ray rows relative to each database's own H2 + CR -> H2+ + e-, so that
+  zeta stays the model's.
+
+**The evaluator checked against the runs.** At every sampled cell of hii-41b and
+pn-61b, R_j / prod(n) equals the evaluator's coefficient for every network
+two-body row, within 1.5e-4 (the print precision).
+
+**Rows MOCASSIN does not take from the file:**
+- 242-246, 248, 249: host recombination.
+- 269, 289: zeroed; host photoionization.
+- 156, 157, 161-163, 167: charge exchange through pdrCtCoef (D-403).
+- 296: H2 + CR plus host H2 photoionization.
+- 329: the H2 level model.
+- 328: CT02 H2 formation.
+- 290: COPDRATE.
+- 330, 331: ions on grains. These are not in odes_reduced.c at all (run.log
+  [D402]: "2 reactions of the rate file are not in the right-hand side"), and
+  GRAINRECOMB is never defined.
+
+### How much each change would matter: the offline re-solve
+
+- **The method.** At each sampled cell the run's volume rates R_j0 and solver
+  abundances x0 are a steady state of the network. Every rate is
+  R_j0 prod (x_k/x_k0)^nu_jk. For H2 on grains, R is first order in H.
+  The network was solved again with chosen coefficients scaled by
+  f_j = k_db/k_run:
+  - unknowns: ln x of the 32 species other than e-;
+  - x_e = sum of ion charges + xe_extra, the run's own;
+  - equations: formation minus loss for each species, except one pivot per
+    element (H, He, C, O, Mg), which carries that element's conservation;
+  - held fixed: T, the field, cosmic rays and every host-owned rate.
+  Species the run printed as 0 are left out.
+- **Validation.** Re-solved unchanged, every cell returns to the run's
+  abundances within 1.2%, in 2-3 Newton steps. Effects are taken against that
+  re-solve.
+- **What it does not include.** Temperature and the shielding columns do not
+  respond. Lowering CO near the surface would also lower the CO column
+  shielding the gas behind it. These are estimates, not runs.
+- **C+ + OH (94, 95) is held at Dagdigian's rate in every swap.** The first
+  all-RATE22 swap without that hold showed CO -0.25 dex shallow, mostly from
+  undoing D-489.
+
+### Results
+
+**Across the network.** The largest factor over 10-1000 K, inside the
+database's own range and with k > 1e-20:
+
+| Rows | Against | within 25% | 25%-2x | 2-10x | over 10x | not matched |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| Two-body | RATE22 | 139 | 17 | 78 | 7 | 37 |
+| Two-body | KIDA | 99 | 26 | 60 | 49 | 44 |
+| Two-body | Cloudy | 180 | 8 | 39 | 6 | 45 |
+| Photo | RATE22 | 19 | 4 | 1 | 1 | 3 |
+| CR photons | RATE22 | 0 | 2 | 13 | 0 | 0 |
+
+The differences fall in a few families:
+- **Ion-dipole reactions** with OH, H2O and CH: REDUCED has flat 300 K values,
+  and both databases give capture rates that rise toward low T.
+- **Photorates and cosmic-ray-photon rates:** Heays et al. 2017, in both
+  databases.
+- **Dissociative recombinations:** storage-ring remeasurements.
+
+Most of these differences change nothing in the two models.
+
+**Every reaction that moves CO, C, C+, OH, HCO+, CH or e- by 0.1 dex or more at
+a PDR cell** (T < 2000 K), single swaps. Molecules in the ionized cells are
+traces and are not ranked.
+
+| # | Reaction | REDUCED | RATE22 | KIDA 2024 | Cloudy | Largest effect | Status |
+| ---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 254 | H + O -> OH + hv | 9.9e-19 (T/300)^-0.38, Elitzur & de Jong 1978 | same | 7-range fit to Svensson et al. 2015 (validated): x0.066 at 50 K, x0.0065 at 15 K | same as REDUCED | OH -1.19, CO -0.90 (hiipdr A_V 0.97) | update |
+| 50 | He+ + H2 -> He + H+ + H | 3.7e-14 exp(-35/T) | 3.0e-14, Schauer et al. 1989 (measured) | 8.3e-14 (validated) | 3.0e-14 | CO +0.20 (RATE22), +0.32 (KIDA), hiipdr A_V 2.56 | update |
+| 170 | He+ + H2 -> He + H2+ | 7.2e-15 | 1.0e-14 (Schauer) | 1.7e-14 | 1.0e-14 | CO +0.04 | with 50 |
+| 257 | C+ + H2 -> CH2+ + hv | 4e-16 (T/300)^-0.2 | 2e-16 (T/300)^-1.3 exp(-23/T), Wakelam 2012 | same (recommended) | 1e-16 (Federman) | CH +0.49, CO +0.29, HCO+ +0.28 (deep) | update; further from Cloudy |
+| 98 (+12) | ion + H2O | flat 300 K | (T/300)^-0.5 | ionpol | flat | HCO+ +0.29 | update |
+| 165 | H+ + OH -> OH+ + H | 2.1e-9 | (T/300)^-0.5 | ionpol, 3x higher | flat | OH -0.02 (U), -0.14 (K) | update to RATE22 |
+| 240 | HCO+ + e- -> CO + H | 1.1e-7 (T/300)^-1 | 2.4e-7 (T/300)^-0.69 | 2.8e-7 (T/300)^-0.69 | as RATE22 | HCO+ -0.20 | update |
+| 67 | H2 + CO+ -> HCO+ + H | 1.8e-9 | 7.5e-10 | 7.5e-10 | 1.4e-9 | HCO+ -0.24 | update |
+| 275 | CH2+ + hv -> CH+ + H | 1.7e-9 | 4.5e-11 (Heays 2017) | 1.4e-10 | - | HCO+ +0.22, CH +0.16 | update |
+| 290 | CO + hv (alpha) | 2.0e-10 | 2.4e-10 (Heays) | 2.4e-10 | - | CO -0.08 | update alpha |
+| 72 | H3+ + O -> OH+ + H2 | 8e-10 | 4.65e-10 (T/300)^-0.14 exp(-0.67/T), Hillenbrand et al. 2022 (merged-beam) | x1.45 (recommended) | x2 | OH -0.06 | update to Hillenbrand |
+| 232, 234 | H2O+ + e- branches | 2.04e-7, 6.3e-8 | 3.05e-7, 8.6e-8 (Jensen et al. 2000) | same | near | OH -/+0.09 | update |
+| 2 | H + CH2 -> CH + H2 | 6.64e-11 | 2.5e-10 (Garcia et al. 2019) | 2.2e-10 (recommended) | 6.64e-11 exp(-370/T) | CO -0.05 | update |
+| 229 | OH+ + e- -> O + H | 3.75e-8 (T/300)^-0.5 | same | 6.3e-9 (no recommendation) | same | OH +0.23, CO +0.22 (K) | disputed; keep |
+| 255 | H + OH -> H2O + hv | Field et al. 1980 | same | 4e-18 (T/300)^-2, factor-10 uncertainty, no recommendation | same | H2O -1.83, HCO+ -0.47 (K) | uncertain; keep |
+| 1 | H + CH -> C + H2 | 2.7e-11 (T/300)^0.38 | 1.31e-10 exp(-80/T), 300-2000 K | 1.24e-10 (T/300)^0.26 (recommended) | 5e-11 (T/300)^0.5 exp(-2200/T) | CH -0.17 (U), -0.39 (K) | databases disagree; keep |
+| 168 | H + CO+ -> CO + H+ | 7.5e-10 | same | 4e-10 | same | CO -0.10 (K) | keep |
+
+**H + O -> OH + hv, from the primary literature.** Svensson, Gustafsson &
+Nyman (2015, J. Phys. Chem. A 119, 12263) calculated the rate for O(3P) +
+H(2S) with direct and resonance-mediated (shape and inverse-predissociation)
+contributions over 10-30,000 K. KIDA 2024 carries it as a 7-range fit
+(recommendation 2). RATE22 and Cloudy's mole_co_base.dat (line 406) keep
+Elitzur & de Jong's 1978 value. REDUCED's value is the same 1978 estimate.
+
+**The candidate sets together** (runs/_d490/ana/combo490.py; dex, PDR cells):
+- **A, row 254 at KIDA's fit:**
+  - hiipdr: CO -0.38, -0.59, -0.70, -0.90, -0.88 at A_V 0.49, 0.60, 0.71, 0.97,
+    1.05; -0.05 to 0.00 from A_V 1.3 on;
+  - pn150k: CO -0.88 at A_V 0.22 and -0.19 at 0.28, then under 0.06;
+  - OH falls by up to 1.2 dex where CO falls.
+- **B, the consensus set** (32 rows: 2, 6, 50, 64, 67, 72, 75, 98, 102, 136,
+  142, 150, 152, 153, 165, 166, 170, 175, 202, 208, 212, 230, 231, 232, 234,
+  237, 257, 259, 272, 275, 276, 290):
+  - CO -0.07 to -0.12 shallow, +0.03, +0.14 and +0.33 at hiipdr A_V 1.6, 2.06
+    and 2.56, and +0.11 at pn A_V 0.67;
+  - HCO+ +0.29 to +0.51 at hiipdr A_V 0.5-1.05;
+  - CH +0.36 to +0.51 everywhere past A_V 0.6 (hiipdr) or 0.28 (pn).
+- **A + B:** CO -0.48 to -0.97 shallow and +0.32 at hiipdr A_V 2.56. Both ends
+  of MOCASSIN's CO profile, already steeper than Cloudy's, would steepen.
+- **Every matched coefficient at once**, C+ + OH held:
+  - RATE22: CO -0.07 to -0.22 shallow, +0.20 at hiipdr A_V 2.56;
+  - KIDA: CO -0.7 to -1.2 shallow, almost all of it row 254.
+- **Cloudy's coefficients, C+ + OH aside:** CO moves by 0.14 dex at most. The
+  network's coefficients are not what separates the codes now.
+
+### What it means
+
+- The CO audit's pattern recurs once. REDUCED, RATE22 and Cloudy carry a
+  1978 estimate for H + O -> OH + hv where a modern calculation exists. It is
+  the main OH source where H2 is still scarce (hiipdr A_V 0.5-1.05, pn A_V
+  0.22).
+- D-483 found OH within 1.00-1.10 of Cloudy's at hiipdr A_V 0.6-0.97. That
+  agreement rests on the shared 1978 value.
+- If the calculation is right, both codes overstate OH, and CO there, by up
+  to ~10x. Adopting it would widen MOCASSIN's shallow CO gap to Cloudy. That
+  is a divergence to report, not a reason to keep the old value (CLAUDE.md).
+- The consensus set is mostly a matter for the minor molecules. Its deep-CO
+  effect comes from He+ + H2 and C+ + H2 -> CH2+, and both move the deep
+  excess further from Cloudy.
+
+### Not known
+
+- **What the runs will give.** The offline re-solve has no column or thermal
+  feedback.
+- **The primary sources of the three disputed rows.** These are 229, 1 and
+  255; KIDA's values for 229 and 255 carry no recommendation.
+- **How the 13 cosmic-ray-photon rates RATE22 recomputed would act at higher
+  zeta.** At the models' zeta none moves anything by 0.1 dex.
+
+### Correction to D-486
+
+D-486 read the RATE22 fields after Tmax as "method C (calculated), accuracy L".
+They are source type, then accuracy. For C+ + OH, "L:C" means literature value,
+accuracy C (within a factor of 2).
+
+### Decisions for the user
+
+1. Whether row 254 takes Svensson et al. 2015 (via KIDA's 7-range fit). It
+   would be planned as D-489 was: predictions, then exact A/B reruns of hii-41b
+   and pn-61b.
+2. Whether the consensus set follows, as a separate change and A/B.
+3. Whether to design the four missing processes:
+   - grain-assisted recombination from MOCASSIN's own grains and charges;
+   - O and C+ + H2(v) from the level model's populations (Veselinova et al.
+     2021 for O + H2(v));
+   - secondary ionization;
+   - Visser et al. 2009 CO shielding, as a test.
+
+### Files
+
+- `runs/_d490/ana/`:
+  - audit490.py (matching, evaluator), resolve490.py (offline re-solve),
+    combo490.py (sets), stats490.py;
+  - rank490.py, obs490.py, single490.py;
+  - the .json outputs and resolve490.log.
+- `runs/_d490/page/build_rates490.py`: the page, published as Rate Coefficient
+  Audit (https://claude.ai/artifact/2bsjU67V9mFgoJiAhz1crv). It uses the CO
+  audit's chart class and stylesheet.
+
+Status: Done (analysis). Nothing pushed.
