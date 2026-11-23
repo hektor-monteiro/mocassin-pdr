@@ -52087,7 +52087,31 @@ twofold, as predicted. The rate is the only calculation made for this reaction.
     The figures come from runs/_d489/fig, by whole480.py.
   - Numbers: runs/_d489/ana/nums489.py and nums489x.py, copies of D-478's with
     their own output names.
-- **Next.** The long pages' new first sections and the audit page's adoption
-  section.
+- **The long pages**, version 35 of each (built by runs/_d489/page/build_long35.py
+  from version 34, which was checked byte-identical to the live page):
+  - hiipdr Against Cloudy (https://claude.ai/artifact/PBCP2hf3SzMMn5t6PYLDtx);
+  - 150 kK PN Against Cloudy (https://claude.ai/artifact/DofNhQwr6apCKo2BR8y1JV).
+
+  Each has a new first section, "C+ + OH from Dagdigian (2019)", and a header
+  note:
+  - the A/B table: run time, Hbeta, the front, the crossings, the lines;
+  - MOCASSIN/Cloudy CO at the sampled cells, before and after;
+  - the CO ladder against Cloudy, before and after;
+  - what it means: the C+ + OH zone, the fall behind the front, the deep excess
+    (hiipdr) or the remainder at A_V 0.28 (pn150k).
+
+  Every section reference moved down by one: 63 single and 1 paired on hiipdr,
+  55 on pn150k. The sentence of bare ordinals on hiipdr was moved by hand, and
+  another page's "first section" was kept.
+- **The CO Chemistry Audit**, version 3 (https://claude.ai/artifact/6PsEfSptAyfpCA3dkW6d67,
+  runs/_d489/page/build_audit489.py on version 2, checked identical to the live
+  page):
+  - an "Adopted" section: the rate, a before/after chart of MOCASSIN/Cloudy CO for
+    both models, the CO ladder table and what changed;
+  - cause 1's card notes the adoption, and that Cloudy's rate is still 2.8x
+    Dagdigian's at 50 K;
+  - the lede says hii-41 and pn-61 were the best runs when the audit was made.
+- **Not pushed.** pdr-photoionization is ahead of main; a push waits for the
+  go-ahead.
 
 Status: Done.
