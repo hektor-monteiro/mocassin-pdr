@@ -52790,4 +52790,47 @@ holds 96% of the H2), against 3 on either side. To be looked at separately.
   Cloudy's H2* fraction, measured only), then the D-480 updates if the runs
   pass.
 
-Status: Planned. Nothing pushed.
+### Part 1, and its blocker (2026-11-23)
+
+**Blocker 1.** The first execution applied 1.1-1.4 and built every flavour,
+then stopped at 1.5 step 4: pytest 6 failed, 103 passed.
+- Four goldens in docs/_ext/fortref/tests/test_golden.py pin pdr_mod.f90 line
+  numbers (h2LevelModel, its 1D stub, h2PopResume twice) that the insertions
+  moved by +37 and +43.
+- test_h2levelmodel_is_the_raytheia_version_under_3d asserts that the RAYTHEIA
+  `end subroutine h2LevelModel` is followed by `#else`. The plan had put the two
+  new procedures between them.
+- units_snapshot.json counted 46 units in pdr_mod's 3d profile; there were 49.
+- A diagnostic sphinx run found a second gap: docs/reference/outputs.yaml had no
+  entry for output/h2LevelRates.out, which sphinx -W requires of every opened
+  output.
+
+The plan missed both: the goldens and the outputs reference are updated with
+every source change that moves cited lines or opens an output (D-454, D-462,
+D-466).
+
+**Resolution (plan Revision 1, approved, executed from the uncommitted tree).**
+- The two procedures moved into their own `#ifdef RAYTHEIA` block after the
+  `#endif` that closes h2LevelModel's pair, so the structural test holds
+  unchanged.
+- The four goldens moved to 5238/6057, 6061/6070 and 6004/6055 (twice).
+- The snapshot went from 46 to 49 (3d profile only).
+- outputs.yaml has an h2LevelRates.out entry (pdr3d).
+- The tool is mode 775.
+
+**Part 1 result.** Commit a65ddea: 12 files, +739 -8.
+- pdr_mod.f90 is +227, additions only.
+- The data file is md5 bf73fa6b, 150 entries.
+- The generator's --check is as predicted: every fit within 3.4%; 1000 K
+  Boltzmann C+ + H2 1.140e-11, 1.44x Hierl and 11.8x REDUCED; levels by level
+  C 270, C+ 302, CH 270, O 302, OH 270 of 302.
+- The four flavours and h2Test, h2Slab and qhTest build with rc 0. The only
+  pdr_mod warnings are the existing mpi_allreduce type mismatches.
+- pytest: 109 passed. sphinx: rc 0. fortref check: only fortref.unpushed,
+  expected while pdr_mod.f90 is cited and HEAD is not pushed.
+- The binary is runs/_d466/bin/mocassin.3d.R492, md5 03776f31. It was built
+  before the commit, so its version string reads e9a7bc9-dirty; its source is
+  a65ddea's (the commit changed only docs and tests after the build).
+- The main session reviewed the diff: the code is the plan's.
+
+Status: Part 1 done; Part 2 (the A/B reruns) next. Nothing pushed.
