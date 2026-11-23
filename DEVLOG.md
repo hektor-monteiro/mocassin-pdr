@@ -52833,4 +52833,49 @@ D-466).
   a65ddea's (the commit changed only docs and tests after the build).
 - The main session reviewed the diff: the code is the plan's.
 
-Status: Part 1 done; Part 2 (the A/B reruns) next. Nothing pushed.
+### Part 2, first attempt, and blocker 2 (2026-11-23)
+
+**The first attempt.** hii-41c started at 12:07:34 on R492 (03776f31). The
+start-up lines were as predicted:
+- rows 52 and 13 by level for 302 of 302 levels;
+- rows 9, 10 and 14 for 270 of 302;
+- in the order 52 13 9 10 14.
+
+At its first PDR iteration (13:16) the network used the level-resolved
+coefficients. At A_V 0.71, 45 K, k(C+ + H2) was 4.6e-12 against hii-41b's
+5.6e-50, and the C + H2 and O + H2 coefficients had risen likewise. But
+output/h2LevelRates.out stayed at 0 bytes.
+
+**Blocker 2.** open(newunit=...) returns a negative unit: gfortran 15.2 gave -10
+in a scratch test. The plan's diagnostic tested `lunH > 0`, so:
+- the per-cell line was never written;
+- the header stayed in an unflushed buffer;
+- the unit was never closed.
+
+gfortran allows reopening a still-connected file in a new unit (iostat 0), so
+nothing crashed. The same `lun > 0` test has guarded close(lun) for
+pdrReacRates.out since D-356: that file has never been closed before being
+reopened each iteration, which works only because its writes are unconditional.
+
+**Action.** The queue was stopped at 13:40, after 1.5 h. The rest of the run
+would have been physically right but without the planned in-run check, and
+pn-61c would have started on the same binary. The stopped run is kept as
+runs/_d492/hii-41c.stopped-r1.
+
+**Resolution (plan Revision 2, approved).** Commit 6c74e0d changes the three
+tests to `/= -1`, the units' unset value, which a NEWUNIT never returns. That
+is three lines changed in place, so the line count and the goldens are
+unchanged. Checks:
+- the four flavours and the test programs build;
+- pytest: 109;
+- sphinx: rc 0;
+- fortref: only unpushed.
+
+The binary is runs/_d466/bin/mocassin.3d.R492b, md5 b462dc19 (built just before
+the commit, so its version string reads b0c2ca7-dirty; its source is 6c74e0d's).
+
+**Second attempt.** hii-41c restarted from a fresh directory at 13:47:32, with
+pn-61c queued, both on R492b. check492.py runs as soon as the first PDR
+iteration writes h2LevelRates.out.
+
+Status: Part 2 running. Nothing pushed.
