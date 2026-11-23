@@ -52361,3 +52361,37 @@ mocassin in terms of reactions and processes considered."
 3. **Review** what the current literature recommends for H2 and PDR modelling.
 4. **Rank** the differences by their weight in the two models and by the
    literature's view.
+
+### Step 2 result, and a plan addition (2026-11-22 22:35)
+
+**The diagnostic reruns.** Both ended with rc 0: pn150k at 22:17:48 and
+hiipdr at 22:27:42.
+- **The prediction is met.**
+  - Every physical output is byte-identical to D-458's: .ovr, .pdr, .phy,
+    the chemistry files and the densities, 21 files for hiipdr and 22 for
+    pn150k.
+  - .lines and .linesint differ only in the echoed input lines.
+- **Ice is negligible.** Summed over Cloudy's grain-surface species, it is
+  at most 2.2e-10 per H in hiipdr and 8.4e-13 in pn150k. Frozen CO is at most
+  5% of the gas-phase CO, at hiipdr's edge.
+
+**Plan addition: an attribution test, `no grain neutralization`.**
+- **What it tests.** Cloudy recombines ions on its own grains from its grain
+  charge distribution (grains.cpp GrainChrgTransferRates; on by default). It
+  does this in the ion solver, so the chemistry budgets do not show it.
+  MOCASSIN has no such process (D-164, D-490).
+- **The runs.** Copies of runs/_d458/cl-hii and cl-pn, in
+  runs/_d491/cl-hii-nogn and cl-pn-nogn, with `no grain neutralization` the
+  only change. They run under systemd-run after the pgrep -x check.
+- **Predictions, against D-458:**
+  - **hiipdr.**
+    - Hbeta, the H+ front and T_gas in the ionized gas change by less than 1%.
+    - C+/C at A_V 2.0-2.9 rises 1.2-3x, and C+ = C (A_V 2.92) moves deeper by
+      0.1-0.5 mag, or out of the model.
+    - x_e at A_V 2-2.9 rises 1.1-2x.
+    - CO there changes by less than 1.5x.
+  - **pn150k.**
+    - C+ changes by less than 3% everywhere, since it carries the carbon.
+    - C at A_V 0.3-0.68 changes by less than 40%.
+    - x(H+) behind the front rises 0-30%.
+    - The lines change by less than 2%.
