@@ -52878,4 +52878,111 @@ the commit, so its version string reads b0c2ca7-dirty; its source is 6c74e0d's).
 pn-61c queued, both on R492b. check492.py runs as soon as the first PDR
 iteration writes h2LevelRates.out.
 
-Status: Part 2 running. Nothing pushed.
+### Results, hiipdr (hii-41c, 2026-11-23)
+
+**The run.** It ended rc 0 at 19:22:29, with 5:34:52 per processor against
+hii-41b's 5:24:22. pn-61c started at 19:22:29 on 5 ranks. The analysis is in
+runs/_d492/ana:
+- check492.py, written to check492_hii-41c.json;
+- ab492.py, written to ab492_hii.txt and .json. Its self-test, hii-41b against
+  itself, gave 1.000 everywhere.
+
+**The in-run checks (prediction 1).**
+- **Start-up.** Rows 52 and 13 are by level for 302 of 302 levels, rows 9, 10
+  and 14 for 270, in the order 52 13 9 10 14. Met.
+- **First PDR iteration (4), checked early.** The network used k_level within
+  6.4e-5 at all 56 row-cells. The independent re-evaluation agreed within 4.2e-5
+  except at one row-cell: row 14 at A_V 2.06, 17.6 K, 1.46e-4. The 1e-4 limit as
+  written was exceeded there. T is printed to six digits (+-5e-5 K), and
+  exp(-902/T) amplifies that rounding by gamma/T = 51 to +-1.5e-4; the written
+  k_level lies inside that range. check492.py now tests every row-cell against
+  the range its T rounding allows: none falls outside it.
+- **Final iteration (15).** Re-evaluation within 4.1e-5, so the 1e-4 limit is
+  met. Network use within 6.0e-5 over 55 row-cells. Met.
+- **Row 52 over the network's coefficient.**
+  - In the cold cells: x1e18 (A_V 0.49, 110 K) to x1e54 (1.6). Met.
+  - In the hot cells (8200-9600 K): x6.0-7.75. The predicted 6.0-6.8 is missed
+    in hiipdr's hottest cells, A_V 0.05-0.28, which the offline estimate had
+    left out (x(H2) < 1e-12).
+
+**What did not change (prediction 4: met).**
+- Hbeta changes by +0.000% and the atomic lines by under 0.005%.
+- The 26 H2 lines change by -0.01% to -0.00%.
+- H2, C, C+, H+, e- and T_gas stay within 0.3% in every bin.
+- The front stays at A_V 0.4416; H = 2H2 goes from 1.3968 to 1.3969 and C+ = C
+  from 2.8006 to 2.8011.
+- The CO lines change by 0.0% to +0.2% (prediction 0 to +10%: met at the lower
+  edge). They come from A_V > 1.3, where CO changed by under 4%.
+
+**Test over reference, binned medians:**
+
+| A_V | 0.42 | 0.46 | 0.50 | 0.54-0.77 | 0.84 | 0.92 | 1.0-1.09 | 1.20 | 1.30 | 1.43 | 1.56 | >= 1.7 |
+| :--- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CH+ | 1.05 | 1.47 | 1.75 | 2.00-2.46 | 2.52 | 2.59 | 2.84-3.03 | 2.70 | 1.99 | 1.36 | 1.12 | <= 1.05 |
+| CH | 1.03 | 1.19 | 1.68 | 1.55-1.68 | 1.58 | 1.23 | 1.09 | 1.08 | 1.07 | 1.04 | 1.02 | <= 1.01 |
+| CO | 1.37 | 1.30 | 1.39 | 1.27-1.29 | 1.28 | 1.26 | 1.26-1.28 | 1.12 | 1.04 | 1.02 | 1.01 | <= 1.01 |
+| OH | 1.77 | 1.64 | 1.26 | 1.12-1.18 | 1.19 | 1.19 | 1.21-1.22 | 1.10 | 1.03 | 1.01 | 1.01 | 1.00 |
+| H2O | 3.23 | 2.78 | 1.47 | 1.12-1.18 | 1.19 | 1.19 | 1.04-1.21 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| HCO+ | 1.03 | 1.17 | 1.11 | 1.11-1.15 | 1.14 | 1.12 | 1.14-1.16 | 1.10 | 1.04 | 1.02 | 1.01 | 1.00 |
+
+**Prediction 2, hiipdr:**
+
+| Quantity | Predicted | Measured | Verdict |
+| :--- | :--- | :--- | :--- |
+| CH+, A_V 0.49-1.05 | x1.8-3.2 | 1.75-3.03 (bins), 1.86-3.01 (cells) | Met |
+| CH+, A_V 1.31 | x1.5-2.2 | 1.99 (bin), 1.88 (cell) | Met |
+| CH+, A_V >= 1.6 | under x1.15 | 1.05-1.10 | Met |
+| CH, A_V 0.49-0.71 | x1.4-1.9 | 1.55-1.69 | Met |
+| CH, A_V 0.97-1.31 | x1.0-1.2 | 1.07-1.10 | Met |
+| CO, A_V 0.49-1.05 | x1.15-1.45 | 1.26-1.39 | Met |
+| CO, A_V >= 1.3 | under x1.1 | 1.00-1.04 | Met |
+| OH, A_V 0.38-1.05 | x1.05-1.8 | 1.12-1.77 | Met |
+| H2O, A_V 0.38-1.05 | x1.05-1.8 | 2.78-3.23 at A_V 0.42-0.46, else 1.04-1.47 | Missed just behind the front |
+| HCO+, A_V 0.49-1.05 | x1.05-1.3 | 1.11-1.16 | Met |
+| CO lines | 0 to +10% | 0.0% to +0.2% | Met |
+| Cost | 4.5-7.5 h | 5:34:52 | Met |
+
+The H2O miss is in the warm gas just behind the front (A_V 0.42-0.46). There
+OH + H2(v >= 1) and the larger OH both raise H2O, which the offline estimate had
+only at its 0.38 and 0.49 cells.
+
+**Against Cloudy (D-458 static, zone middles), at the sampled cells, before ->
+after:**
+
+| A_V | CO | CH | CH+ | OH |
+| :--- | --- | --- | --- | --- |
+| 0.494 | 0.17 -> 0.22 | 0.26 -> 0.43 | 0.62 -> 1.16 | 0.72 -> 0.88 |
+| 0.604 | 0.33 -> 0.43 | 0.084 -> 0.14 | 0.72 -> 1.60 | 1.01 -> 1.15 |
+| 0.714 | 0.38 -> 0.49 | 0.092 -> 0.155 | 0.71 -> 1.72 | 1.04 -> 1.22 |
+| 0.971 | 0.46 -> 0.59 | 1.92 -> 2.10 | 0.73 -> 1.99 | 1.02 -> 1.23 |
+| 1.051 | 0.28 -> 0.36 | 0.44 -> 0.48 | 0.67 -> 2.00 | 0.52 -> 0.64 |
+| 1.312 | 0.47 -> 0.49 | 1.74 -> 1.86 | 1.38 -> 2.60 | 0.41 -> 0.42 |
+
+- **CH** at A_V 0.6-0.71 goes from 0.084-0.092 to 0.14-0.16 of Cloudy's
+  (predicted 0.12-0.18: met). It stays below Cloudy, whose H2* reacts with C at
+  6.64e-10 from v = 1.
+- **CH+** goes from 0.62-0.73 of Cloudy's to 1.2-2.0x: MOCASSIN now makes more.
+  The 2026 per-level C+ + H2 coefficients (3.8-6.2e-10 for v >= 1, J >= 8) are
+  above Cloudy's 1985 H2* value (1.0e-10). MOCASSIN's thermal coefficient is also
+  about 10x Cloudy's in warm gas.
+- **CO's shallow deficit** shrinks from 0.17-0.46 to 0.22-0.59. CO photo-
+  dissociation (D-483's cause 2) still dominates what is left.
+
+**The excitation against Cloudy (measured only).** The fraction of H2 above
+4100 cm^-1, MOCASSIN's f(E > 4100) from h2Cells.out against Cloudy's
+H2*/(H2 + H2*) from the D-491 rerun:
+
+| A_V | 0.49 | 0.60 | 0.71 | 0.97 | 1.05 | 1.31 | 1.60 | 2.06 | 2.56 |
+| :--- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| MOCASSIN | 0.156 | 0.076 | 0.031 | 8.3e-5 | 1.5e-5 | 2.0e-7 | 1.4e-8 | 7.9e-10 | 2.8e-11 |
+| Cloudy | 0.289 | 0.160 | 0.072 | 4.1e-4 | 3.9e-6 | 1.4e-7 | 2.1e-8 | 2.4e-9 | 8.1e-10 |
+| ratio | 0.54 | 0.48 | 0.43 | 0.20 | 3.8 | 1.4 | 0.69 | 0.32 | 0.03 |
+
+- **Behind the front** MOCASSIN's excited fraction is about half of Cloudy's.
+  Around the H/H2 transition it is 0.2-3.8x, where the two codes place the
+  transition a little differently.
+- **Deep,** Cloudy holds 3-30x more. What keeps Cloudy's H2* at 8e-10 at
+  A_V 2.56 (formation pumping, cosmic rays) is not known here.
+- **The ortho/para ratio of 48 at A_V 0.971** (D-492 plan) is there again.
+
+Status: hiipdr done; pn-61c running (about 22 h). Nothing pushed.
