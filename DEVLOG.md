@@ -491,6 +491,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-489 | **C+ + OH (reactions 94, 95) from Dagdigian (2019): plan and predictions (the user approved the plan, after choosing Dagdigian in D-487/D-488 and supplying the paper's supplementary table).** The total k = 2.6501e-9 (T/300)^-0.2213 exp(-4.941/T), fitted to the table (runs/_d488/suppl/QS_rate_coeff.txt, 286 points, 10-1000 K) within 4.7%, split 0.80 CO+ + H / 0.20 CO + H+: alpha 2.1201e-9 and 5.3002e-10, replacing 3D-PDR's flat 7.7e-10 per branch, 2.3x the old total at 10-50 K, 2.1x at 100 K, 1.7x at 300 K. The executor changes the two rows, UPSTREAM.md, the bibliography and the chemistry and data pages; then hii-41 and pn-61 are rerun as exact A/Bs (same binary 40a39310, input, seed, np; only the rate file differs) as hii-41b and pn-61b, the new best models. Predicted: hiipdr CO x1.6-2.3 at A_V 0.5-1.3 and x1.2-1.8 deep, its CO lines x1.2-1.8 (further from Cloudy's); pn150k CO x1.5-2.3 at A_V 0.2-0.45, its CO lines x1.4-2.0 (CO 2-1 0.57 -> 0.8-1.15 of Cloudy's); everything else within 1%; runs in runs/_d489 **Results:** both exact A/Bs ran (hii-41b 5:24:22, pn-61b 22:05:21, rc 0); the in-run rate is 0.8 k_fit within 0.01% in both; Hbeta, atomic and H2 lines, transitions and temperatures unchanged to 1e-4. CO x1.66-2.05 at hiipdr A_V 0.54-1.3 (MOCASSIN/Cloudy 0.12-0.25 -> 0.17-0.49) and x1.5-2.0 at pn150k A_V 0.20-0.45, but x0.34-0.89 just behind both fronts (CO+ recombines there; the new branching sends 0.2 directly to CO); CO lines x1.27-1.35 (hiipdr, now 13-103x Cloudy's) and x1.31-1.37 (pn150k, 0.17-1.06 of Cloudy's, CO 2-1 0.75). Predictions: mostly met; pn150k's CO lines rose less than the 1.4-2.0x predicted. hii-41b and pn-61b are the best models: docs (manifest, data, hiipdr.md, pn150k.md, index.md, status header) and both Best Model pages moved to them | Done | 2026-11-22 |
 | D-490 | **Audit of every rate coefficient in the REDUCED network** against UMIST RATE22, KIDA kida.uva.2024 and Cloudy c25 (318/308/248 rows matched; the evaluator reproduces the run's coefficients within 1.5e-4), weighted by an offline re-solve of the network at the 31 sampled cells of hii-41b and pn-61b (unchanged re-solve within 1.2% of the run). One coefficient changes CO: H + O -> OH + hv, 1978 estimate in REDUCED, RATE22 and Cloudy; Svensson, Gustafsson & Nyman 2015 (quantum, in KIDA 2024) is 15x slower at 50 K -> offline CO -0.4 to -0.9 dex, OH -0.9 to -1.2 dex at hiipdr A_V 0.5-1.05 and pn A_V 0.22. A 32-row consensus set (RATE22 = KIDA, or newer measurements) moves deep CO up to +0.33 dex, HCO+ +-0.5, CH x3. Cloudy's own coefficients (C+ + OH aside) move MOCASSIN's CO by +-0.14 dex at most. Missing processes: ions on grains (rows 330/331 not in the ODEs), H2(v) chemistry, secondary ionization, 1988 CO shielding. Page: Rate Coefficient Audit. No code change | Done | 2026-11-22 |
 | D-491 | **Cloudy against MOCASSIN, reactions and processes, and the PDR/H2 literature.** Cloudy c25: 441 species, 2,440 reactions; MOCASSIN 33, 332. Weighted by Cloudy's own budgets (byte-identical reruns of the D-458 models with every key species' chemistry rates and the ion solver's rates): CO has no Cloudy-only channel above 5% anywhere; what MOCASSIN lacks and matters is H2* chemistry (68-96% of CH, 25-69% of CH+, 35% of pn OH at the front), HeH+ (~80% of H3+ just inside the PDR, 20% of He+ loss), secondary ionization (D-484) and, in pn150k, chlorine (33-53% of deep H2 loss). Test: no grain neutralization changes nothing behind either front by more than 1-5% (prediction missed; the PAH-based estimate of D-490 does not apply to these grains). Freeze-out negligible; N/S/Si chemistry under 5%. Page: Cloudy and MOCASSIN Chemistry. No code change | Done | 2026-11-22 |
+| D-492 | **Reactions of H2 by rovibrational level (H2* chemistry): plan and predictions.** The user chose D-491's first item. Five network rows take a coefficient per level of the level model, the cell's coefficient being the mean over its populations: C+ + H2 (row 52) and O + H2 (row 13) at every level from Gonzalez-Lezana et al. 2026 (statistical quantum, per-level totals from the SI the user supplied, fitted within 3.4%) and Veselinova et al. 2021 (Table 1, 88/88 checked); C + H2 and CH + H2 (rows 9, 10) for v >= 1 with the threshold lowered by the level energy; OH + H2 (row 14) for v >= 1 at the v=1 coefficient (Agundez et al. 2010). REDUCED's thermal C+ + H2 (Adams 1984, also RATE22 and Cloudy) is 11-18x below the 2026 totals and Hierl 1997 at 300-1500 K. Offline: CH+ x2-3 (hiipdr), x10-16 (pn A_V 0.22-0.33); CH x1.6 (hiipdr A_V 0.5-0.7), x4 (pn 0.22); CO x1.3 shallow, x2.6 at pn 0.22. Plan: generator tool + data file + pdr_mod (3D build), then A/B reruns of hii-41b and pn-61b | Planned | 2026-11-23 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -52587,3 +52588,206 @@ grains, so it drops out. The Rate Coefficient Audit page is updated to say so.
   MOCASSIN Chemistry (https://claude.ai/artifact/R1yF5hAAjrhB9iFoh3JQKJ).
 
 Status: Done (analysis). Nothing pushed.
+
+## D-492 - Reactions of H2 by rovibrational level: plan and predictions (2026-11-23)
+
+**The decision.** D-491 ranked the chemistry of vibrationally excited H2 first
+among what Cloudy has and MOCASSIN lacks: 68-96% of Cloudy's CH, 25-69% of its
+CH+, 35% of pn150k's OH at the front. The user chose to work on it ("lets work
+on Chemistry of vibrationally excited H2"). The level model already holds the
+populations of the 302 X levels in every cell (grid%h2Pop); the chemistry took
+only the Solomon rate from them. The user approved the plan
+(~/.claude/plans/iridescent-stirring-pie.md).
+
+### What Cloudy does, and what the literature does
+
+- **Cloudy c25** lumps every level above 4100 cm^-1 (5900 K: v >= 1 and v = 0,
+  J >= 9) into one species, H2* (h2.cpp), which reacts with C, C+, O, OH, CH
+  and O+ with no barrier at Tielens & Hollenbach's 1985 rates
+  (data/mole_co_base.dat:506-519). v = 1 then makes CH from C at 6.64e-10
+  although C + H2(v=1) is still 0.5 eV endothermic.
+- **Agundez et al. 2010** (ApJ 713, 662) sum state-specific coefficients over
+  the level populations, and reject lowering every barrier by the internal
+  energy as a general rule. For C + H2 (endothermic by 0.99 eV), with no data,
+  they expect v >= 2 to react at about the collision rate. For C+ + H2 they used
+  Langevin, 1.6e-9, for v > 0 and J > 7 (Hierl et al. 1997's v=1 measurement).
+- **O + H2(v,j):** Veselinova et al. 2021 (A&A 648, A76), quantum and
+  quasi-classical, Table 1 fits for v = 0-7, j = 0-10, valid 100-3000 K. All 88
+  rows were read from the arXiv PDF's text and compared with the transcription:
+  0 mismatches.
+- **C+ + H2(v,J):** Gonzalez-Lezana et al. 2026 (Phys. Chem. Chem. Phys. 28,
+  4065), statistical quantum method. The publisher refused automated fetches;
+  the user saved the three supplementary PDFs in ~/Documentos/gonzales2026/.
+  Part A (CP-028-D5CP04254B-s001.pdf, md5 ddf69139) has the state-to-state
+  tables for 31 initial levels, v = 0 J = 0-13, v = 1 J = 0-10, v = 2 J = 0-5,
+  at 50, 100, 500, 1000 and 1500 K. Part B is CH+ + H -> C+ + H2(v'), Part C
+  CH+ + H inelastic.
+- **Sil et al. 2026** (A&A, NGC 7027, same group) put the same data into
+  Cloudy c23.01 as two lumped rates: 6.7e-11 exp(-1971/T) for v = 0, J <= 6 and
+  6.0e-11 for everything above, at a 1900 K excitation temperature.
+
+### The C+ + H2 data
+
+- **Totals.** Each initial level's total is the sum of its printed product
+  rows. Two tables lack one row in the PDF: (1,3) lacks (2,5), about 1e-63, and
+  (1,5) lacks (0,0), about 1.2% of its total.
+- **Fits.** alpha (T/300)^beta exp(-gamma/T) by least squares in ln k fits all
+  31 levels within 3.4% at the five temperatures. (0,0) gives gamma = 4650 K
+  against the 4620 K endothermicity, so the fit extrapolates above 1500 K on
+  physical grounds. Levels J >= 8 of v = 0 and all v >= 1 come out at
+  3.8-6.2e-10 with weak T dependence; v=1 is about 1/3 of Langevin, as Zanchet
+  et al. 2013 and Faure et al. 2017 found against Hierl's measurement.
+- **The electronic factor.** The SI does not say whether its rates include the
+  C+ fine-structure partition function. Two tests, both pointing the same way:
+  over Boltzmann populations the totals give 1.3-1.7x Hierl et al. 1997's
+  measured thermal rate, 7.4e-10 exp(-4537/T), at 100-1500 K (0.5-0.6x with
+  the factor applied again); and they reproduce Sil et al.'s lumped H2 rate
+  (9.9e-12 against 9.3e-12 at 1000 K, 1.15e-12 against 1.30e-12 at 500 K),
+  which the factor would put 3x below. The totals are used as printed.
+- **Sil et al.'s H2* value, 6.0e-11,** is the 1900 K-weighted mean of the
+  per-level totals (3.1e-10) times the fraction of H2 in those levels at 1900 K;
+  a per-level treatment avoids the question.
+- **The thermal coefficient.** REDUCED, UMIST RATE22 and Cloudy all carry
+  Adams et al. 1984's 1.0e-10 exp(-4640/T) (KIDA 1.5x). It is 11-18x below the
+  2026 totals over Boltzmann populations at 300-1500 K (11.8x at 1000 K), and
+  7-9x below Hierl's measurement. D-490 compared the databases with each other
+  and could not see this.
+- **O + H2:** Veselinova's Boltzmann mean is 0.5-1.5x REDUCED's coefficient at
+  300-8000 K (6.9x at 100 K, where both are below 1e-26).
+
+### The design
+
+1. **One coefficient per level, then the population-weighted mean.** In every
+   cell with populations, k = sum_l n_l k_l(T) / sum_l n_l for five rows, n_l
+   from grid%h2Pop, k_l the level's own coefficient where the data file gives
+   one and the network's thermal coefficient otherwise, at the network's T. No
+   new species, no threshold energy, no lumping.
+2. **The rows.**
+   - C+ + H2 -> CH+ + H (52): every level, the 31 fits; levels above those
+     computed take the nearest computed one ((0,13), (1,10), (2,J<=5)).
+   - O + H2 -> OH + H (13): every level, Veselinova as printed; j > 10 takes
+     j = 10, v > 7 takes v = 7.
+   - C + H2 -> CH + H (9) and CH + H2 -> CH2 + H (10): v >= 1, the network's
+     alpha, beta, gamma with gamma lowered by the level's energy (the "red" rule);
+     v = 0 keeps the network's. For C this makes v >= 2 react at about the
+     collision rate, as Agundez et al. expect, and v = 1 not at all at PDR
+     temperatures.
+   - OH + H2 -> H2O + H (14): v >= 1 at Agundez et al.'s Table 1 v=1
+     coefficient, 1.52e-11 (T/300)^1.33 exp(-902/T) (Zellner & Steinert 1981;
+     Truong 1995); v = 0 keeps the network's.
+3. **The data are generated.** tools/d492_h2_level_rates.py parses the SI,
+   fits, holds the checked Veselinova table and writes dataPDR/rates_h2_levels.d
+   (150 entries, md5 bf73fa6b). Its --check reproduces the numbers above.
+4. **The code** (pdr_mod.f90, 3D build only): readH2LevelRates, called once on
+   every rank from h2LevelModel's data block, matches each line to exactly one
+   network row and maps every level to its line; applyH2LevelRates, called in
+   pdrStep right after the level model's Solomon rate replaces the network's,
+   overwrites pdrRate for the five rows. writeReactionRates writes
+   output/h2LevelRates.out for the cells of pdrReacRates.out: each row's network
+   and level-mean coefficients and the populations used. The 1D build keeps the
+   network's coefficients.
+5. **Left out.** H+ + H2(v >= 4) -> H2+ + H (no data in hand; not in Cloudy's
+   H2* set; not flagged by D-491); He+ + H2(v) (Agundez: no impact); CH2 + H2,
+   CH3 + H2 (barriers) and O2 + H2 (endothermic with a higher barrier): no data,
+   not flagged; collisional dissociation from excited levels (not flagged).
+6. **No sink in the level balance.** An upper bound on the chemistry's removal
+   of v >= 1 molecules (C+ at Langevin, C, O, OH and CH barrierless, at the
+   sampled cells' abundances) is 2.7e-5 of their radiative decay in hiipdr
+   (n_H = 100) and 3.3-4.5e-4 in pn150k (n_H = 1000).
+
+### The offline estimate
+
+runs/_d490/ana's re-solver (resolve490.Cell) at the sampled cells of hii-41b
+and pn-61b, with each run's own populations from output/h2Pop.bin and T, the
+field and the electrons held fixed. The five rows are set from their
+level-mean coefficients directly (the cold cells' thermal C + H2 underflows
+to zero, so a ratio cannot carry it). log10 change against the unchanged
+re-solve:
+
+| hiipdr A_V | T | CO | OH | H2O | CH | CH+ | HCO+ |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.384 | 9581 | +0.02 | +0.23 | - | +0.00 | +0.01 | +0.00 |
+| 0.494 | 110 | +0.12 | +0.08 | +0.08 | +0.22 | +0.27 | +0.06 |
+| 0.604 | 51 | +0.11 | +0.06 | +0.06 | +0.21 | +0.34 | +0.05 |
+| 0.714 | 51 | +0.11 | +0.07 | +0.07 | +0.23 | +0.38 | +0.06 |
+| 0.971 | 48 | +0.11 | +0.08 | +0.08 | +0.04 | +0.45 | +0.06 |
+| 1.051 | 46 | +0.11 | +0.09 | +0.06 | +0.04 | +0.48 | +0.06 |
+| 1.312 | 39 | +0.01 | +0.01 | +0.00 | +0.03 | +0.27 | +0.01 |
+| 1.596 | 33 | +0.01 | +0.00 | +0.00 | +0.01 | +0.04 | +0.01 |
+| >= 2.06 | <= 22 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+
+| pn A_V | T | CO | OH | H2O | CH | CH+ | HCO+ |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.075-0.108 | 12200-13000 | +0.01 to +0.07 | +0.27 to +0.30 | +0.66 (0.108) | +0.01 | +0.01 to +0.03 | +0.02 |
+| 0.153 | 7498 | +0.20 | +0.20 | +0.40 | +0.14 | +0.46 | +0.14 |
+| 0.164 | 4401 | +0.05 | +0.04 | +0.20 | +0.20 | +0.50 | +0.19 |
+| 0.221 | 98 | +0.42 | +0.40 | +0.40 | +0.61 | +1.08 | +0.35 |
+| 0.278 | 53 | +0.21 | +0.19 | +0.01 | +0.22 | +1.20 | +0.19 |
+| 0.334 | 44 | +0.08 | +0.07 | +0.00 | +0.19 | +1.09 | +0.08 |
+| 0.448 | 35 | +0.05 | +0.04 | +0.00 | +0.09 | +0.57 | +0.04 |
+| 0.505 | 32 | +0.05 | +0.04 | +0.00 | +0.06 | +0.37 | +0.04 |
+| 0.675 | 25 | +0.02 | +0.03 | +0.00 | +0.02 | +0.12 | +0.02 |
+
+- **What is excitation and what is the thermal coefficient.** The same rules
+  on Boltzmann populations at the cell's T move nothing below 110 K. In the hot
+  cells they give most of the change: CH+ +0.53 to +0.60 at pn A_V 0.15-0.16
+  (row 52 is 6.0-6.8x REDUCED's there, from the new thermal coefficient), OH
+  +0.13 to +0.19 in the hot cells of both models.
+- **The C+ source matters most for CH+.** With Langevin (1.6e-9) for v >= 1
+  and J >= 8 instead, CH+ goes +0.47 to +0.65 (hiipdr) and +1.3 to +1.4 (pn);
+  with Sil et al.'s lumped 6.0e-11, only +0.03 to +0.30.
+- **C, C+, e- do not move** (under 0.01 dex), nor H2.
+- **CO.** The shallow deficit against Cloudy shrinks: hiipdr MOCASSIN/Cloudy
+  at A_V 0.49-1.05 from 0.17-0.46 to about 0.2-0.6; pn at A_V 0.221 from 0.43
+  to about 1.1. Cloudy's H2* gives v = 1 the full rate with C, so MOCASSIN's
+  CH should stay below Cloudy's where v = 1 dominates the excitation.
+
+**A side observation, not followed here.** At hiipdr A_V 0.971 (hii-41b, cell
+at the H/H2 transition) the level model's ortho/para ratio is 48 (v=0 J=1
+holds 96% of the H2), against 3 on either side. To be looked at separately.
+
+### Predictions
+
+1. **In-run.** h2LevelRates.out's k_level re-evaluated independently from its
+   T, populations and k_network within 1e-4; R/prod(n) in pdrReacRates.out
+   equals k_level within 1e-3. Row 52 is 6.0-6.8x the network's in the hot
+   front cells (T 4400-13000 K) and 1e18-1e75x below 110 K. Rows 9, 10, 14
+   equal the network's where a cell has no v >= 1 population. Start-up: rows 52
+   and 13 by level for 302 of 302 levels, rows 9, 10, 14 for 270.
+2. **hiipdr, hii-41c over hii-41b.** CH+ x1.8-3.2 at A_V 0.49-1.05, x1.5-2.2
+   at 1.31, under x1.15 from 1.6. CH x1.4-1.9 at A_V 0.49-0.71, x1.0-1.2 at
+   0.97-1.31. CO x1.15-1.45 at A_V 0.49-1.05, under x1.1 from 1.3. OH and H2O
+   x1.05-1.8 at A_V 0.38-1.05. HCO+ x1.05-1.3 at 0.49-1.05. CO lines 0 to +10%.
+   CH/Cloudy at A_V 0.6-0.71 from 0.084-0.092 to 0.12-0.18.
+3. **pn150k, pn-61c over pn-61b.** CH+ x2.5-4 at A_V 0.15-0.16, x8-20 at
+   0.22-0.33, x2-4.5 at 0.45-0.5, x1.1-1.5 at 0.67. CH x1.2-1.8 at 0.15-0.16,
+   x3-5 at 0.22, x1.3-2 at 0.28-0.33, x1.0-1.3 deeper; CH/Cloudy at 0.22 from
+   0.017 to 0.05-0.09. CO x1.3-1.8 at 0.153, x1.0-1.3 at 0.164, x2-3.3 at 0.22,
+   x1.3-1.9 at 0.28, x1.0-1.3 at 0.33-0.67; CO/Cloudy at 0.221 from 0.43 to
+   0.9-1.4. OH x1.6-2.3 at 0.075-0.108, x2-3.3 at 0.22, x1.3-1.9 at 0.28,
+   x1.0-1.2 deeper. H2O x1.4-5 at 0.108-0.164, x2-3.3 at 0.22. CO lines 1-0 to
+   3-2 +2% to +15%, 6-5 +5% to +30%.
+4. **Nothing else moves.** H2, C, C+, H+ and e- under 1% in every bin; T_gas
+   under 2%; the fronts under 0.1% (A_V 0.4416 and 0.1396; H = 2H2 at 1.3968
+   and 0.4187; C+ = C at 2.80); Hbeta and the atomic lines under 0.1%; the H2
+   lines under 1%.
+5. **Cost.** hii-41c 4.5-7.5 h, pn-61c 20-31 h; no measurable added time.
+
+### The method
+
+- **Part 1 (code-executor):** the generator and the data file (fixed by md5),
+  pdr_mod.f90, the docs (a chemistry section, the h2-model and data pages),
+  dataPDR/README.md (also the D-489 change it omitted), CLAUDE.md's level-model
+  sentence, three bibliography entries; the four flavours and the three test
+  programs; pytest and the docs checks.
+- **Part 2:** runs/_d492/hii-41c (14 ranks) and pn-61c (5 ranks), the inputs
+  and seeds of hii-41b and pn-61b, binary mocassin.3d.R492. Same-source builds
+  differ from the references' binary by 38 bytes of build identity (R against
+  R489), so the A/B isolates this change.
+- **Part 3:** check492.py (the in-run checks), ab492.py (from ab489.py: A/B of
+  the species, CO ladder, fronts, lines), Cloudy (D-458 static; CH+ and H2*
+  from the D-491 reruns' densall491; MOCASSIN's f(E > 4100 cm^-1) against
+  Cloudy's H2* fraction, measured only), then the D-480 updates if the runs
+  pass.
+
+Status: Planned. Nothing pushed.
