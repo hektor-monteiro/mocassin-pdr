@@ -490,6 +490,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-488 | **Dagdigian (2019) read, after the user had WebFetch allowed for pubs.aip.org and aipp.silverchair-cdn.com (project .claude/settings.local.json, kept out of git by .git/info/exclude). Nothing changed in the code.** Quantum statistical theory (Manolopoulos) on three ic-MRCI-F12 surfaces: CO + H+ on 1 1A' (barrierless), CO+ + H on 1 3A' and 2 1A' (submerged barriers). Branching CO+ + H 0.80, CO + H+ 0.20, independent of collision energy and so of T. The computed k(T) is the total over both channels for C+(2P1/2) + OH(j = 3/2 F1); 2P3/2 is unreactive in the adiabatic approximation. It falls only slightly with T and approaches KIDA's (Su-Chesnavich, like Dubernet's) near 300 K; UMIST's (Prasad & Huntress 1980) is 'much smaller' with a similar T dependence. The rate table is in the supplementary zip, refused by the server (HTTP 403), so whether Gerin & Liszt's 2.2e-9 (300/T)^0.107 is the total or the CO+ channel is not settled; the two readings differ by 25% (total at 50 K 2.7e-9 or 3.3e-9, 1.7-2.2x REDUCED's). The supplementary table is needed before planning | Discussed | 2026-11-21 |
 | D-489 | **C+ + OH (reactions 94, 95) from Dagdigian (2019): plan and predictions (the user approved the plan, after choosing Dagdigian in D-487/D-488 and supplying the paper's supplementary table).** The total k = 2.6501e-9 (T/300)^-0.2213 exp(-4.941/T), fitted to the table (runs/_d488/suppl/QS_rate_coeff.txt, 286 points, 10-1000 K) within 4.7%, split 0.80 CO+ + H / 0.20 CO + H+: alpha 2.1201e-9 and 5.3002e-10, replacing 3D-PDR's flat 7.7e-10 per branch, 2.3x the old total at 10-50 K, 2.1x at 100 K, 1.7x at 300 K. The executor changes the two rows, UPSTREAM.md, the bibliography and the chemistry and data pages; then hii-41 and pn-61 are rerun as exact A/Bs (same binary 40a39310, input, seed, np; only the rate file differs) as hii-41b and pn-61b, the new best models. Predicted: hiipdr CO x1.6-2.3 at A_V 0.5-1.3 and x1.2-1.8 deep, its CO lines x1.2-1.8 (further from Cloudy's); pn150k CO x1.5-2.3 at A_V 0.2-0.45, its CO lines x1.4-2.0 (CO 2-1 0.57 -> 0.8-1.15 of Cloudy's); everything else within 1%; runs in runs/_d489 **Results:** both exact A/Bs ran (hii-41b 5:24:22, pn-61b 22:05:21, rc 0); the in-run rate is 0.8 k_fit within 0.01% in both; Hbeta, atomic and H2 lines, transitions and temperatures unchanged to 1e-4. CO x1.66-2.05 at hiipdr A_V 0.54-1.3 (MOCASSIN/Cloudy 0.12-0.25 -> 0.17-0.49) and x1.5-2.0 at pn150k A_V 0.20-0.45, but x0.34-0.89 just behind both fronts (CO+ recombines there; the new branching sends 0.2 directly to CO); CO lines x1.27-1.35 (hiipdr, now 13-103x Cloudy's) and x1.31-1.37 (pn150k, 0.17-1.06 of Cloudy's, CO 2-1 0.75). Predictions: mostly met; pn150k's CO lines rose less than the 1.4-2.0x predicted. hii-41b and pn-61b are the best models: docs (manifest, data, hiipdr.md, pn150k.md, index.md, status header) and both Best Model pages moved to them | Done | 2026-11-22 |
 | D-490 | **Audit of every rate coefficient in the REDUCED network** against UMIST RATE22, KIDA kida.uva.2024 and Cloudy c25 (318/308/248 rows matched; the evaluator reproduces the run's coefficients within 1.5e-4), weighted by an offline re-solve of the network at the 31 sampled cells of hii-41b and pn-61b (unchanged re-solve within 1.2% of the run). One coefficient changes CO: H + O -> OH + hv, 1978 estimate in REDUCED, RATE22 and Cloudy; Svensson, Gustafsson & Nyman 2015 (quantum, in KIDA 2024) is 15x slower at 50 K -> offline CO -0.4 to -0.9 dex, OH -0.9 to -1.2 dex at hiipdr A_V 0.5-1.05 and pn A_V 0.22. A 32-row consensus set (RATE22 = KIDA, or newer measurements) moves deep CO up to +0.33 dex, HCO+ +-0.5, CH x3. Cloudy's own coefficients (C+ + OH aside) move MOCASSIN's CO by +-0.14 dex at most. Missing processes: ions on grains (rows 330/331 not in the ODEs), H2(v) chemistry, secondary ionization, 1988 CO shielding. Page: Rate Coefficient Audit. No code change | Done | 2026-11-22 |
+| D-491 | **Cloudy against MOCASSIN, reactions and processes, and what the current PDR and H2 literature recommends** (the user, before any change). Plan: inventory Cloudy c25's network and processes from its data and source; rerun copies of runs/_d458/cl-hii and cl-pn with only extra 'save chemistry rates' and 'save species densities all' (prediction: every physical output byte-identical, Cloudy is deterministic) to weigh each Cloudy-only channel in each key species' budget; review the literature; rank the differences | In progress | 2026-11-22 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -52331,3 +52332,32 @@ accuracy C (within a factor of 2).
   audit's chart class and stylesheet.
 
 Status: Done (analysis). Nothing pushed.
+
+## D-491 - Cloudy against MOCASSIN, reactions and processes, and the literature (2026-11-22)
+
+The user, after D-490: "before changing anything, lets look at the reactions
+Cloudy is using and what the current literature on H2 and PDR modelling is
+recomending. Lets find out the most relevant differences between Cloudy and
+mocassin in terms of reactions and processes considered."
+
+### Plan
+
+1. **Inventory.** List Cloudy c25.00's network (data/mole_*.dat in load order,
+   the active species) and its processes from the source: grain processes,
+   H2*, H-, secondary ionization, photorates, CO photodissociation, charge
+   exchange. Set them against MOCASSIN's REDUCED network and the host processes.
+2. **Weigh every Cloudy-only channel** in the budgets of the key species.
+   - **The runs.** Copies of runs/_d458/cl-hii and cl-pn, in runs/_d491/cl-hii-chem
+     and cl-pn-chem, with nothing changed but extra saves:
+     - `save chemistry rates creation/destruction last` for C+, C, O, O+, H+, H,
+       He+, HCO+, CH, CH+, H2O, H2O+, OH+, CH2, CH2+, CH3+, e-, HeH+, H-;
+     - `save last species densities all`.
+   - **Prediction.** Every output the D-458 runs wrote (.ovr, .pdr, .phy,
+     .lines, .linesint and the chemistry files they saved) is byte-identical.
+     Cloudy is deterministic, and save commands do not change the solution.
+   - **How they run.** Under systemd-run, one at a time, after a pgrep -x
+     check for mocassin, mocassin.new, mocassinWarm and cloudy.exe. About
+     10 min and 4 min.
+3. **Review** what the current literature recommends for H2 and PDR modelling.
+4. **Rank** the differences by their weight in the two models and by the
+   literature's view.
