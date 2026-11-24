@@ -53009,8 +53009,8 @@ ab492_pn.txt and .json.
 - The front stays at A_V 0.1396; H = 2H2 goes from 0.4187 to 0.4191 (+0.1%).
 - H2, C+, H+, e- and T_gas stay within 0.9%.
 - **C rises 1.0-1.5% at A_V 0.31-0.45** (1.015 at most). The predicted <1% is
-  missed by C there: the extra CH+ -> CH chain returns more of the carbon as
-  atoms.
+  missed by C there. A likely cause, not tested: the extra CH+ -> CH chain
+  returns more of the carbon as atoms.
 
 **Test over reference, binned medians:**
 
