@@ -112,6 +112,28 @@ built_from_check = "git diff --quiet 2a89e0c HEAD -- source Makefile dataPDR: rc
 model_label = "MOCASSIN-PDR, 41^3"
 devlog = "D-489"
 
+[run.hii-41c]
+path = "_d492/hii-41c"
+inputs = "docs/bench/inputs/hii-41c"
+fixture = "benchmarks/pdr/hiipdr/input"
+version = "d466-fieldaverage-reverted-45-gb0c2ca7-dirty"   # run.log line 1 (built just before commit 6c74e0d)
+binary_md5 = "b462dc1992377d3198653e4158633cd8" # mocassin.new = runs/_d466/bin/mocassin.3d.R492b
+build = "make PDR=1 PDRGEOM=3D all"
+launch = "mpirun --mca osc ^ucx -np 14 ./mocassin.new"
+ranks = 14
+seed = 1001
+grid = "41^3, symmetricXYZ octant"
+nphotons = 683000000                             # as hii-41b (D-489)
+max_iterations = 15                              # input.in maxIterateMC 15 90.
+iterations = 15                                  # run.log: 15 "finished at" summaries
+run_time = "05:34:52"
+date = "2026-11-23"                              # runs/_d492/hii-41c/DONE "rc=0 2026-11-23 19:22:29"
+release = "production code (source of 6c74e0d: reactions of H2 by rovibrational level, DEVLOG D-492)"
+built_from = "6c74e0d"
+built_from_check = "git diff --quiet 6c74e0d HEAD -- source Makefile dataPDR: rc 0 (2026-11-24); 2a89e0c..6c74e0d adds dataPDR/rates_h2_levels.d and the level-resolved reactions in source/pdr_mod.f90"
+model_label = "MOCASSIN-PDR, 41^3"
+devlog = "D-492"
+
 [run.pn-s64]
 path = "_d476/pn-s64"
 inputs = "docs/bench/inputs/pn-s64"
@@ -185,6 +207,28 @@ built_from_check = "git diff --quiet 2a89e0c HEAD -- source Makefile dataPDR: rc
 model_label = "MOCASSIN-PDR, 61^3"
 devlog = "D-489"
 
+[run.pn-61c]
+path = "_d492/pn-61c"
+inputs = "docs/bench/inputs/pn-61c"
+fixture = "benchmarks/pdr/pn150k/input"
+version = "d466-fieldaverage-reverted-45-gb0c2ca7-dirty"   # run.log line 1 (built just before commit 6c74e0d)
+binary_md5 = "b462dc1992377d3198653e4158633cd8" # mocassin.new = runs/_d466/bin/mocassin.3d.R492b
+build = "make PDR=1 PDRGEOM=3D all"
+launch = "mpirun --mca osc ^ucx -np 5 ./mocassin.new"
+ranks = 5                                        # all the memory allows at 61^3 (D-478)
+seed = 1001
+grid = "61^3, symmetricXYZ octant"
+nphotons = 864000000                             # as pn-61b (D-489)
+max_iterations = 18
+iterations = 18
+run_time = "22:25:24"
+date = "2026-11-24"                              # runs/_d492/pn-61c/DONE "rc=0 2026-11-24 17:48:04"
+release = "production code (source of 6c74e0d: reactions of H2 by rovibrational level, DEVLOG D-492)"
+built_from = "6c74e0d"
+built_from_check = "git diff --quiet 6c74e0d HEAD -- source Makefile dataPDR: rc 0 (2026-11-24); 2a89e0c..6c74e0d adds dataPDR/rates_h2_levels.d and the level-resolved reactions in source/pdr_mod.f90"
+model_label = "MOCASSIN-PDR, 61^3"
+devlog = "D-492"
+
 [ref.cloudy-hii]
 code = "Cloudy c25.00, static sphere"
 prefix = "_d458/cl-hii/hiipdr"
@@ -215,7 +259,7 @@ alignment = "A_V = A_front + A_V,ref"
 
 [product.hiipdr]
 title = "hiipdr (Bisbas et al. 2015, section 5.4)"
-run = "hii-41b"                                  # the best run (D-489); hii-41 from D-480, rel-hii31 before
+run = "hii-41c"                                  # the best run (D-492); hii-41b from D-489, hii-41 from D-480, rel-hii31 before
 cloudy = "cloudy-hii"
 reference = "3dpdr-sec54"
 lineset = "hii"
@@ -223,7 +267,7 @@ h2_top = 40
 
 [product.pn150k]
 title = "150 kK planetary nebula (pn150k)"
-run = "pn-61b"                                   # the best run (D-489); pn-61 from D-481, pn-s64 from D-480, rel-pn41 before
+run = "pn-61c"                                   # the best run (D-492); pn-61b from D-489, pn-61 from D-481, pn-s64 from D-480, rel-pn41 before
 cloudy = "cloudy-pn"
 lineset = "pn"
 h2_top = 40

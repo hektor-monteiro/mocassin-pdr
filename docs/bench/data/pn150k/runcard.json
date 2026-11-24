@@ -1,10 +1,10 @@
 {
  "manifest": {
-  "path": "_d489/pn-61b",
-  "inputs": "docs/bench/inputs/pn-61b",
+  "path": "_d492/pn-61c",
+  "inputs": "docs/bench/inputs/pn-61c",
   "fixture": "benchmarks/pdr/pn150k/input",
-  "version": "d466-fieldaverage-reverted-1-gb1c85e1-dirty",
-  "binary_md5": "40a3931094276a127bd39f628311186b",
+  "version": "d466-fieldaverage-reverted-45-gb0c2ca7-dirty",
+  "binary_md5": "b462dc1992377d3198653e4158633cd8",
   "build": "make PDR=1 PDRGEOM=3D all",
   "launch": "mpirun --mca osc ^ucx -np 5 ./mocassin.new",
   "ranks": 5,
@@ -13,20 +13,20 @@
   "nphotons": 864000000,
   "max_iterations": 18,
   "iterations": 18,
-  "run_time": "22:05:21",
-  "date": "2026-11-22",
-  "release": "production code (source of 6e08049, data of 2a89e0c: C+ + OH from Dagdigian 2019, DEVLOG D-489)",
-  "built_from": "2a89e0c",
-  "built_from_check": "git diff --quiet 2a89e0c HEAD -- source Makefile dataPDR: rc 0 (2026-11-22); 6e08049..2a89e0c changes dataPDR/rates_reduced.d rows 94-95 and UPSTREAM.md only",
+  "run_time": "22:25:24",
+  "date": "2026-11-24",
+  "release": "production code (source of 6c74e0d: reactions of H2 by rovibrational level, DEVLOG D-492)",
+  "built_from": "6c74e0d",
+  "built_from_check": "git diff --quiet 6c74e0d HEAD -- source Makefile dataPDR: rc 0 (2026-11-24); 2a89e0c..6c74e0d adds dataPDR/rates_h2_levels.d and the level-resolved reactions in source/pdr_mod.f90",
   "model_label": "MOCASSIN-PDR, 61^3",
-  "devlog": "D-489"
+  "devlog": "D-492"
  },
  "measured": {
-  "version": "d466-fieldaverage-reverted-1-gb1c85e1-dirty",
+  "version": "d466-fieldaverage-reverted-45-gb0c2ca7-dirty",
   "seed": 1001,
   "ranks": 5,
   "iterations": 18,
-  "run_time": "22:05:21"
+  "run_time": "22:25:24"
  },
  "build_log_version": null,
  "mismatch": {},
@@ -34,127 +34,127 @@
  "trail": [
   {
    "it": 1,
-   "finished_at": "23:53:03",
+   "finished_at": "20:00:37",
    "cells_converged_pct": 0.0,
    "worst_change_pct": null,
    "worst_quantity": null
   },
   {
    "it": 2,
-   "finished_at": "00:41:40",
+   "finished_at": "20:49:15",
    "cells_converged_pct": 0.0,
    "worst_change_pct": null,
    "worst_quantity": null
   },
   {
    "it": 3,
-   "finished_at": "01:23:08",
+   "finished_at": "21:30:43",
    "cells_converged_pct": 40.5264,
    "worst_change_pct": null,
    "worst_quantity": null
   },
   {
    "it": 4,
-   "finished_at": "02:25:33",
+   "finished_at": "22:33:38",
    "cells_converged_pct": 0.305229,
-   "worst_change_pct": 553.332,
+   "worst_change_pct": 553.361,
    "worst_quantity": "n(H0)"
   },
   {
    "it": 5,
-   "finished_at": "03:42:58",
-   "cells_converged_pct": 1.23541,
+   "finished_at": "23:51:28",
+   "cells_converged_pct": 1.24479,
    "worst_change_pct": 280.121,
    "worst_quantity": "He2+"
   },
   {
    "it": 6,
-   "finished_at": "05:02:05",
-   "cells_converged_pct": 0.769893,
+   "finished_at": "01:10:53",
+   "cells_converged_pct": 0.770746,
    "worst_change_pct": 145.591,
    "worst_quantity": "He2+"
   },
   {
    "it": 7,
-   "finished_at": "06:19:52",
-   "cells_converged_pct": 43.5787,
-   "worst_change_pct": 1422.83,
+   "finished_at": "02:29:02",
+   "cells_converged_pct": 43.49,
+   "worst_change_pct": 1422.32,
    "worst_quantity": null
   },
   {
    "it": 8,
-   "finished_at": "07:37:18",
-   "cells_converged_pct": 71.4193,
-   "worst_change_pct": 93.435,
+   "finished_at": "03:46:52",
+   "cells_converged_pct": 71.4321,
+   "worst_change_pct": 93.15,
    "worst_quantity": "T(H0)"
   },
   {
    "it": 9,
-   "finished_at": "08:54:16",
-   "cells_converged_pct": 91.8228,
-   "worst_change_pct": 36.517,
+   "finished_at": "05:04:02",
+   "cells_converged_pct": 91.8773,
+   "worst_change_pct": 36.424,
    "worst_quantity": "T(H0)"
   },
   {
    "it": 10,
-   "finished_at": "10:10:55",
+   "finished_at": "06:20:47",
    "cells_converged_pct": 97.5036,
-   "worst_change_pct": 18.604,
+   "worst_change_pct": 18.605,
    "worst_quantity": "He2+"
   },
   {
    "it": 11,
-   "finished_at": "11:27:18",
-   "cells_converged_pct": 98.8447,
+   "finished_at": "07:37:21",
+   "cells_converged_pct": 98.849,
    "worst_change_pct": 11.03,
    "worst_quantity": "He2+"
   },
   {
    "it": 12,
-   "finished_at": "12:43:42",
-   "cells_converged_pct": 99.381,
+   "finished_at": "08:53:53",
+   "cells_converged_pct": 99.3725,
    "worst_change_pct": 6.436,
    "worst_quantity": "He2+"
   },
   {
    "it": 13,
-   "finished_at": "14:00:03",
-   "cells_converged_pct": 99.3861,
+   "finished_at": "10:13:04",
+   "cells_converged_pct": 99.4049,
    "worst_change_pct": 3.698,
    "worst_quantity": "He2+"
   },
   {
    "it": 14,
-   "finished_at": "15:16:24",
-   "cells_converged_pct": 99.4168,
+   "finished_at": "11:33:39",
+   "cells_converged_pct": 99.4245,
    "worst_change_pct": 2.115,
    "worst_quantity": "He2+"
   },
   {
    "it": 15,
-   "finished_at": "16:32:49",
-   "cells_converged_pct": 99.4705,
-   "worst_change_pct": 1.202,
+   "finished_at": "12:51:45",
+   "cells_converged_pct": 99.4893,
+   "worst_change_pct": 1.203,
    "worst_quantity": "He2+"
   },
   {
    "it": 16,
-   "finished_at": "17:49:12",
-   "cells_converged_pct": 99.5225,
+   "finished_at": "14:10:30",
+   "cells_converged_pct": 99.5115,
    "worst_change_pct": 0.896,
    "worst_quantity": "He+"
   },
   {
    "it": 17,
-   "finished_at": "19:05:35",
-   "cells_converged_pct": 99.5183,
+   "finished_at": "15:32:15",
+   "cells_converged_pct": 99.5225,
    "worst_change_pct": 0.714,
    "worst_quantity": "He+"
   },
   {
    "it": 18,
-   "finished_at": "20:21:54",
-   "cells_converged_pct": 99.4944,
+   "finished_at": "16:49:28",
+   "cells_converged_pct": 99.4876,
    "worst_change_pct": 0.556,
    "worst_quantity": "He+"
   }
@@ -165,18 +165,19 @@
  ],
  "cells": {
   "active": 117289,
-  "flagged": 8,
+  "flagged": 9,
   "flagged_av": [
+   0.160891,
+   0.161335,
    0.161335,
    0.161335,
    0.162436,
-   0.162533,
    0.1629,
-   0.1629,
-   0.217828,
-   0.232499
+   0.218936,
+   0.262731,
+   0.482841
   ],
-  "used": 117281,
+  "used": 117280,
   "av_min": 0.00566903,
   "av_max": 0.674615,
   "a_front": 0.139617,
@@ -186,11 +187,11 @@
  "h2_model": true,
  "product": "pn150k",
  "title": "150 kK planetary nebula (pn150k)",
- "run": "pn-61b",
- "release": "production code (source of 6e08049, data of 2a89e0c: C+ + OH from Dagdigian 2019, DEVLOG D-489)",
+ "run": "pn-61c",
+ "release": "production code (source of 6c74e0d: reactions of H2 by rovibrational level, DEVLOG D-492)",
  "release_commit": "53c17eb",
- "built_from": "2a89e0c",
- "built_from_check": "git diff --quiet 2a89e0c HEAD -- source Makefile dataPDR: rc 0 (2026-11-22); 6e08049..2a89e0c changes dataPDR/rates_reduced.d rows 94-95 and UPSTREAM.md only",
+ "built_from": "6c74e0d",
+ "built_from_check": "git diff --quiet 6c74e0d HEAD -- source Makefile dataPDR: rc 0 (2026-11-24); 2a89e0c..6c74e0d adds dataPDR/rates_h2_levels.d and the level-resolved reactions in source/pdr_mod.f90",
  "cloudy": {
   "code": "Cloudy c25.00, static sphere",
   "prefix": "_d458/cl-pn/150k",

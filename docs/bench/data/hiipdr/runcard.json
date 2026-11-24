@@ -1,10 +1,10 @@
 {
  "manifest": {
-  "path": "_d489/hii-41b",
-  "inputs": "docs/bench/inputs/hii-41b",
+  "path": "_d492/hii-41c",
+  "inputs": "docs/bench/inputs/hii-41c",
   "fixture": "benchmarks/pdr/hiipdr/input",
-  "version": "d466-fieldaverage-reverted-1-gb1c85e1-dirty",
-  "binary_md5": "40a3931094276a127bd39f628311186b",
+  "version": "d466-fieldaverage-reverted-45-gb0c2ca7-dirty",
+  "binary_md5": "b462dc1992377d3198653e4158633cd8",
   "build": "make PDR=1 PDRGEOM=3D all",
   "launch": "mpirun --mca osc ^ucx -np 14 ./mocassin.new",
   "ranks": 14,
@@ -13,20 +13,20 @@
   "nphotons": 683000000,
   "max_iterations": 15,
   "iterations": 15,
-  "run_time": "05:24:22",
-  "date": "2026-11-21",
-  "release": "production code (source of 6e08049, data of 2a89e0c: C+ + OH from Dagdigian 2019, DEVLOG D-489)",
-  "built_from": "2a89e0c",
-  "built_from_check": "git diff --quiet 2a89e0c HEAD -- source Makefile dataPDR: rc 0 (2026-11-22); 6e08049..2a89e0c changes dataPDR/rates_reduced.d rows 94-95 and UPSTREAM.md only",
+  "run_time": "05:34:52",
+  "date": "2026-11-23",
+  "release": "production code (source of 6c74e0d: reactions of H2 by rovibrational level, DEVLOG D-492)",
+  "built_from": "6c74e0d",
+  "built_from_check": "git diff --quiet 6c74e0d HEAD -- source Makefile dataPDR: rc 0 (2026-11-24); 2a89e0c..6c74e0d adds dataPDR/rates_h2_levels.d and the level-resolved reactions in source/pdr_mod.f90",
   "model_label": "MOCASSIN-PDR, 41^3",
-  "devlog": "D-489"
+  "devlog": "D-492"
  },
  "measured": {
-  "version": "d466-fieldaverage-reverted-1-gb1c85e1-dirty",
+  "version": "d466-fieldaverage-reverted-45-gb0c2ca7-dirty",
   "seed": 1001,
   "ranks": 14,
   "iterations": 15,
-  "run_time": "05:24:22"
+  "run_time": "05:34:52"
  },
  "build_log_version": null,
  "mismatch": {},
@@ -34,113 +34,113 @@
  "trail": [
   {
    "it": 1,
-   "finished_at": "18:03:58",
+   "finished_at": "14:02:04",
    "cells_converged_pct": 0.0,
    "worst_change_pct": null,
    "worst_quantity": null
   },
   {
    "it": 2,
-   "finished_at": "18:22:59",
+   "finished_at": "14:21:58",
    "cells_converged_pct": 0.223309,
    "worst_change_pct": null,
    "worst_quantity": null
   },
   {
    "it": 3,
-   "finished_at": "18:39:14",
+   "finished_at": "14:39:03",
    "cells_converged_pct": 54.4704,
    "worst_change_pct": null,
    "worst_quantity": null
   },
   {
    "it": 4,
-   "finished_at": "19:01:24",
+   "finished_at": "15:02:22",
    "cells_converged_pct": 0.587953,
    "worst_change_pct": 99.362,
    "worst_quantity": "S+"
   },
   {
    "it": 5,
-   "finished_at": "19:24:04",
-   "cells_converged_pct": 4.38986,
+   "finished_at": "15:26:13",
+   "cells_converged_pct": 4.39268,
    "worst_change_pct": 82.231,
    "worst_quantity": "S+"
   },
   {
    "it": 6,
-   "finished_at": "19:46:35",
-   "cells_converged_pct": 51.0162,
-   "worst_change_pct": 167.139,
+   "finished_at": "15:50:05",
+   "cells_converged_pct": 51.0077,
+   "worst_change_pct": 167.131,
    "worst_quantity": "T(H0)"
   },
   {
    "it": 7,
-   "finished_at": "20:08:36",
-   "cells_converged_pct": 65.0564,
-   "worst_change_pct": 47.287,
+   "finished_at": "16:13:26",
+   "cells_converged_pct": 65.0366,
+   "worst_change_pct": 47.285,
    "worst_quantity": "T(H2)"
   },
   {
    "it": 8,
-   "finished_at": "20:30:48",
-   "cells_converged_pct": 73.7994,
-   "worst_change_pct": 25.29,
+   "finished_at": "16:36:40",
+   "cells_converged_pct": 73.7824,
+   "worst_change_pct": 25.289,
    "worst_quantity": "n(H0)"
   },
   {
    "it": 9,
-   "finished_at": "20:53:15",
-   "cells_converged_pct": 81.8583,
+   "finished_at": "17:00:34",
+   "cells_converged_pct": 81.8696,
    "worst_change_pct": 11.52,
    "worst_quantity": "N+"
   },
   {
    "it": 10,
-   "finished_at": "21:15:12",
-   "cells_converged_pct": 83.7126,
+   "finished_at": "17:23:02",
+   "cells_converged_pct": 83.7069,
    "worst_change_pct": 7.613,
    "worst_quantity": "N+"
   },
   {
    "it": 11,
-   "finished_at": "21:37:18",
+   "finished_at": "17:45:13",
    "cells_converged_pct": 84.114,
    "worst_change_pct": 5.469,
    "worst_quantity": "O+"
   },
   {
    "it": 12,
-   "finished_at": "21:59:37",
-   "cells_converged_pct": 84.5182,
+   "finished_at": "18:07:27",
+   "cells_converged_pct": 84.5408,
    "worst_change_pct": 4.075,
    "worst_quantity": "O+"
   },
   {
    "it": 13,
-   "finished_at": "22:21:39",
-   "cells_converged_pct": 85.1994,
+   "finished_at": "18:29:35",
+   "cells_converged_pct": 85.222,
    "worst_change_pct": 3.07,
    "worst_quantity": "O+"
   },
   {
    "it": 14,
-   "finished_at": "22:43:41",
-   "cells_converged_pct": 85.0157,
+   "finished_at": "18:51:45",
+   "cells_converged_pct": 84.9874,
    "worst_change_pct": 2.28,
    "worst_quantity": "O+"
   },
   {
    "it": 15,
-   "finished_at": "23:05:39",
-   "cells_converged_pct": 84.9592,
-   "worst_change_pct": 1.727,
+   "finished_at": "19:13:34",
+   "cells_converged_pct": 84.9535,
+   "worst_change_pct": 1.726,
    "worst_quantity": "O+"
   }
  ],
  "verdict": [
-  "NOT CONVERGED after  15 iterations: O+ changed   1.727% over the last window (limit  0.00%)",
-  "converged cells  84.96% (minConvergence  90.00%, reported only - D-392)"
+  "NOT CONVERGED after  15 iterations: O+ changed   1.726% over the last window (limit  0.00%)",
+  "converged cells  84.95% (minConvergence  90.00%, reported only - D-392)"
  ],
  "cells": {
   "active": 35377,
@@ -156,11 +156,11 @@
  "h2_model": true,
  "product": "hiipdr",
  "title": "hiipdr (Bisbas et al. 2015, section 5.4)",
- "run": "hii-41b",
- "release": "production code (source of 6e08049, data of 2a89e0c: C+ + OH from Dagdigian 2019, DEVLOG D-489)",
+ "run": "hii-41c",
+ "release": "production code (source of 6c74e0d: reactions of H2 by rovibrational level, DEVLOG D-492)",
  "release_commit": "53c17eb",
- "built_from": "2a89e0c",
- "built_from_check": "git diff --quiet 2a89e0c HEAD -- source Makefile dataPDR: rc 0 (2026-11-22); 6e08049..2a89e0c changes dataPDR/rates_reduced.d rows 94-95 and UPSTREAM.md only",
+ "built_from": "6c74e0d",
+ "built_from_check": "git diff --quiet 6c74e0d HEAD -- source Makefile dataPDR: rc 0 (2026-11-24); 2a89e0c..6c74e0d adds dataPDR/rates_h2_levels.d and the level-resolved reactions in source/pdr_mod.f90",
  "cloudy": {
   "code": "Cloudy c25.00, static sphere",
   "prefix": "_d458/cl-hii/hiipdr",
