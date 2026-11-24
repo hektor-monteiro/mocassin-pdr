@@ -53174,3 +53174,42 @@ hii-41c and pn-61c are the new best models.
 
 Status: Done. Production is 28 commits ahead of origin/main (378727a); nothing
 pushed.
+
+### The data, stated in the documentation (2026-11-24)
+
+At the user's request the D-492 data are now stated in full where a reader
+looks for them.
+
+**docs/physics/pdr/chemistry.md, "Reactions of H2 by level", rewritten:**
+- where the populations and T come from: the level model's solve on the
+  iteration's field, the same that sets the Solomon rate, and the network's
+  temperature, held within pdrTmin-pdrTmax;
+- a table of the five reactions (tab:h2levels) giving, for each, the levels
+  taken by level, the data and the rule for levels beyond them;
+- how the C+ + H2 totals were formed:
+  - the two tables short of one row;
+  - the fits;
+  - the fine-structure-factor decision and its two tests;
+  - the comparison with the network;
+- the Veselinova transcription check;
+- the threshold rule for C + H2 and CH + H2, with the barrier left at v = 1
+  and v = 2, and its limits as Agundez et al. state them;
+- temperatures outside the data: the fits extrapolate, and the Tmin clamp for
+  gamma < 0 matches the network's own (32 + 32 lines);
+- the file's format and failure modes, and the start-up lines;
+- what is not included, and the level-balance sink bound;
+- Cloudy's H2*.
+
+**Elsewhere:**
+- docs/physics/pdr/data.md: the row now lists each reaction's source.
+- dataPDR/README.md: the coverage, the missing rows, the extrapolation, the
+  regenerate command, the tool's requirements, and the md5s of the SI PDF
+  (ddf69139...) and of the file (bf73fa6b...).
+- THIRD_PARTY_NOTICES.md: a data row for rates_h2_levels.d.
+- references.bib: Hierl et al. 1997 (J. Chem. Phys. 106, 10145,
+  10.1063/1.474093) and Sil et al. 2026 (A&A 709, A271,
+  10.1051/0004-6361/202659012), both checked on Crossref. They were cited as
+  plain text before.
+
+The generated data file's own header (tools/) is unchanged. Docs checks:
+pytest 109, sphinx rc 0 once committed, fortref only unpushed.

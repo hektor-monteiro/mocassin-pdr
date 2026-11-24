@@ -37,8 +37,32 @@ marked in the files.
 
 ## Reactions of H₂ by level (`rates_h2_levels.d`)
 
-Written by `tools/d492_h2_level_rates.py` (DEVLOG D-492); its header gives the format. C⁺ + H₂ → CH⁺ + H:
-per-level totals of the statistical quantum state-to-state coefficients of González-Lezana et al. 2026
-(Phys. Chem. Chem. Phys. 28, 4065, supplementary information Part A), fitted here. O + H₂ → OH + H: Table 1 of
-Veselinova et al. 2021 (A&A 648, A76). OH + H₂(v ≥ 1): the H₂(v = 1) coefficient of Agúndez et al. 2010
-(ApJ 713, 662, Table 1). Cite those papers.
+Rate coefficients of five reactions of H₂ for each rovibrational level of X, read by the 3D build only (DEVLOG D-492;
+the docs, "Reactions of H₂ by level"). The file's header gives the format. Its 150 lines cover:
+
+- **C⁺ + H₂ → CH⁺ + H, every level.** Per-level totals of the statistical quantum state-to-state coefficients of
+  González-Lezana et al. 2026 (Phys. Chem. Chem. Phys. 28, 4065). The tables are those of the supplementary
+  information, Part A (`CP-028-D5CP04254B-s001.pdf`), at 50, 100, 500, 1000 and 1500 K.
+  - For 31 initial levels (v = 0, J ≤ 13; v = 1, J ≤ 10; v = 2, J ≤ 5), the totals are summed here over the printed
+    product rows and fitted with α (T/300)^β exp(−γ/T), within 3.4%.
+  - Two tables lack one product row in the PDF: (1,3) lacks (2,5), about 1e-63, and (1,5) lacks (0,0), about 1.2%
+    of its total.
+  - Higher levels take the nearest computed level.
+  - The totals are used as printed. With the C⁺ fine-structure factor applied again they would fall below Hierl
+    et al. 1997's measurement and Sil et al. 2026's lumped rate (DEVLOG D-492).
+- **O + H₂ → OH + H, every level.** Table 1 of Veselinova et al. 2021 (A&A 648, A76), as printed: v ≤ 7, J ≤ 10.
+  It is transcribed in the tool and was checked row by row against the paper. Higher levels take the nearest.
+- **OH + H₂ → H₂O + H, v ≥ 1.** The H₂(v = 1) coefficient of Agúndez et al. 2010 (ApJ 713, 662, Table 1).
+- **C + H₂ → CH + H and CH + H₂ → CH₂ + H, v ≥ 1.** No data: the network row's own coefficient, with its threshold
+  lowered by the level energy (lines of type `red`).
+
+Levels and reactions with no line keep the network's coefficient. The file is written by
+`tools/d492_h2_level_rates.py` and must not be edited by hand. The supplement is not distributed here; to
+regenerate the file:
+
+    LC_ALL=C python -I tools/d492_h2_level_rates.py CP-028-D5CP04254B-s001.pdf > dataPDR/rates_h2_levels.d
+    LC_ALL=C python -I tools/d492_h2_level_rates.py CP-028-D5CP04254B-s001.pdf --check
+
+The tool needs numpy and `pdftotext` (poppler). The PDF used has md5 `ddf691392d1bd61c2c837f0b8ddb0d8d`, and the
+file written from it has md5 `bf73fa6b784c180a3df7ccacb37c46be`. Cite González-Lezana et al. 2026,
+Veselinova et al. 2021 and Agúndez et al. 2010.

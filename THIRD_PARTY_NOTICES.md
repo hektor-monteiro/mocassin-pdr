@@ -179,4 +179,5 @@ per-file sources are in each directory's README.
 | Chemical network | UMIST Database for Astrochemistry (RATE12 subset), as distributed in 3D-PDR | `dataPDR/` |
 | Molecular data | LAMDA (Leiden), as distributed in 3D-PDR | `dataPDR/` |
 | H₂ data | Cloudy c25.00, zlib licence above | `dataPDR/h2/` |
+| Reactions of H₂ by level | Coefficients fitted or transcribed here from published work: González-Lezana et al. 2026 (supplementary tables), Veselinova et al. 2021 (Table 1) and Agúndez et al. 2010 (Table 1); cite those papers | `dataPDR/rates_h2_levels.d` |
 | Stellar spectra in `examples/multistars.tar.gz` | Starburst99 (Leitherer et al. 1999) | `examples/` |
