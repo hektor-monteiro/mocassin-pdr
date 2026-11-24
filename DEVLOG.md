@@ -53064,10 +53064,17 @@ hundred K.
 
 - **CO at A_V 0.22 reaches Cloudy's (1.20).** The CO lines go from 1.06, 0.75,
   0.51 ... 0.17 of Cloudy's (1-0 ... 6-5) to about 1.15, 0.81, 0.55 ... 0.18.
-- **CH+ is now 2-16x Cloudy's** behind pn150k's front, from 0.4-2.6. Two causes:
+- **CH+ is now 2.2-7.6x Cloudy's** at the sampled cells behind pn150k's front
+  (A_V 0.15-0.68), from 0.37-3.6. Two causes:
   - the 2026 per-level coefficients are 4-6x Cloudy's 1985 H2* value;
-  - MOCASSIN's excited fraction is 1.3-3.8x Cloudy's H2* fraction at A_V
-    0.15-0.45 (table below).
+  - MOCASSIN's excited fraction is 1.1-3.8x Cloudy's H2* fraction at A_V
+    0.15-0.68, except at 0.22, where it is 0.59 (table below).
+
+  (Corrected 2026-11-24. First written as "2-16x" and "1.3-3.8x at A_V
+  0.15-0.45": the 16 was the test/reference ratio, x16 at A_V 0.28, read as the
+  ratio to Cloudy, and the 0.22 cell was missed. The pn150k docs page and the
+  pn150k Best Model page carried "2-16 times Cloudy's" until this correction;
+  see "Done under the D-480 rule".)
 
   Sil et al. 2026 raised Cloudy's CH+ in NGC 7027 by updating the same rates;
   MOCASSIN makes no CH+ lines to set against observations.
