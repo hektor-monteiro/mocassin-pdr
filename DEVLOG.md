@@ -491,7 +491,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-489 | **C+ + OH (reactions 94, 95) from Dagdigian (2019): plan and predictions (the user approved the plan, after choosing Dagdigian in D-487/D-488 and supplying the paper's supplementary table).** The total k = 2.6501e-9 (T/300)^-0.2213 exp(-4.941/T), fitted to the table (runs/_d488/suppl/QS_rate_coeff.txt, 286 points, 10-1000 K) within 4.7%, split 0.80 CO+ + H / 0.20 CO + H+: alpha 2.1201e-9 and 5.3002e-10, replacing 3D-PDR's flat 7.7e-10 per branch, 2.3x the old total at 10-50 K, 2.1x at 100 K, 1.7x at 300 K. The executor changes the two rows, UPSTREAM.md, the bibliography and the chemistry and data pages; then hii-41 and pn-61 are rerun as exact A/Bs (same binary 40a39310, input, seed, np; only the rate file differs) as hii-41b and pn-61b, the new best models. Predicted: hiipdr CO x1.6-2.3 at A_V 0.5-1.3 and x1.2-1.8 deep, its CO lines x1.2-1.8 (further from Cloudy's); pn150k CO x1.5-2.3 at A_V 0.2-0.45, its CO lines x1.4-2.0 (CO 2-1 0.57 -> 0.8-1.15 of Cloudy's); everything else within 1%; runs in runs/_d489 **Results:** both exact A/Bs ran (hii-41b 5:24:22, pn-61b 22:05:21, rc 0); the in-run rate is 0.8 k_fit within 0.01% in both; Hbeta, atomic and H2 lines, transitions and temperatures unchanged to 1e-4. CO x1.66-2.05 at hiipdr A_V 0.54-1.3 (MOCASSIN/Cloudy 0.12-0.25 -> 0.17-0.49) and x1.5-2.0 at pn150k A_V 0.20-0.45, but x0.34-0.89 just behind both fronts (CO+ recombines there; the new branching sends 0.2 directly to CO); CO lines x1.27-1.35 (hiipdr, now 13-103x Cloudy's) and x1.31-1.37 (pn150k, 0.17-1.06 of Cloudy's, CO 2-1 0.75). Predictions: mostly met; pn150k's CO lines rose less than the 1.4-2.0x predicted. hii-41b and pn-61b are the best models: docs (manifest, data, hiipdr.md, pn150k.md, index.md, status header) and both Best Model pages moved to them | Done | 2026-11-22 |
 | D-490 | **Audit of every rate coefficient in the REDUCED network** against UMIST RATE22, KIDA kida.uva.2024 and Cloudy c25 (318/308/248 rows matched; the evaluator reproduces the run's coefficients within 1.5e-4), weighted by an offline re-solve of the network at the 31 sampled cells of hii-41b and pn-61b (unchanged re-solve within 1.2% of the run). One coefficient changes CO: H + O -> OH + hv, 1978 estimate in REDUCED, RATE22 and Cloudy; Svensson, Gustafsson & Nyman 2015 (quantum, in KIDA 2024) is 15x slower at 50 K -> offline CO -0.4 to -0.9 dex, OH -0.9 to -1.2 dex at hiipdr A_V 0.5-1.05 and pn A_V 0.22. A 32-row consensus set (RATE22 = KIDA, or newer measurements) moves deep CO up to +0.33 dex, HCO+ +-0.5, CH x3. Cloudy's own coefficients (C+ + OH aside) move MOCASSIN's CO by +-0.14 dex at most. Missing processes: ions on grains (rows 330/331 not in the ODEs), H2(v) chemistry, secondary ionization, 1988 CO shielding. Page: Rate Coefficient Audit. No code change | Done | 2026-11-22 |
 | D-491 | **Cloudy against MOCASSIN, reactions and processes, and the PDR/H2 literature.** Cloudy c25: 441 species, 2,440 reactions; MOCASSIN 33, 332. Weighted by Cloudy's own budgets (byte-identical reruns of the D-458 models with every key species' chemistry rates and the ion solver's rates): CO has no Cloudy-only channel above 5% anywhere; what MOCASSIN lacks and matters is H2* chemistry (68-96% of CH, 25-69% of CH+, 35% of pn OH at the front), HeH+ (~80% of H3+ just inside the PDR, 20% of He+ loss), secondary ionization (D-484) and, in pn150k, chlorine (33-53% of deep H2 loss). Test: no grain neutralization changes nothing behind either front by more than 1-5% (prediction missed; the PAH-based estimate of D-490 does not apply to these grains). Freeze-out negligible; N/S/Si chemistry under 5%. Page: Cloudy and MOCASSIN Chemistry. No code change | Done | 2026-11-22 |
-| D-492 | **Reactions of H2 by rovibrational level (H2* chemistry): plan and predictions.** The user chose D-491's first item. Five network rows take a coefficient per level of the level model, the cell's coefficient being the mean over its populations: C+ + H2 (row 52) and O + H2 (row 13) at every level from Gonzalez-Lezana et al. 2026 (statistical quantum, per-level totals from the SI the user supplied, fitted within 3.4%) and Veselinova et al. 2021 (Table 1, 88/88 checked); C + H2 and CH + H2 (rows 9, 10) for v >= 1 with the threshold lowered by the level energy; OH + H2 (row 14) for v >= 1 at the v=1 coefficient (Agundez et al. 2010). REDUCED's thermal C+ + H2 (Adams 1984, also RATE22 and Cloudy) is 11-18x below the 2026 totals and Hierl 1997 at 300-1500 K. Offline: CH+ x2-3 (hiipdr), x10-16 (pn A_V 0.22-0.33); CH x1.6 (hiipdr A_V 0.5-0.7), x4 (pn 0.22); CO x1.3 shallow, x2.6 at pn 0.22. Plan: generator tool + data file + pdr_mod (3D build), then A/B reruns of hii-41b and pn-61b. Result (hii-41c, pn-61c): in-run checks met; CH+ x2-3 (hiipdr) and x6-16 (pn), CH x1.6/x8.6, CO x1.3 shallow (hiipdr) and up to x6.6 at pn A_V 0.19; CO lines +0%/+8-9%; nothing else moves; CH+ now above Cloudy (2026 vs 1985 rates); two blockers (fortref goldens/outputs entry; NEWUNIT sign) | Done | 2026-11-24 |
+| D-492 | **Reactions of H2 by rovibrational level (H2* chemistry): plan and predictions.** The user chose D-491's first item. Five network rows take a coefficient per level of the level model, the cell's coefficient being the mean over its populations: C+ + H2 (row 52) and O + H2 (row 13) at every level from Gonzalez-Lezana et al. 2026 (statistical quantum, per-level totals from the SI the user supplied, fitted within 3.4%) and Veselinova et al. 2021 (Table 1, 88/88 checked); C + H2 and CH + H2 (rows 9, 10) for v >= 1 with the threshold lowered by the level energy; OH + H2 (row 14) for v >= 1 at the v=1 coefficient (Agundez et al. 2010). REDUCED's thermal C+ + H2 (Adams 1984, also RATE22 and Cloudy) is 11-18x below the 2026 totals and Hierl 1997 at 300-1500 K. Offline: CH+ x2-3 (hiipdr), x10-16 (pn A_V 0.22-0.33); CH x1.6 (hiipdr A_V 0.5-0.7), x4 (pn 0.22); CO x1.3 shallow, x2.6 at pn 0.22. Plan: generator tool + data file + pdr_mod (3D build), then A/B reruns of hii-41b and pn-61b. Result (hii-41c, pn-61c): in-run checks met; CH+ x2-3 (hiipdr) and x6-16 (pn), CH x1.6/x8.6, CO x1.3 shallow (hiipdr) and up to x6.6 at pn A_V 0.19; CO lines +0%/+8-9%; nothing else moves; CH+ now above Cloudy (2026 vs 1985 rates); two blockers (fortref goldens/outputs entry; NEWUNIT sign). D-480 updates: docs benchmarks, both Best Model pages, long pages v36, the chemistry page; pn150k CH+ against Cloudy corrected to 2.2-7.6x (first written 2-16x) | Done | 2026-11-24 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -53123,14 +53123,54 @@ re-evaluated independently.
 - the D-490 coefficient updates (H + O -> OH; the consensus set);
 - the 1988 CO shielding.
 
-**Not yet done.** Under the D-480 rule, hii-41c and pn-61c are the new best
-models. Still to do:
-- the manifest, inputs and re-reduction (docs/bench);
-- the numbers in hiipdr.md, pn150k.md and benchmarks/index.md;
-- both Best Model pages;
-- the long pages' new first sections;
-- a section on the Cloudy and MOCASSIN Chemistry page.
-
 The ortho/para ratio of 48 at hiipdr A_V 0.97 is to be looked at separately.
 
-Status: Done (runs and analysis); D-480 updates next. Nothing pushed.
+### Done under the D-480 rule (2026-11-24)
+
+hii-41c and pn-61c are the new best models.
+- **Docs benchmarks** (5c4ac23):
+  - docs/bench/manifest.toml has [run.hii-41c] and [run.pn-61c], built from
+    6c74e0d, binary b462dc19;
+  - the inputs are copied and are identical to hii-41b's and pn-61b's;
+  - the products are re-reduced, and --verify finds 16 files identical;
+  - the numbers in hiipdr.md, pn150k.md, benchmarks/index.md (a sixth history
+    step, the reproduce recipe on 6c74e0d) and the doc/pdr-status.md header are
+    rewritten.
+- **Best Model pages** (runs/_d480/build480.py):
+  - hiipdr Best Model, version 3:
+    https://claude.ai/artifact/U2sBwswRNEpQJkbTLYShJj;
+  - pn150k Best Model, version 4, then version 5 with the correction below:
+    https://claude.ai/artifact/Bftav6q37AmMBcKazvUfYR.
+- **The long pages, version 36** (runs/_d492/page/build_long36.py):
+  - hiipdr Against Cloudy, https://claude.ai/artifact/PBCP2hf3SzMMn5t6PYLDtx;
+  - 150 kK PN Against Cloudy, https://claude.ai/artifact/DofNhQwr6apCKo2BR8y1JV.
+
+  Each page has:
+  - a new first section, "Reactions of H2 by level" (id h2lev), with the A/B
+    table, the species against Cloudy before -> after at the sampled cells, the
+    CO ladder against Cloudy and what it means;
+  - a header note for version 36.
+
+  Every section reference is moved down by one: 64 single and 1 paired on
+  hiipdr, 56 on pn150k. Each linked ordinal was checked against its section's
+  place, 14 on each page with none wrong. The builder starts from the version
+  35 files, which were byte-identical to the live pages before the update.
+- **Cloudy and MOCASSIN Chemistry**, version 2,
+  https://claude.ai/artifact/R1yF5hAAjrhB9iFoh3JQKJ
+  (runs/_d492/page/build_cmp492.py):
+  - an update note;
+  - a section "Since D-492: the reactions of excited H2", with both models'
+    results table;
+  - difference 1 and the first next step marked as done in D-492.
+
+  The rest of the page stays as D-491 measured it.
+- **A correction, found while writing the long pages** (7145731). The pn150k
+  results gave CH+ as "2-16x Cloudy's". At the sampled cells it is 2.2-7.6x: the
+  16 was the test/reference ratio at A_V 0.28. The excited fraction was given as
+  "1.3-3.8x Cloudy's at A_V 0.15-0.45", which missed the 0.22 cell at 0.59.
+  The wrong figure had reached the pn150k docs page and pn150k Best Model
+  version 4. Both are corrected, in that commit and in version 5. The hiipdr
+  numbers were checked against ab492_hii.json and stand.
+
+Status: Done. Production is 28 commits ahead of origin/main (378727a); nothing
+pushed.
