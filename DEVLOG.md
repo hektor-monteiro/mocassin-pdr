@@ -493,7 +493,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-491 | **Cloudy against MOCASSIN, reactions and processes, and the PDR/H2 literature.** Cloudy c25: 441 species, 2,440 reactions; MOCASSIN 33, 332. Weighted by Cloudy's own budgets (byte-identical reruns of the D-458 models with every key species' chemistry rates and the ion solver's rates): CO has no Cloudy-only channel above 5% anywhere; what MOCASSIN lacks and matters is H2* chemistry (68-96% of CH, 25-69% of CH+, 35% of pn OH at the front), HeH+ (~80% of H3+ just inside the PDR, 20% of He+ loss), secondary ionization (D-484) and, in pn150k, chlorine (33-53% of deep H2 loss). Test: no grain neutralization changes nothing behind either front by more than 1-5% (prediction missed; the PAH-based estimate of D-490 does not apply to these grains). Freeze-out negligible; N/S/Si chemistry under 5%. Page: Cloudy and MOCASSIN Chemistry. No code change | Done | 2026-11-22 |
 | D-492 | **Reactions of H2 by rovibrational level (H2* chemistry): plan and predictions.** The user chose D-491's first item. Five network rows take a coefficient per level of the level model, the cell's coefficient being the mean over its populations: C+ + H2 (row 52) and O + H2 (row 13) at every level from Gonzalez-Lezana et al. 2026 (statistical quantum, per-level totals from the SI the user supplied, fitted within 3.4%) and Veselinova et al. 2021 (Table 1, 88/88 checked); C + H2 and CH + H2 (rows 9, 10) for v >= 1 with the threshold lowered by the level energy; OH + H2 (row 14) for v >= 1 at the v=1 coefficient (Agundez et al. 2010). REDUCED's thermal C+ + H2 (Adams 1984, also RATE22 and Cloudy) is 11-18x below the 2026 totals and Hierl 1997 at 300-1500 K. Offline: CH+ x2-3 (hiipdr), x10-16 (pn A_V 0.22-0.33); CH x1.6 (hiipdr A_V 0.5-0.7), x4 (pn 0.22); CO x1.3 shallow, x2.6 at pn 0.22. Plan: generator tool + data file + pdr_mod (3D build), then A/B reruns of hii-41b and pn-61b. Result (hii-41c, pn-61c): in-run checks met; CH+ x2-3 (hiipdr) and x6-16 (pn), CH x1.6/x8.6, CO x1.3 shallow (hiipdr) and up to x6.6 at pn A_V 0.19; CO lines +0%/+8-9%; nothing else moves; CH+ now above Cloudy (2026 vs 1985 rates); two blockers (fortref goldens/outputs entry; NEWUNIT sign). D-480 updates: docs benchmarks, both Best Model pages, long pages v36, the chemistry page; pn150k CH+ against Cloudy corrected to 2.2-7.6x (first written 2-16x). Why the rest of the model does not move: it moves at most 3e-6 of C and of O into or out of molecules, and where it acts CO carries at most 1.2e-5 of the coolant cooling; heating, cooling and T within 0.11% (binned, share492) | Done | 2026-11-24 |
 | D-493 | **Chlorine or CO photodissociation: which is simpler to implement (the user: "between Chlorine and CO photodissociation, which is the simplest to implement?"). A recommendation; the decision is the user's.** CO: the update the literature names is the shielding (Visser et al. 2009 in place of van Dishoeck & Black 1988's 8x6 table, COSHIELD in source/pdr/shield.F90, table in allocations.F90 and modules.F90): one function and its data, no species, no network change, both builds and both models. Its effect is bounded by the shielding factor (vDB88 0.31-1 at hiipdr A_V <= 2.56, 0.54-1 in pn150k), not by the window share that carries most of D-483's 422x at hiipdr A_V 2.56. Chlorine: five species and 24 reactions added by hand to the generated network (33 -> 38), everything sized by 33, its own 912-956 A photoionization window, and a link-table entry (one x(Cl+) by construction since D-402); pn150k only. Recommended: CO shielding first, starting with an offline estimate from the best runs' columns | Proposed | 2026-11-24 |
-| D-494 | **CO shielding: Visser et al. 2009 in place of van Dishoeck & Black 1988 (the user: "lets work on the CO shielding"). The data, an offline estimate, then the plan.** Visser's 16 published tables (Leiden archive, md5 36f28292...; b(CO) 0.3/3.0 km/s, T_ex(CO) 5/20/50/100 K, 12C/13C 35/69; 47 N(CO) x 42 N(H2), five times finer than the paper's tables; Theta includes H2, H at a fixed N(H) = 5e20 and the isotopologues; unshielded 2.6e-10). Offline at the best runs' sampled cells (radial columns, T and columns fixed, D-490 re-solver): with each cell's own b(CO) (~1 km/s) and T_ex = T_gas, Theta/vDB88 = 0.72-0.91, so CO x1.07-1.29; with alpha 2.4e-10 (Heays 2017, D-490) as well, CO x0.92-1.08. T_ex moves Theta most (0.35-0.86 over the 16 tables at hiipdr A_V 2.56); 12C/13C under 0.1%. The user chose each cell's own b(CO) and T_ex = T, and alpha kept at 2.0e-10 so the A/B measures the shielding alone. Plan: COSHIELD takes a host-supplied Visser table (vendored pattern of D-350/D-363/D-377), readCOShield in both builds, data from a tracked tool; A/B reruns of hii-41c and pn-61c | Planned | 2026-11-24 |
+| D-494 | **CO shielding: Visser et al. 2009 in place of van Dishoeck & Black 1988 (the user: "lets work on the CO shielding"). The data, an offline estimate, then the plan.** Visser's 16 published tables (Leiden archive, md5 36f28292...; b(CO) 0.3/3.0 km/s, T_ex(CO) 5/20/50/100 K, 12C/13C 35/69; 47 N(CO) x 42 N(H2), five times finer than the paper's tables; Theta includes H2, H at a fixed N(H) = 5e20 and the isotopologues; unshielded 2.6e-10). Offline at the best runs' sampled cells (radial columns, T and columns fixed, D-490 re-solver): with each cell's own b(CO) (~1 km/s) and T_ex = T_gas, Theta/vDB88 = 0.72-0.91, so CO x1.07-1.29; with alpha 2.4e-10 (Heays 2017, D-490) as well, CO x0.92-1.08. T_ex moves Theta most (0.35-0.86 over the 16 tables at hiipdr A_V 2.56); 12C/13C under 0.1%. The user chose each cell's own b(CO) and T_ex = T, and alpha kept at 2.0e-10 so the A/B measures the shielding alone. Plan: COSHIELD takes a host-supplied Visser table (vendored pattern of D-350/D-363/D-377), readCOShield in both builds, data from a tracked tool; A/B reruns of hii-41c and pn-61c. Part 1 committed 4daf7b6 after one blocker (a test pinning modules.F90's H2PDRATE interface at L433, moved to L440; plan Revision 1). R494 0d825486; start-up Theta identical to the tool's; hii-41d and pn-61d running | Running | 2026-11-25 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -53598,3 +53598,48 @@ and Monte Carlo noise.
 6. **Against Cloudy.** Deep in hiipdr, MOCASSIN's CO, already 130x Cloudy's at
    A_V 2.56 (D-483), moves a further x1.1-1.2 away. Not a target.
 7. **Cost.** hii-41d 4.5-7.5 h, pn-61d 20-31 h.
+
+### Part 1, and its blocker (2026-11-24/25)
+
+**The first execution** applied 1.1-1.8 and 1.9 step 1 as written, and the
+main session reviewed the diff: as planned.
+- The tool reproduced the planned output exactly: md5 8217843f..., 360
+  lines, 341 data lines, and the three --check values.
+- The four flavours, h2Test, h2Slab and qhTest built with rc 0 and 0 errors
+  (runs/_d466/build-R494.log).
+- R494 is md5 0d8254860a4f87e8deb5e1e1ed579701.
+- The goldens and the snapshot moved exactly as planned.
+- pdr_mod.f90 is 6377 lines, shield.F90 657.
+
+**Blocker 1.** pytest gave 108 passed and 1 failed.
+- test_interface_declaration_is_named_in_the_warning (test_golden.py:112)
+  pins `interface block at L433`, the H2PDRATE interface in modules.F90.
+- The 7 lines of the new table above it moved it to L440. The plan's golden
+  list did not include this pin.
+- **Resolution (plan Revision 1):** the pin added to 1.8, with no source
+  change, so R494 stays valid. A search found no other line-number pin into
+  the changed files. The other one, L1077, is in iteration_mod.f90.
+- **The planned warnings grep** cannot attribute gfortran warnings, because
+  the file:line sits on an earlier line than "Warning:". The executor read
+  every warning in context: pdr_mod's are only HEAD's three mpi_allreduce
+  ones, moved +4, and there are none in shield, modules or calc_reac_rates.
+
+**Resumed:** pytest 109, commit 4daf7b6, and the docs checks clean (sphinx
+rc 0, fortref only unpushed).
+
+**Noticed, not acted on.** The new docs text uses plain spaces before units,
+where the rest of photorates.md uses U+2006 (cosmetic).
+
+### Part 2: the runs (2026-11-25)
+
+- **The directories.** runs/_d494/hii-41d and pn-61d have inputs identical
+  to hii-41c's and pn-61c's (diff -r; randomSeed 1001, nbins 600, pdrDataDir
+  this checkout's dataPDR). mocassin.new is R494, md5 checked.
+- **The queue.** runs/_d494/queue.sh, under systemd-run --user
+  --unit=d494-queue, started at 08:12:51 after the busy() check. hii-41d runs
+  on 14 ranks, then pn-61d on 5.
+- **The early check (prediction 1): met exactly.**
+  - The grid line reads 47 N(CO) x 42 N(H2) x 2 b(CO) x 4 T_ex(CO).
+  - Theta = 1.825148E-01, 3.085050E-03 and 5.738091E-01, with b(CO) 1.0088,
+    1.0044 and 1.0291 km/s. These are identical to the tool's --check to the
+    seven printed digits.
