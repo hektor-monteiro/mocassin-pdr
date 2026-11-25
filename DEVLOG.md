@@ -53468,9 +53468,9 @@ OH and the other species shown move by under 0.1%.
   - 12C/13C (35 against 69) moves it under 0.1%.
 - **One fixed table differs from the "cell" option.** shield.03.50.69 (the
   testing repository's) gives 0.47-0.92 in hiipdr, so CO x1.09-1.28.
-- **The bracket matters deep in.** Scaling both columns by 0.5 and 2 moves
-  Theta/S_vDB at hiipdr A_V 2.56 from 0.47 to 0.66 and 0.24. The diffuse
-  rays' columns matter there.
+- **The bracket matters deep in.** For shield.03.50.69, scaling both columns
+  by 0.5 and 2 moves Theta/S_vDB at hiipdr A_V 2.56 from 0.47 to 0.66 and
+  0.24. The diffuse rays' columns matter there.
 
 **What this estimate leaves out:**
 - self-shielding feedback: more CO means more N(CO), so the columns are held
