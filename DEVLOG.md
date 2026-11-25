@@ -53643,3 +53643,21 @@ where the rest of photorates.md uses U+2006 (cosmetic).
   - Theta = 1.825148E-01, 3.085050E-03 and 5.738091E-01, with b(CO) 1.0088,
     1.0044 and 1.0291 km/s. These are identical to the tool's --check to the
     seven printed digits.
+- **The first PDR iterations (prediction 2, early).** check494.py --early
+  compares against runs/_d492/hii-41c.stopped-r1: the same input and seed,
+  a physics-identical binary (R492), and a complete pdrReacRates.out at
+  MC iteration 5.
+  - **Iteration 4 (09:22) against that file's 5** (not like for like): 0.80-0.91
+    at A_V 0.49-1.6, but 0.63 at 2.06 and 0.027 at 2.56. Deep in, CO and
+    its column are still building between the first PDR iterations, so the
+    iteration matters there.
+  - **Iteration 5 (09:45) against 5: all 9 cells met.**
+
+| A_V | 0.494 | 0.604 | 0.714 | 0.971 | 1.051 | 1.312 | 1.596 | 2.058 | 2.563 |
+| :--- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| k_290/CO, test/ref | 0.919 | 0.895 | 0.884 | 0.832 | 0.818 | 0.804 | 0.864 | 0.911 | 0.734 |
+| offline (radial) | 0.901 | 0.894 | 0.890 | 0.847 | 0.807 | 0.845 | 0.837 | 0.911 | 0.719 |
+
+  The run follows the offline radial estimate within 0.04 everywhere, so the
+  diffuse rays' own columns change the ratio little at these cells. The
+  final-iteration check follows when hii-41d ends.
