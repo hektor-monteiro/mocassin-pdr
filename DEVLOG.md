@@ -493,7 +493,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-491 | **Cloudy against MOCASSIN, reactions and processes, and the PDR/H2 literature.** Cloudy c25: 441 species, 2,440 reactions; MOCASSIN 33, 332. Weighted by Cloudy's own budgets (byte-identical reruns of the D-458 models with every key species' chemistry rates and the ion solver's rates): CO has no Cloudy-only channel above 5% anywhere; what MOCASSIN lacks and matters is H2* chemistry (68-96% of CH, 25-69% of CH+, 35% of pn OH at the front), HeH+ (~80% of H3+ just inside the PDR, 20% of He+ loss), secondary ionization (D-484) and, in pn150k, chlorine (33-53% of deep H2 loss). Test: no grain neutralization changes nothing behind either front by more than 1-5% (prediction missed; the PAH-based estimate of D-490 does not apply to these grains). Freeze-out negligible; N/S/Si chemistry under 5%. Page: Cloudy and MOCASSIN Chemistry. No code change | Done | 2026-11-22 |
 | D-492 | **Reactions of H2 by rovibrational level (H2* chemistry): plan and predictions.** The user chose D-491's first item. Five network rows take a coefficient per level of the level model, the cell's coefficient being the mean over its populations: C+ + H2 (row 52) and O + H2 (row 13) at every level from Gonzalez-Lezana et al. 2026 (statistical quantum, per-level totals from the SI the user supplied, fitted within 3.4%) and Veselinova et al. 2021 (Table 1, 88/88 checked); C + H2 and CH + H2 (rows 9, 10) for v >= 1 with the threshold lowered by the level energy; OH + H2 (row 14) for v >= 1 at the v=1 coefficient (Agundez et al. 2010). REDUCED's thermal C+ + H2 (Adams 1984, also RATE22 and Cloudy) is 11-18x below the 2026 totals and Hierl 1997 at 300-1500 K. Offline: CH+ x2-3 (hiipdr), x10-16 (pn A_V 0.22-0.33); CH x1.6 (hiipdr A_V 0.5-0.7), x4 (pn 0.22); CO x1.3 shallow, x2.6 at pn 0.22. Plan: generator tool + data file + pdr_mod (3D build), then A/B reruns of hii-41b and pn-61b. Result (hii-41c, pn-61c): in-run checks met; CH+ x2-3 (hiipdr) and x6-16 (pn), CH x1.6/x8.6, CO x1.3 shallow (hiipdr) and up to x6.6 at pn A_V 0.19; CO lines +0%/+8-9%; nothing else moves; CH+ now above Cloudy (2026 vs 1985 rates); two blockers (fortref goldens/outputs entry; NEWUNIT sign). D-480 updates: docs benchmarks, both Best Model pages, long pages v36, the chemistry page; pn150k CH+ against Cloudy corrected to 2.2-7.6x (first written 2-16x). Why the rest of the model does not move: it moves at most 3e-6 of C and of O into or out of molecules, and where it acts CO carries at most 1.2e-5 of the coolant cooling; heating, cooling and T within 0.11% (binned, share492) | Done | 2026-11-24 |
 | D-493 | **Chlorine or CO photodissociation: which is simpler to implement (the user: "between Chlorine and CO photodissociation, which is the simplest to implement?"). A recommendation; the decision is the user's.** CO: the update the literature names is the shielding (Visser et al. 2009 in place of van Dishoeck & Black 1988's 8x6 table, COSHIELD in source/pdr/shield.F90, table in allocations.F90 and modules.F90): one function and its data, no species, no network change, both builds and both models. Its effect is bounded by the shielding factor (vDB88 0.31-1 at hiipdr A_V <= 2.56, 0.54-1 in pn150k), not by the window share that carries most of D-483's 422x at hiipdr A_V 2.56. Chlorine: five species and 24 reactions added by hand to the generated network (33 -> 38), everything sized by 33, its own 912-956 A photoionization window, and a link-table entry (one x(Cl+) by construction since D-402); pn150k only. Recommended: CO shielding first, starting with an offline estimate from the best runs' columns | Proposed | 2026-11-24 |
-| D-494 | **CO shielding: Visser et al. 2009 in place of van Dishoeck & Black 1988 (the user: "lets work on the CO shielding"). The data, an offline estimate, then the plan.** Visser's 16 published tables (Leiden archive, md5 36f28292...; b(CO) 0.3/3.0 km/s, T_ex(CO) 5/20/50/100 K, 12C/13C 35/69; 47 N(CO) x 42 N(H2), five times finer than the paper's tables; Theta includes H2, H at a fixed N(H) = 5e20 and the isotopologues; unshielded 2.6e-10). Offline at the best runs' sampled cells (radial columns, T and columns fixed, D-490 re-solver): with each cell's own b(CO) (~1 km/s) and T_ex = T_gas, Theta/vDB88 = 0.72-0.91, so CO x1.07-1.29; with alpha 2.4e-10 (Heays 2017, D-490) as well, CO x0.92-1.08. T_ex moves Theta most (0.35-0.86 over the 16 tables at hiipdr A_V 2.56); 12C/13C under 0.1% | Planning | 2026-11-24 |
+| D-494 | **CO shielding: Visser et al. 2009 in place of van Dishoeck & Black 1988 (the user: "lets work on the CO shielding"). The data, an offline estimate, then the plan.** Visser's 16 published tables (Leiden archive, md5 36f28292...; b(CO) 0.3/3.0 km/s, T_ex(CO) 5/20/50/100 K, 12C/13C 35/69; 47 N(CO) x 42 N(H2), five times finer than the paper's tables; Theta includes H2, H at a fixed N(H) = 5e20 and the isotopologues; unshielded 2.6e-10). Offline at the best runs' sampled cells (radial columns, T and columns fixed, D-490 re-solver): with each cell's own b(CO) (~1 km/s) and T_ex = T_gas, Theta/vDB88 = 0.72-0.91, so CO x1.07-1.29; with alpha 2.4e-10 (Heays 2017, D-490) as well, CO x0.92-1.08. T_ex moves Theta most (0.35-0.86 over the 16 tables at hiipdr A_V 2.56); 12C/13C under 0.1%. The user chose each cell's own b(CO) and T_ex = T, and alpha kept at 2.0e-10 so the A/B measures the shielding alone. Plan: COSHIELD takes a host-supplied Visser table (vendored pattern of D-350/D-363/D-377), readCOShield in both builds, data from a tracked tool; A/B reruns of hii-41c and pn-61c | Planned | 2026-11-24 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -53496,3 +53496,105 @@ a target.
 4. **Interpolation and file.** Bilinear in log Theta against log N, as here.
    The data go in a dataPDR file written by a tracked tool from the original
    archive, as D-492's were.
+
+### The decisions (2026-11-24)
+
+The user answered the plan's two questions:
+1. **b and T_ex:** each cell's own. b(CO) comes from the cell's T and
+   pdrVturb, and T_ex = T, interpolated over the eight 12C/13C = 69 tables.
+   This was the recommended option. The others were T_ex from CO's coolant
+   populations, and one fixed table.
+2. **alpha:** row 290 keeps 2.0e-10 for now, so the A/B runs measure the
+   shielding alone. The 2.4e-10 of Heays 2017 goes later with D-490's
+   consensus set. This was the recommended option; the others were 2.4e-10
+   or Visser's 2.6e-10 now.
+
+The fixed N(H) = 5e20 in the tables is accepted as the published function's
+assumption and stated in the docs. The tables have no N(H) axis.
+
+### The plan
+
+Plan file: ~/.claude/plans/iridescent-stirring-pie.md.
+
+**Vendored code.** It follows the pattern of D-350, D-363 and D-377:
+- **The table.** uclpdr_module (modules.F90) gains host-supplied allocatable
+  arrays CO_SHIELD_LNCO, CO_SHIELD_LNH2, CO_SHIELD_LB, CO_SHIELD_LT and
+  CO_SHIELD_LTH (log10 Theta).
+- **COSHIELD** (shield.F90) uses them when they are allocated:
+  - log10 Theta multilinear in log10 N(12CO), log10 N(H2), log10 b(CO) and
+    log10 T_ex, each held at its grid's ends, through an internal LOCATE;
+  - b(CO) = sqrt(2kT/(28 m_p) + v_turb^2), with the vendored KB and MP, as
+    escape_probability builds b;
+  - otherwise the vDB88 spline, the upstream behaviour.
+- **The new argument.** COPDRATE and COSHIELD gain TGAS, and
+  CALCULATE_REACTION_RATES passes TEMPERATURE.
+- **START** keeps its upstream semantics.
+- **The notice.** shield.F90 gains the modification notice, and UPSTREAM.md
+  records the change.
+
+**MOCASSIN side.**
+- readCOShield (pdr_mod.f90, inside PDR, outside RAYTHEIA, so both builds) is
+  called from initPDRnetwork on every rank.
+- It reads dataPDR/co_shield_visser2009.d. A missing or malformed file stops
+  the run.
+- Rank 0 prints the grid and Theta at three check points through COSHIELD
+  itself, with START saved and restored.
+- There is no switch: MOCASSIN always supplies the table.
+
+**Data.** tools/d494_co_shield_visser.py writes the file from the archive,
+which it checks by md5. It holds the eight tables' 12C16O blocks as printed:
+360 lines, 341 of them data, md5 8217843f40334ad42e89e2df659ff410.
+- Its --check gives Theta = 1.825148e-01 at (1e15, 1e20, 30 K),
+  3.085050e-03 at (1e17, 1e21, 15 K) and 5.738091e-01 at (1e13, 1e19,
+  100 K), at pdrVturb 1.
+- These agree with est494.py's independent implementation to 2e-5. The
+  difference is m_p against the amu in b.
+- The file redistributes the authors' tables. Leiden asks only for
+  citation, the footing of the LAMDA files already in dataPDR. It is
+  recorded in THIRD_PARTY_NOTICES.
+
+**Docs.**
+- photorates.md, sec:co: Theta from Visser, its grid, the interpolation, b
+  and T_ex, the fixed N(H), vDB88 kept as the fallback, and the remaining
+  limits: the alpha, T_ex = T, the clamps.
+- data.md row, README section, notices row.
+- The goldens: pdr_mod +4 lines from initPDRnetwork on, shield.F90 +1.
+- The snapshot: pdr_mod +1 unit in 1d and 3d, shield.F90 +1 in every
+  profile.
+
+**Runs.** A/B reruns of hii-41c (14 ranks) and pn-61c (5 ranks) with their
+inputs, seeds and np, as hii-41d and pn-61d in runs/_d494. The binary is
+R494, the only difference being COSHIELD and its data.
+
+### Predictions (recorded before any build or run)
+
+These come from est494.py: radial columns, T and the columns fixed. The
+ranges allow for the diffuse rays' own columns, CO's self-shielding feedback
+and Monte Carlo noise.
+
+1. **Start-up.**
+   - The three readCOShield Theta lines equal the tool's --check values to
+     1e-5: 1.825148e-01, 3.085050e-03 and 5.738091e-01, with b(CO) 1.0088,
+     1.0044 and 1.0291 km/s.
+   - The grid is 47 x 42 x 2 x 4.
+2. **k_290 per CO, test over reference, at sampled cells behind the front.**
+   - hiipdr: 0.6-0.95 (offline 0.72-0.91).
+   - pn150k: 0.65-0.95 (offline 0.77-0.90).
+   - Where vDB88 gave S = 1 (hiipdr A_V <= 1.05, pn150k A_V <= 0.28):
+     0.7-0.95 (offline 0.77-0.90). There Visser's fixed H column, and its H2
+     screening below 1e18, shield where vDB88's added unshielded node does
+     not.
+3. **CO.**
+   - hiipdr: x1.05-1.4 at A_V 0.49-2.56 (offline 1.09-1.24).
+   - pn150k: x1.03-1.4 at A_V 0.15-0.68 (offline 1.07-1.29).
+   - HCO+ follows, x1.03-1.4.
+   - OH, H2O, CH and CH+ change by under 5%.
+4. **CO lines:** 0 to +25% in both models, every line up.
+5. **Nothing else moves.**
+   - Hbeta and the atomic lines: under 0.1%.
+   - The H2 lines: under 1%.
+   - The fronts and crossings: under 0.1%.
+   - H2, C, C+, H+, e- and T: under 1% in every bin.
+6. **Against Cloudy.** Deep in hiipdr, MOCASSIN's CO, already 130x Cloudy's at
+   A_V 2.56 (D-483), moves a further x1.1-1.2 away. Not a target.
+7. **Cost.** hii-41d 4.5-7.5 h, pn-61d 20-31 h.
