@@ -53661,3 +53661,61 @@ where the rest of photorates.md uses U+2006 (cosmetic).
   The run follows the offline radial estimate within 0.04 everywhere, so the
   diffuse rays' own columns change the ratio little at these cells. The
   final-iteration check follows when hii-41d ends.
+
+### Results, hiipdr (hii-41d, 2026-11-25)
+
+**The run.** It ended rc 0 at 13:37:19, at 05:24:26 per processor against
+hii-41c's 05:34:52 (prediction 7: met). It stopped at iteration 15 like
+hii-41c. pn-61d started at 13:37:19 on 5 ranks, and its start-up Theta
+lines are identical to the tool's. The analysis is runs/_d494/ana:
+check494_hii.json, and ab494_hii.txt and .json (ab494.py, a renamed copy of
+ab492.py).
+
+**Prediction 2, final iteration (15 against 15): met at all 9 cells.**
+
+| A_V | 0.494 | 0.604 | 0.714 | 0.971 | 1.051 | 1.312 | 1.596 | 2.058 | 2.563 |
+| :--- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| k_290/CO, test/ref | 0.916 | 0.894 | 0.889 | 0.849 | 0.813 | 0.837 | 0.838 | 0.867 | 0.686 |
+| offline (radial) | 0.901 | 0.894 | 0.890 | 0.847 | 0.807 | 0.845 | 0.837 | 0.911 | 0.719 |
+
+**CO (prediction 3).** Binned medians, test/ref:
+- A_V 0.28-0.46: 1.06-1.09;
+- A_V 0.50-0.92: 1.10-1.15;
+- A_V 1.0-1.6: 1.18-1.24;
+- A_V 1.7-2.6: 1.13-1.23;
+- A_V 2.86: 1.05.
+
+At A_V 0.49-2.56 that is x1.10-1.24 (predicted x1.05-1.4): met. At the
+sampled cells it is x1.09-1.23, against the offline x1.09-1.24.
+
+**HCO+: x1.000 in every bin (predicted x1.03-1.4): missed.** In MOCASSIN's
+network HCO+ is not made from CO at these depths. Its formation at the
+sampled cells (pdrReacRates.out, iteration 15) is:
+- A_V 0.49-1.05: CH2+ + O 24-66%, C+ + H2O 1-68%, H2 + CO+ 7-38%;
+- A_V >= 1.31: H2 + CO+ 76-81%.
+
+The CO+ comes from C+ + OH. H3+ + CO is not among the four largest
+channels anywhere. The prediction had assumed it. Cloudy's deep HCO+ does
+follow CO (D-484), which is a difference between the two codes' HCO+
+budgets that is not examined here.
+
+**The other species and the lines.**
+- **OH, H2O, CH and CH+** move under 1% (predicted under 5%): met.
+- **CO lines** (prediction 4: 0 to +25%, all up): met. 1-0 x1.103, 2-1
+  x1.110, 3-2 x1.124, 4-3 x1.142, 5-4 x1.157, 6-5 x1.168, 7-6 and 8-7 x1.172.
+  The higher-J lines rise more: they come from deeper, where CO rose more.
+- **Nothing else moves** (prediction 5): met.
+  - Hbeta -0.000% and the atomic lines 0.00%.
+  - The 26 H2 lines 0.00%.
+  - The front stays at A_V 0.4416 and H = 2H2 at 1.3969. C+ = C moves
+    from 2.8011 to 2.8013.
+  - H2, C, C+, H+, e- and T_gas stay within 0.1% in every bin.
+
+**Against Cloudy (prediction 6): met.**
+- CO/Cloudy at the sampled cells goes from 0.22-0.59 to 0.24-0.69 at A_V
+  0.49-1.31. Deep, it goes 26 -> 30 at 2.06 and 162 -> 182 at 2.56: the
+  deep excess grows by x1.12.
+- CH, CH+, OH, H2O and HCO+ against Cloudy are unchanged.
+
+**Score:** 6 of 7 met. The miss is HCO+, whose prediction assumed a
+formation route the network barely uses here.
