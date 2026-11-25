@@ -492,6 +492,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-490 | **Audit of every rate coefficient in the REDUCED network** against UMIST RATE22, KIDA kida.uva.2024 and Cloudy c25 (318/308/248 rows matched; the evaluator reproduces the run's coefficients within 1.5e-4), weighted by an offline re-solve of the network at the 31 sampled cells of hii-41b and pn-61b (unchanged re-solve within 1.2% of the run). One coefficient changes CO: H + O -> OH + hv, 1978 estimate in REDUCED, RATE22 and Cloudy; Svensson, Gustafsson & Nyman 2015 (quantum, in KIDA 2024) is 15x slower at 50 K -> offline CO -0.4 to -0.9 dex, OH -0.9 to -1.2 dex at hiipdr A_V 0.5-1.05 and pn A_V 0.22. A 32-row consensus set (RATE22 = KIDA, or newer measurements) moves deep CO up to +0.33 dex, HCO+ +-0.5, CH x3. Cloudy's own coefficients (C+ + OH aside) move MOCASSIN's CO by +-0.14 dex at most. Missing processes: ions on grains (rows 330/331 not in the ODEs), H2(v) chemistry, secondary ionization, 1988 CO shielding. Page: Rate Coefficient Audit. No code change | Done | 2026-11-22 |
 | D-491 | **Cloudy against MOCASSIN, reactions and processes, and the PDR/H2 literature.** Cloudy c25: 441 species, 2,440 reactions; MOCASSIN 33, 332. Weighted by Cloudy's own budgets (byte-identical reruns of the D-458 models with every key species' chemistry rates and the ion solver's rates): CO has no Cloudy-only channel above 5% anywhere; what MOCASSIN lacks and matters is H2* chemistry (68-96% of CH, 25-69% of CH+, 35% of pn OH at the front), HeH+ (~80% of H3+ just inside the PDR, 20% of He+ loss), secondary ionization (D-484) and, in pn150k, chlorine (33-53% of deep H2 loss). Test: no grain neutralization changes nothing behind either front by more than 1-5% (prediction missed; the PAH-based estimate of D-490 does not apply to these grains). Freeze-out negligible; N/S/Si chemistry under 5%. Page: Cloudy and MOCASSIN Chemistry. No code change | Done | 2026-11-22 |
 | D-492 | **Reactions of H2 by rovibrational level (H2* chemistry): plan and predictions.** The user chose D-491's first item. Five network rows take a coefficient per level of the level model, the cell's coefficient being the mean over its populations: C+ + H2 (row 52) and O + H2 (row 13) at every level from Gonzalez-Lezana et al. 2026 (statistical quantum, per-level totals from the SI the user supplied, fitted within 3.4%) and Veselinova et al. 2021 (Table 1, 88/88 checked); C + H2 and CH + H2 (rows 9, 10) for v >= 1 with the threshold lowered by the level energy; OH + H2 (row 14) for v >= 1 at the v=1 coefficient (Agundez et al. 2010). REDUCED's thermal C+ + H2 (Adams 1984, also RATE22 and Cloudy) is 11-18x below the 2026 totals and Hierl 1997 at 300-1500 K. Offline: CH+ x2-3 (hiipdr), x10-16 (pn A_V 0.22-0.33); CH x1.6 (hiipdr A_V 0.5-0.7), x4 (pn 0.22); CO x1.3 shallow, x2.6 at pn 0.22. Plan: generator tool + data file + pdr_mod (3D build), then A/B reruns of hii-41b and pn-61b. Result (hii-41c, pn-61c): in-run checks met; CH+ x2-3 (hiipdr) and x6-16 (pn), CH x1.6/x8.6, CO x1.3 shallow (hiipdr) and up to x6.6 at pn A_V 0.19; CO lines +0%/+8-9%; nothing else moves; CH+ now above Cloudy (2026 vs 1985 rates); two blockers (fortref goldens/outputs entry; NEWUNIT sign). D-480 updates: docs benchmarks, both Best Model pages, long pages v36, the chemistry page; pn150k CH+ against Cloudy corrected to 2.2-7.6x (first written 2-16x). Why the rest of the model does not move: it moves at most 3e-6 of C and of O into or out of molecules, and where it acts CO carries at most 1.2e-5 of the coolant cooling; heating, cooling and T within 0.11% (binned, share492) | Done | 2026-11-24 |
+| D-493 | **Chlorine or CO photodissociation: which is simpler to implement (the user: "between Chlorine and CO photodissociation, which is the simplest to implement?"). A recommendation; the decision is the user's.** CO: the update the literature names is the shielding (Visser et al. 2009 in place of van Dishoeck & Black 1988's 8x6 table, COSHIELD in source/pdr/shield.F90, table in allocations.F90 and modules.F90): one function and its data, no species, no network change, both builds and both models. Its effect is bounded by the shielding factor (vDB88 0.31-1 at hiipdr A_V <= 2.56, 0.54-1 in pn150k), not by the window share that carries most of D-483's 422x at hiipdr A_V 2.56. Chlorine: five species and 24 reactions added by hand to the generated network (33 -> 38), everything sized by 33, its own 912-956 A photoionization window, and a link-table entry (one x(Cl+) by construction since D-402); pn150k only. Recommended: CO shielding first, starting with an offline estimate from the best runs' columns | Proposed | 2026-11-24 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -53274,3 +53275,76 @@ the molecules themselves, and the CO lines through CO.
   neutral gas.
 - **CO photodissociation** (D-483, cause 2) remains the largest CO divergence.
   It sets the CO lines.
+
+## D-493 - Chlorine or CO photodissociation: which is simpler to implement (2026-11-24)
+
+The user asked: "between Chlorine and CO photodissociation, which is the
+simplest to implement?" This entry is a recommendation from the tree as it
+stands (read only). The decision is the user's.
+
+### CO photodissociation
+
+**What is in the code.** COPDRATE (source/pdr/shield.F90) is
+K0 x the field x COSHIELD(N(CO), N(H2)) x SCATTER.
+- **The field.** In the 3D build it is the model's own 11.2-13.6 eV window
+  field, direct and diffuse per ray (D-350).
+- **The shielding.** COSHIELD is a 2D spline over van Dishoeck & Black's
+  (1988) Table 5: 8 N(CO) by 6 N(H2) values, set in allocations.F90 and
+  modules.F90.
+- **The update the literature names** is the shielding of Visser et al.
+  (2009): D-490's list of missing processes, and D-491's literature reading.
+
+**The work.**
+- Replace the table, and read it from a dataPDR file rather than from code
+  constants. COSHIELD's spline already takes any grid size.
+- No species, no network change and no new coupling.
+- It reaches both builds and both best models.
+
+**Choices the plan must make:**
+- which of Visser's tables to take (their excitation temperature and line
+  width);
+- whether shielding by atomic H is included;
+- whether the unshielded coefficient K0 (the network row's alpha) follows
+  Visser's value. That is a separate change, and needs its own A/B.
+
+The data have to be downloaded from the authors' published tables.
+
+**What it can move.** At hiipdr A_V 2.56, D-483 found CO photodissociated
+422x more slowly per molecule than in Cloudy. It split that into:
+- the window share, 0.016: Cloudy drives the rate with the 6-13.6 eV
+  integral, including light that cannot dissociate CO;
+- vDB88's shielding, 0.31: Cloudy has no H2 shielding of CO.
+
+The window share is MOCASSIN's own field, a divergence to report (CLAUDE.md).
+A new shielding table changes only the second factor, which is 0.31-1 in
+hiipdr and 0.54-1 in pn150k. How much Visser's values differ from vDB88's at
+these columns is not known here.
+
+### Chlorine (L-46; D-399, D-400, D-401)
+
+**The work, as D-400 laid it out:**
+- five species (Cl, Cl+, HCl, HCl+, H2Cl+) and 24 reactions added by hand to
+  the generated right-hand side, 33 -> 38. Only one reaction has been
+  hand-edited before (D-395);
+- everything sized by 33 found and changed: the warm flavour's restart state,
+  the outputs, the tools and the fortref goldens;
+- Cl's photoionization on its own window, 12.97 eV, so 912-956 A only, among
+  H2's and H I's Lyman lines. It needs a cross-section and the shielding in
+  that band;
+- a link-table entry for chlorine. Since D-402 an added element gets one
+  x(X+) by construction once it is in the table (L-34's decision). The
+  coupling blocker D-401 found is therefore gone.
+
+**Scope.** It affects pn150k only; hiipdr has Cl = 0 in both codes. D-400
+expects it to move pn150k's H/H2 crossing deeper, away from Cloudy's. That is
+not a target.
+
+### Recommendation
+
+CO shielding is the simpler by a wide margin: one function and its data
+against a network extension. Start with an offline estimate: Visser's
+shielding at the sampled cells' own columns from hii-41c and pn-61c, then the
+D-490 re-solver for CO at fixed T. If it is worth a run, plan it like D-492:
+predictions, then A/B reruns of both best models.
+
+Proposed; nothing changed.
