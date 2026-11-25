@@ -491,7 +491,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-489 | **C+ + OH (reactions 94, 95) from Dagdigian (2019): plan and predictions (the user approved the plan, after choosing Dagdigian in D-487/D-488 and supplying the paper's supplementary table).** The total k = 2.6501e-9 (T/300)^-0.2213 exp(-4.941/T), fitted to the table (runs/_d488/suppl/QS_rate_coeff.txt, 286 points, 10-1000 K) within 4.7%, split 0.80 CO+ + H / 0.20 CO + H+: alpha 2.1201e-9 and 5.3002e-10, replacing 3D-PDR's flat 7.7e-10 per branch, 2.3x the old total at 10-50 K, 2.1x at 100 K, 1.7x at 300 K. The executor changes the two rows, UPSTREAM.md, the bibliography and the chemistry and data pages; then hii-41 and pn-61 are rerun as exact A/Bs (same binary 40a39310, input, seed, np; only the rate file differs) as hii-41b and pn-61b, the new best models. Predicted: hiipdr CO x1.6-2.3 at A_V 0.5-1.3 and x1.2-1.8 deep, its CO lines x1.2-1.8 (further from Cloudy's); pn150k CO x1.5-2.3 at A_V 0.2-0.45, its CO lines x1.4-2.0 (CO 2-1 0.57 -> 0.8-1.15 of Cloudy's); everything else within 1%; runs in runs/_d489 **Results:** both exact A/Bs ran (hii-41b 5:24:22, pn-61b 22:05:21, rc 0); the in-run rate is 0.8 k_fit within 0.01% in both; Hbeta, atomic and H2 lines, transitions and temperatures unchanged to 1e-4. CO x1.66-2.05 at hiipdr A_V 0.54-1.3 (MOCASSIN/Cloudy 0.12-0.25 -> 0.17-0.49) and x1.5-2.0 at pn150k A_V 0.20-0.45, but x0.34-0.89 just behind both fronts (CO+ recombines there; the new branching sends 0.2 directly to CO); CO lines x1.27-1.35 (hiipdr, now 13-103x Cloudy's) and x1.31-1.37 (pn150k, 0.17-1.06 of Cloudy's, CO 2-1 0.75). Predictions: mostly met; pn150k's CO lines rose less than the 1.4-2.0x predicted. hii-41b and pn-61b are the best models: docs (manifest, data, hiipdr.md, pn150k.md, index.md, status header) and both Best Model pages moved to them | Done | 2026-11-22 |
 | D-490 | **Audit of every rate coefficient in the REDUCED network** against UMIST RATE22, KIDA kida.uva.2024 and Cloudy c25 (318/308/248 rows matched; the evaluator reproduces the run's coefficients within 1.5e-4), weighted by an offline re-solve of the network at the 31 sampled cells of hii-41b and pn-61b (unchanged re-solve within 1.2% of the run). One coefficient changes CO: H + O -> OH + hv, 1978 estimate in REDUCED, RATE22 and Cloudy; Svensson, Gustafsson & Nyman 2015 (quantum, in KIDA 2024) is 15x slower at 50 K -> offline CO -0.4 to -0.9 dex, OH -0.9 to -1.2 dex at hiipdr A_V 0.5-1.05 and pn A_V 0.22. A 32-row consensus set (RATE22 = KIDA, or newer measurements) moves deep CO up to +0.33 dex, HCO+ +-0.5, CH x3. Cloudy's own coefficients (C+ + OH aside) move MOCASSIN's CO by +-0.14 dex at most. Missing processes: ions on grains (rows 330/331 not in the ODEs), H2(v) chemistry, secondary ionization, 1988 CO shielding. Page: Rate Coefficient Audit. No code change | Done | 2026-11-22 |
 | D-491 | **Cloudy against MOCASSIN, reactions and processes, and the PDR/H2 literature.** Cloudy c25: 441 species, 2,440 reactions; MOCASSIN 33, 332. Weighted by Cloudy's own budgets (byte-identical reruns of the D-458 models with every key species' chemistry rates and the ion solver's rates): CO has no Cloudy-only channel above 5% anywhere; what MOCASSIN lacks and matters is H2* chemistry (68-96% of CH, 25-69% of CH+, 35% of pn OH at the front), HeH+ (~80% of H3+ just inside the PDR, 20% of He+ loss), secondary ionization (D-484) and, in pn150k, chlorine (33-53% of deep H2 loss). Test: no grain neutralization changes nothing behind either front by more than 1-5% (prediction missed; the PAH-based estimate of D-490 does not apply to these grains). Freeze-out negligible; N/S/Si chemistry under 5%. Page: Cloudy and MOCASSIN Chemistry. No code change | Done | 2026-11-22 |
-| D-492 | **Reactions of H2 by rovibrational level (H2* chemistry): plan and predictions.** The user chose D-491's first item. Five network rows take a coefficient per level of the level model, the cell's coefficient being the mean over its populations: C+ + H2 (row 52) and O + H2 (row 13) at every level from Gonzalez-Lezana et al. 2026 (statistical quantum, per-level totals from the SI the user supplied, fitted within 3.4%) and Veselinova et al. 2021 (Table 1, 88/88 checked); C + H2 and CH + H2 (rows 9, 10) for v >= 1 with the threshold lowered by the level energy; OH + H2 (row 14) for v >= 1 at the v=1 coefficient (Agundez et al. 2010). REDUCED's thermal C+ + H2 (Adams 1984, also RATE22 and Cloudy) is 11-18x below the 2026 totals and Hierl 1997 at 300-1500 K. Offline: CH+ x2-3 (hiipdr), x10-16 (pn A_V 0.22-0.33); CH x1.6 (hiipdr A_V 0.5-0.7), x4 (pn 0.22); CO x1.3 shallow, x2.6 at pn 0.22. Plan: generator tool + data file + pdr_mod (3D build), then A/B reruns of hii-41b and pn-61b. Result (hii-41c, pn-61c): in-run checks met; CH+ x2-3 (hiipdr) and x6-16 (pn), CH x1.6/x8.6, CO x1.3 shallow (hiipdr) and up to x6.6 at pn A_V 0.19; CO lines +0%/+8-9%; nothing else moves; CH+ now above Cloudy (2026 vs 1985 rates); two blockers (fortref goldens/outputs entry; NEWUNIT sign). D-480 updates: docs benchmarks, both Best Model pages, long pages v36, the chemistry page; pn150k CH+ against Cloudy corrected to 2.2-7.6x (first written 2-16x) | Done | 2026-11-24 |
+| D-492 | **Reactions of H2 by rovibrational level (H2* chemistry): plan and predictions.** The user chose D-491's first item. Five network rows take a coefficient per level of the level model, the cell's coefficient being the mean over its populations: C+ + H2 (row 52) and O + H2 (row 13) at every level from Gonzalez-Lezana et al. 2026 (statistical quantum, per-level totals from the SI the user supplied, fitted within 3.4%) and Veselinova et al. 2021 (Table 1, 88/88 checked); C + H2 and CH + H2 (rows 9, 10) for v >= 1 with the threshold lowered by the level energy; OH + H2 (row 14) for v >= 1 at the v=1 coefficient (Agundez et al. 2010). REDUCED's thermal C+ + H2 (Adams 1984, also RATE22 and Cloudy) is 11-18x below the 2026 totals and Hierl 1997 at 300-1500 K. Offline: CH+ x2-3 (hiipdr), x10-16 (pn A_V 0.22-0.33); CH x1.6 (hiipdr A_V 0.5-0.7), x4 (pn 0.22); CO x1.3 shallow, x2.6 at pn 0.22. Plan: generator tool + data file + pdr_mod (3D build), then A/B reruns of hii-41b and pn-61b. Result (hii-41c, pn-61c): in-run checks met; CH+ x2-3 (hiipdr) and x6-16 (pn), CH x1.6/x8.6, CO x1.3 shallow (hiipdr) and up to x6.6 at pn A_V 0.19; CO lines +0%/+8-9%; nothing else moves; CH+ now above Cloudy (2026 vs 1985 rates); two blockers (fortref goldens/outputs entry; NEWUNIT sign). D-480 updates: docs benchmarks, both Best Model pages, long pages v36, the chemistry page; pn150k CH+ against Cloudy corrected to 2.2-7.6x (first written 2-16x). Why the rest of the model does not move: it moves at most 3e-6 of C and of O into or out of molecules, and where it acts CO carries at most 1.2e-5 of the coolant cooling; heating, cooling and T within 0.11% (binned, share492) | Done | 2026-11-24 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -53213,3 +53213,64 @@ looks for them.
 
 The generated data file's own header (tools/) is unchanged. Docs checks:
 pytest 109, sphinx rc 0 once committed, fortref only unpushed.
+
+### Why the rest of the model does not move (2026-11-24)
+
+The user noted that the change made very little difference to the overall
+model. It was predicted (prediction 4) and met. Hbeta and the atomic lines move
+by under 0.005% and the H2 lines by under 0.12%. The fronts stay within 0.1%.
+H2, C+, H+, e- and T_gas stay within 0.3% in hiipdr and 0.9% in pn150k, and pn
+C rises by up to 1.5%. The only observable that moves is the CO lines: +8-9% in
+pn150k and at most 0.2% in hiipdr. MOCASSIN makes no CH+, CH or OH lines.
+
+**Why, measured.** runs/_d492/ana/share492.py compares the reference and test
+grid files, binned in A_V; the output is share492.txt. It gives three
+measures:
+- the carbon and oxygen held in every carbon- or oxygen-bearing molecule of
+  the network, as a share of the element;
+- CO's share of the cooling by the four PDR coolants (CO, C+, C, O,
+  pdrCoolSp.out);
+- the test/reference ratio of each cell's PDR heating, cooling and T.
+
+**hiipdr.**
+- **Where CH+, CH and CO rose (A_V 0.5-1.2),** the molecules hold 1.8e-8 to
+  1.5e-7 of the carbon, and the change is 0.8-4.9e-8 of it. Oxygen in
+  molecules changes by at most 2e-8.
+- **Deeper (A_V 1.8-2.8),** the molecules hold up to 1e-3 of the carbon, and
+  the change stays under 9e-8.
+- **Cooling.** CO's share of the coolant cooling is under 3e-10 at A_V < 1.2,
+  and 1.5e-3 at most at A_V 2.75. Over the volume it is 1.2e-5, the same in
+  both runs.
+- **Thermal balance.** Heating and cooling per cell (binned medians) change by
+  at most 0.05%, and T by at most 0.02%.
+
+**pn150k.**
+- **At A_V 0.15-0.64,** the molecules hold 3.4e-8 to 5.2e-5 of the carbon, and
+  the change is at most 2.9e-6 of it. Oxygen in molecules changes by at most
+  7.4e-7 of the oxygen.
+- **Cooling.** CO's share of the coolant cooling is at most 1.2e-5 (A_V 0.64);
+  over the volume it goes from 1.6e-7 to 1.7e-7.
+- **Thermal balance.** Heating and cooling per cell (binned medians) change by
+  at most 0.11%, and T by at most 0.1%.
+
+**What this means.** The reactions changed move at most 3e-6 of the carbon
+and of the oxygen into or out of molecules. Where they act, CO cools the gas by
+about a part in 10^5 or less of what C+, C and O do. The chemistry's removal of
+excited H2 is at most 5e-4 of its radiative decay. The ionization, the thermal
+balance and the H/H2 structure are set by species and processes these reactions
+do not reach, so the rest of the model cannot follow. What the change moves is
+the molecules themselves, and the CO lines through CO.
+
+**The rest of D-491's list, by the same measure (expected, not measured).**
+- **HeH+ and the D-490 coefficient updates** act on trace species too. They
+  should leave the overall model as this change did.
+- **Chlorine** is 33-53% of H2's loss in pn150k's deep gas in Cloudy's budget
+  (D-491). Whether it moves H/H2 there depends on whether that loss is net or
+  a cycle back to H2 through H2Cl+; this is not known.
+- **Secondary ionization** acts on the electrons and the heating rather than on
+  a trace species. In Cloudy (D-484, pn-csup), removing it changed x(H+)
+  behind pn150k's front by about 3x: MOCASSIN/Cloudy went from 0.17-0.77 to
+  0.49-1.78. It is the one item left that can move the structure of the
+  neutral gas.
+- **CO photodissociation** (D-483, cause 2) remains the largest CO divergence.
+  It sets the CO lines.
