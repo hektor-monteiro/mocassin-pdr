@@ -21,6 +21,8 @@ The table lists the data files that enter the path from the field to the molecul
     - C + H$_2$ and CH + H$_2$ ($v\ge1$): the network's own coefficients with the threshold lowered by the level energy.
 
     Written by `tools/d492_h2_level_rates.py` from the supplement's PDF, which is not distributed ({devlog}`D-492`)
+* - `dataPDR/co_shield_visser2009.d`
+  - the $^{12}$CO shielding functions $\Theta$ of {cite:t}`Visser2009` ({ref}`sec:co`): their eight published tables with $^{12}$C/$^{13}$C = 69 ($b_{\mathrm{CO}}$ = 0.3, 3.0 km s$^{-1}$; $T_{\mathrm{ex}}$ = 5, 20, 50, 100 K), as printed, written by `tools/d494_co_shield_visser.py` from the authors' archive ({devlog}`D-494`)
 * - `dataPDR/12c+.dat`, `12c.dat`, `16o.dat`, `12co.dat`
   - coolant level data in LAMDA format {cite:p}`Schoier2005`; for `16o.dat` and `12c.dat` the $^1D$/$^1S\to{}^3P_J$ collision rates are split by $g_J/9$ (`pdr/UPSTREAM.md`, {devlog}`D-285`)
 * - `dataPDR/h2/energy_X.dat`

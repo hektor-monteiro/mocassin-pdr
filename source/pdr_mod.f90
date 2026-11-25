@@ -108,7 +108,7 @@ module pdr_mod
 
     ! D-348: the vendored band-integrated shielding, evaluated for the
     ! diagnostics exactly as CALCULATE_REACTION_RATES evaluates it per ray
-    use functions_module, only : pdrH2PDRATE => H2PDRATE, pdrSCATTER => SCATTER
+    use functions_module, only : pdrH2PDRATE => H2PDRATE, pdrSCATTER => SCATTER, pdrCOSHIELD => COSHIELD   ! D-494
 
     implicit none
 
@@ -381,6 +381,10 @@ module pdr_mod
         pdrEndTimeMod = dble(pdrEndTime)
         pdrRelTol     = 1.0d-8
         pdrAbsTol     = 1.0d-30
+
+        ! D-494: the CO shielding functions of Visser et al. (2009), which
+        ! COSHIELD takes in place of the vendored vDB88 table
+        call readCOShield(trim(adjustl(dataDir))//"/co_shield_visser2009.d")
 
         ! Coolant datafiles. readcoolants allocates coolant(1:coo), which
         ! read_species then indexes (read_species.F90:175) - so it must run
@@ -6253,6 +6257,121 @@ module pdr_mod
         hlrSet = .true.
       end subroutine applyH2LevelRates
 #endif
+
+      !=================================================================
+      ! D-494: THE CO SHIELDING FUNCTIONS OF VISSER ET AL. (2009).
+      !
+      ! readCOShield reads dataPDR/co_shield_visser2009.d (written by
+      ! tools/d494_co_shield_visser.py from the authors' archive; the file's
+      ! header gives the format) into the vendored COSHIELD's table: log10
+      ! Theta of 12CO over log10 N(12CO), log10 N(H2), log10 b(CO) and
+      ! log10 T_ex(CO). COSHIELD interpolates it at each ray's columns and
+      ! the cell's own b(CO), from its temperature and pdrVturb, with
+      ! T_ex = T. Read once by every rank, in both builds; a missing or
+      ! malformed file stops the run. Rank 0 prints the grid and Theta at
+      ! three points, which the tool's --check reproduces.
+      !=================================================================
+      subroutine readCOShield(path)
+        use uclpdr_module, only : CO_SHIELD_LNCO, CO_SHIELD_LNH2, CO_SHIELD_LB, &
+             & CO_SHIELD_LT, CO_SHIELD_LTH
+        use healpix_types, only : kbHP => KB, mpHP => MP
+        implicit none
+        character(len=*), intent(in) :: path
+        character(len=4096) :: line
+        integer :: lu, ios, rec, nco, nh2, nb, nt, k, jh, ib, it, i
+        double precision, allocatable :: row(:)
+        double precision :: chk(3,3), th
+        logical :: lStart
+
+        open(newunit=lu, file=trim(path), status='old', action='read', iostat=ios)
+        if (ios /= 0) then
+           print*, "! readCOShield: cannot open ", trim(path); stop
+        end if
+        rec = 0
+        nco = 0; nh2 = 0; nb = 0; nt = 0
+        do
+           read(lu, '(a)', iostat=ios) line
+           if (ios /= 0) exit
+           line = adjustl(line)
+           if (len_trim(line) == 0 .or. line(1:1) == '#') cycle
+           rec = rec + 1
+           select case (rec)
+           case (1)
+              read(line, *, iostat=ios) nco, nh2, nb, nt
+              if (ios == 0 .and. min(nco, nh2, nb, nt) < 2) ios = 1
+              if (ios == 0) allocate(CO_SHIELD_LNCO(nco), CO_SHIELD_LNH2(nh2), CO_SHIELD_LB(nb), &
+                   & CO_SHIELD_LT(nt), CO_SHIELD_LTH(nco, nh2, nb, nt), row(nco))
+           case (2)
+              read(line, *, iostat=ios) CO_SHIELD_LNCO
+           case (3)
+              read(line, *, iostat=ios) CO_SHIELD_LNH2
+           case (4)
+              read(line, *, iostat=ios) CO_SHIELD_LB
+           case (5)
+              read(line, *, iostat=ios) CO_SHIELD_LT
+           case default
+              k = rec - 6
+              if (k >= nh2*nt*nb) then
+                 ios = 1
+              else
+                 read(line, *, iostat=ios) row
+                 if (ios == 0) then
+                    if (any(row <= 0.d0)) ios = 1
+                 end if
+                 if (ios == 0) then
+                    jh = mod(k, nh2) + 1
+                    it = mod(k/nh2, nt) + 1
+                    ib = k/(nh2*nt) + 1
+                    CO_SHIELD_LTH(:, jh, ib, it) = log10(row)
+                 end if
+              end if
+           end select
+           if (ios /= 0) then
+              print '(a,i0,2a)', " ! readCOShield: bad record ", rec, ": ", trim(line(1:100)); stop
+           end if
+        end do
+        close(lu)
+        if (rec /= 5 + nh2*nt*nb) then
+           print '(a,i0,a,i0)', " ! readCOShield: ", rec, " records, expected ", 5 + nh2*nt*nb; stop
+        end if
+        if (any(CO_SHIELD_LNCO <= 0.d0) .or. any(CO_SHIELD_LNH2 <= 0.d0) .or. &
+             & any(CO_SHIELD_LB <= 0.d0) .or. any(CO_SHIELD_LT <= 0.d0)) then
+           print*, "! readCOShield: an axis value <= 0 in ", trim(path); stop
+        end if
+        CO_SHIELD_LNCO = log10(CO_SHIELD_LNCO)
+        CO_SHIELD_LNH2 = log10(CO_SHIELD_LNH2)
+        CO_SHIELD_LB   = log10(CO_SHIELD_LB)
+        CO_SHIELD_LT   = log10(CO_SHIELD_LT)
+        if (any(CO_SHIELD_LNCO(2:nco) <= CO_SHIELD_LNCO(1:nco-1)) .or. &
+             & any(CO_SHIELD_LNH2(2:nh2) <= CO_SHIELD_LNH2(1:nh2-1)) .or. &
+             & any(CO_SHIELD_LB(2:nb) <= CO_SHIELD_LB(1:nb-1)) .or. &
+             & any(CO_SHIELD_LT(2:nt) <= CO_SHIELD_LT(1:nt-1))) then
+           print*, "! readCOShield: an axis is not ascending in ", trim(path); stop
+        end if
+        deallocate(row)
+
+        if (taskid == 0) then
+           print '(2a)', " ! readCOShield: ", trim(path)
+           print '(a,4(i0,a))', " ! readCOShield: Visser et al. 2009 12CO shielding, ", nco, " N(CO) x ", &
+                & nh2, " N(H2) x ", nb, " b(CO) x ", nt, " T_ex(CO)"
+           print '(a,2es10.3,a,2es10.3,a,2f6.2,a,2f7.1,a)', " ! readCOShield: N(CO)", &
+                & 10.d0**CO_SHIELD_LNCO(1), 10.d0**CO_SHIELD_LNCO(nco), ", N(H2)", &
+                & 10.d0**CO_SHIELD_LNH2(1), 10.d0**CO_SHIELD_LNH2(nh2), ", b(CO)", &
+                & 10.d0**CO_SHIELD_LB(1), 10.d0**CO_SHIELD_LB(nb), " km/s, T_ex", &
+                & 10.d0**CO_SHIELD_LT(1), 10.d0**CO_SHIELD_LT(nt), " K"
+           chk(:,1) = (/1.d15, 1.d20, 30.d0/)
+           chk(:,2) = (/1.d17, 1.d21, 15.d0/)
+           chk(:,3) = (/1.d13, 1.d19, 100.d0/)
+           lStart = start
+           do i = 1, 3
+              th = pdrCOSHIELD(chk(1,i), chk(2,i), chk(3,i))
+              print '(a,es8.1,a,es8.1,a,f6.1,a,f7.4,a,es13.6)', " ! readCOShield: Theta(N(CO)", chk(1,i), &
+                   & ", N(H2)", chk(2,i), ", T", chk(3,i), " K, b(CO)", &
+                   & sqrt(2.d0*kbHP*chk(3,i)/(28.d0*mpHP) + pdrVturbMod**2)/1.d5, " km/s) =", th
+           end do
+           start = lStart
+        end if
+      end subroutine readCOShield
 
 #endif
 end module pdr_mod

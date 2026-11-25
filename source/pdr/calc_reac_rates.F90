@@ -284,7 +284,7 @@
        & ANY(PRODUCT(I,:).EQ."C ") .AND. ANY(PRODUCT(I,:).EQ."O ")) THEN
 !           Loop over all rays
             DO K=0,NRAYS-1
-               RATE(I)=RATE(I) + COPDRATE(ALPHA(I),RAD_SURFACE(K)*LWF(K),AV(K),COLUMN_NCO(K),COLUMN_NH2(K))   ! D-350
+               RATE(I)=RATE(I) + COPDRATE(ALPHA(I),RAD_SURFACE(K)*LWF(K),AV(K),COLUMN_NCO(K),COLUMN_NH2(K),TEMPERATURE)   ! D-350, D-494
             ENDDO
             NRCO=I
             GOTO 10

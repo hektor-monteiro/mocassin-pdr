@@ -66,3 +66,19 @@ regenerate the file:
 The tool needs numpy and `pdftotext` (poppler). The PDF used has md5 `ddf691392d1bd61c2c837f0b8ddb0d8d`, and the
 file written from it has md5 `bf73fa6b784c180a3df7ccacb37c46be`. Cite González-Lezana et al. 2026,
 Veselinova et al. 2021 and Agúndez et al. 2010.
+
+## CO shielding functions (`co_shield_visser2009.d`)
+
+The ¹²CO shielding functions Θ of Visser, van Dishoeck & Black 2009 (A&A 503, 323), read by both builds (DEVLOG
+D-494; the docs, "CO photodissociation"). The file holds the ¹²C¹⁶O block of the eight tables with ¹²C/¹³C = 69,
+`shield.{03,30}.{5,20,50,100}.69-557-36.dat`: b(CO) = 0.3 and 3.0 km/s and T_ex(CO) = 5, 20, 50 and 100 K, each on
+47 N(¹²CO) by 42 N(H₂) values, as printed. The tables include shielding by H at a fixed N(H) = 5e20 cm⁻² and
+5.2e15 cm⁻² of H₂ in J = 4–7. The file is written by `tools/d494_co_shield_visser.py` from the authors' archive
+and must not be edited by hand; to regenerate it:
+
+    curl -L -o CO_shielding_functions.zip https://home.strw.leidenuniv.nl/~ewine/photo/data/CO_photodissociation/CO_shielding_functions.zip
+    LC_ALL=C python -I tools/d494_co_shield_visser.py CO_shielding_functions.zip > dataPDR/co_shield_visser2009.d
+    LC_ALL=C python -I tools/d494_co_shield_visser.py CO_shielding_functions.zip --check
+
+The archive used has md5 `36f2829251adca598664fd88efc9c5fe`, and the file written from it has md5
+`8217843f40334ad42e89e2df659ff410`. Cite Visser et al. 2009.

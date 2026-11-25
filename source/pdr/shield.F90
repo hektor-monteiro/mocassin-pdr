@@ -1,3 +1,4 @@
+! Modified 2026 by Hektor Monteiro for MOCASSIN-PDR (GPL v3); see UPSTREAM.md.
 !C=======================================================================
 !C
 !C     H2 photodissociation rate taking into account
@@ -80,7 +81,7 @@
 !C     S!CATTER  = attenuation due to scattering by dust
 !C
 !C-----------------------------------------------------------------------
-      FUNCTION COPDRATE(K0,G0,AV,NCO,NH2)
+      FUNCTION COPDRATE(K0,G0,AV,NCO,NH2,TGAS)
 
 !      IMPLICIT NONE
 !      real(kind=dp) :: K0,G0,AV,NCO,NH2
@@ -92,7 +93,7 @@
 !     use global_module, only : nh2
      implicit none
      real(kind=dp) :: copdrate
-     real(kind=dp), intent(in) :: k0, g0, av, nco
+     real(kind=dp), intent(in) :: k0, g0, av, nco, tgas   ! TGAS: MOCASSIN-PDR D-494
 !     integer(kind=i4b), intent(in) :: nh2
      real(kind=dp), intent(in) :: nh2
      real(kind=dp) :: lambda, lbar, coshield, scatter
@@ -101,7 +102,7 @@
       LAMBDA=LBAR(NCO,NH2)
 
 !C     Calculate the CO photodissociation rate (COPDRATE)
-      COPDRATE=K0*G0*COSHIELD(NCO,NH2)*SCATTER(AV,LAMBDA)
+      COPDRATE=K0*G0*COSHIELD(NCO,NH2,TGAS)*SCATTER(AV,LAMBDA)
       RETURN
       END
 !C=======================================================================
@@ -372,7 +373,7 @@
 !C     SPLIN2 =
 !C
 !C-----------------------------------------------------------------------
-       FUNCTION COSHIELD(NCO,NH2)
+       FUNCTION COSHIELD(NCO,NH2,TGAS)
 
 !      IMPLICIT NONE
 !      LOGICAL :: START
@@ -389,15 +390,52 @@
 !     use global_module, only : NCO, NH2
      use uclpdr_module, only : start, NCO_GRID, NH2_GRID, SCO_GRID, &
             & DIMCO, SCO_DERIV, DIMH2, SCO_DERIV
+     use uclpdr_module, only : CO_SHIELD_LNCO, CO_SHIELD_LNH2, &     ! MOCASSIN-PDR D-494
+            & CO_SHIELD_LB, CO_SHIELD_LT, CO_SHIELD_LTH
+     use maincode_module, only : v_turb                              ! MOCASSIN-PDR D-494
      implicit none
      real(kind=dp) :: COSHIELD
      real(kind=dp) :: LOGNCO, LOGNH2
 !     integer(kind=i4b), intent(in) :: NCO, NH2
      real(kind=dp), intent(in) :: nh2, nco
+     real(kind=dp), intent(in) :: tgas                               ! MOCASSIN-PDR D-494
+     integer(kind=i4b) :: IX(4), I1, I2, I3, I4
+     real(kind=dp) :: X(4), F(4), W, S
 
       IF(START) THEN
-         CALL SPLIE2(NCO_GRID,NH2_GRID,SCO_GRID,DIMCO,DIMH2,SCO_DERIV)
+         IF(.NOT.ALLOCATED(CO_SHIELD_LTH)) &
+     &      CALL SPLIE2(NCO_GRID,NH2_GRID,SCO_GRID,DIMCO,DIMH2,SCO_DERIV)
          START=.FALSE.
+      ENDIF
+
+!     MOCASSIN-PDR D-494: the shielding functions of Visser, van Dishoeck
+!     & Black (2009, A&A 503, 323) when the host supplies them: log10 Theta
+!     multilinear in log10 N(12CO), log10 N(H2), log10 b(CO) and log10
+!     T_ex(CO), each held at the ends of its grid, with this gas's own
+!     b(CO) = sqrt(2kT/m_CO + v_turb^2) and T_ex = T
+      IF(ALLOCATED(CO_SHIELD_LTH)) THEN
+         X(1)=DLOG10(MAX(NCO,1.0D0))
+         X(2)=DLOG10(MAX(NH2,1.0D0))
+         X(3)=DLOG10(SQRT(2.0D0*KB*TGAS/(28.0D0*MP)+V_TURB**2)/1.0D5)
+         X(4)=DLOG10(TGAS)
+         CALL LOCATE(CO_SHIELD_LNCO,X(1),IX(1),F(1))
+         CALL LOCATE(CO_SHIELD_LNH2,X(2),IX(2),F(2))
+         CALL LOCATE(CO_SHIELD_LB,  X(3),IX(3),F(3))
+         CALL LOCATE(CO_SHIELD_LT,  X(4),IX(4),F(4))
+         S=0.0D0
+         DO I4=0,1
+         DO I3=0,1
+         DO I2=0,1
+         DO I1=0,1
+            W=MERGE(F(1),1.0D0-F(1),I1.EQ.1)*MERGE(F(2),1.0D0-F(2),I2.EQ.1) &
+     &       *MERGE(F(3),1.0D0-F(3),I3.EQ.1)*MERGE(F(4),1.0D0-F(4),I4.EQ.1)
+            S=S+W*CO_SHIELD_LTH(IX(1)+I1,IX(2)+I2,IX(3)+I3,IX(4)+I4)
+         ENDDO
+         ENDDO
+         ENDDO
+         ENDDO
+         COSHIELD=10.0D0**S
+         RETURN
       ENDIF
 
       LOGNCO=DLOG10(NCO+1.0D0)
@@ -413,7 +451,26 @@
       COSHIELD=10.0D0**COSHIELD
 
       RETURN
-      END
+
+      CONTAINS
+
+!     MOCASSIN-PDR D-494: the interval of the ascending axis AX holding XX
+!     (held at the axis' ends) and XX's fraction across it
+        SUBROUTINE LOCATE(AX,XX,I,FR)
+          real(kind=dp), intent(in) :: AX(:), XX
+          integer(kind=i4b), intent(out) :: I
+          real(kind=dp), intent(out) :: FR
+          real(kind=dp) :: Y
+          Y=MIN(MAX(XX,AX(1)),AX(SIZE(AX)))
+          I=1
+          DO WHILE(I.LT.SIZE(AX)-1)
+             IF(AX(I+1).GT.Y) EXIT
+             I=I+1
+          ENDDO
+          FR=(Y-AX(I))/(AX(I+1)-AX(I))
+        END SUBROUTINE LOCATE
+
+      END FUNCTION COSHIELD
 !C=======================================================================
 
 !C=======================================================================
