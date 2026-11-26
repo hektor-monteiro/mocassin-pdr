@@ -216,6 +216,20 @@
     Every reaction's volume rate in the first cell rank 0 solves in each
     0.1-dex bin of A_V (10^-2.5 to 10^1.6), with the chemistry solver's state
     and the state MOCASSIN re-imposes. Read with `tools/d356_channels.py`.
+
+- name: h2LevelRates.out
+  group: pdr
+  writer: 'pdr_mod.f90::writeReactionRates@"file=''output/h2LevelRates.out''"'
+  when: with pdrReacRates.out, every iteration (rewritten), with `pdrDiagRates 2` or more
+  build: pdr3d
+  description: |
+    For the cells of `pdrReacRates.out`, the five reactions of H₂ whose
+    coefficients are taken level by level from `dataPDR/rates_h2_levels.d`
+    ({ref}`sec:h2levels`). The header lists their network rows. Each line
+    gives the cell, A_V and T, then for each row the network's thermal
+    coefficient and the mean over the cell's level populations
+    [cm³ s⁻¹], then the populations of the 302 levels in the level
+    model's order.
 # -------------------------------------------------------------- H2 model
 - name: h2Cells.out
   group: h2

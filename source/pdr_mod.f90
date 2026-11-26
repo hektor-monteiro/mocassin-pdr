@@ -108,7 +108,7 @@ module pdr_mod
 
     ! D-348: the vendored band-integrated shielding, evaluated for the
     ! diagnostics exactly as CALCULATE_REACTION_RATES evaluates it per ray
-    use functions_module, only : pdrH2PDRATE => H2PDRATE, pdrSCATTER => SCATTER
+    use functions_module, only : pdrH2PDRATE => H2PDRATE, pdrSCATTER => SCATTER, pdrCOSHIELD => COSHIELD   ! D-494
 
     implicit none
 
@@ -155,6 +155,19 @@ module pdr_mod
     ! D-377: the MOCASSIN frequency bin of each coolant transition (upper,
     ! lower, coolant); 0 outside the grid. Built on first use.
     integer, allocatable          :: pdrTrBin(:,:,:)
+    ! D-492: rate coefficients by H2 level (dataPDR/rates_h2_levels.d,
+    ! readH2LevelRates). For hlrN network rows the cell's coefficient is the
+    ! mean over the level model's populations of each level's own
+    ! coefficient (applyH2LevelRates); hlrEnt(slot, level) is the data line a
+    ! level takes, 0 for the network's own coefficient
+    integer                       :: hlrN = 0
+    integer, allocatable          :: hlrRow(:), hlrEnt(:,:), hlrTyp(:)
+    double precision, allocatable :: hlrA(:), hlrB(:), hlrG(:), hlrTmin(:)
+    ! the last cell's network and level-mean coefficients and populations,
+    ! for writeReactionRates; hlrSet says they belong to the cell in hand
+    double precision, allocatable :: hlrKnet(:), hlrKlev(:)
+    real, allocatable             :: hlrPop(:)
+    logical                       :: hlrSet = .false.
 
     ! D-348: per-A_V-bin sums over the cells this rank solved in the current
     ! coupling pass, reduced and printed by reportDiffuseDiag. The bins are
@@ -368,6 +381,10 @@ module pdr_mod
         pdrEndTimeMod = dble(pdrEndTime)
         pdrRelTol     = 1.0d-8
         pdrAbsTol     = 1.0d-30
+
+        ! D-494: the CO shielding functions of Visser et al. (2009), which
+        ! COSHIELD takes in place of the vendored vDB88 table
+        call readCOShield(trim(adjustl(dataDir))//"/co_shield_visser2009.d")
 
         ! Coolant datafiles. readcoolants allocates coolant(1:coo), which
         ! read_species then indexes (read_species.F90:175) - so it must run
@@ -3734,6 +3751,10 @@ module pdr_mod
         ! by the chemistry and, through RATE(NRH2), by CALC_HEATING's
         ! photodissociation and pumping heating below.
         if (allocated(grid%h2Sol) .and. NR2 > 0) pdrRate(NR2) = dble(max(grid%h2Sol(cellP), 0.))
+        ! D-492: five reactions of H2 at the mean over this cell's level
+        ! populations of each level's own coefficient (applyH2LevelRates)
+        hlrSet = .false.
+        if (allocated(grid%h2Pop)) call applyH2LevelRates(grid%h2Pop(cellP,:), Tg)
 #endif
         ! D-403: charge transfer of the linked elements with hydrogen at the
         ! one coefficient ionBalance used for this cell (pdrCtCoef, at the
@@ -4948,6 +4969,7 @@ module pdr_mod
         double precision, intent(in) :: xs(:), xi(:)
 
         integer, save              :: iterLast = -1, lun = -1
+        integer, save :: lunH = -1
         logical, save              :: lgBin(0:40) = .false.
         integer, allocatable, save :: rIdx(:,:)
         integer          :: i, j, k, ib
@@ -4958,7 +4980,7 @@ module pdr_mod
         ib = int((log10(av) + 2.5d0)*10.d0)
         if (ib < 0 .or. ib > 40) return
         if (nIterateMC /= iterLast) then
-           if (lun > 0) close(lun)
+           if (lun /= -1) close(lun)
            open(newunit=lun, file='output/pdrReacRates.out', status='replace', &
                 & action='write')
            write(lun, '(a,i4,a,i4,a,i5)') '# D-356 reaction rates, MC iteration', &
@@ -4970,6 +4992,20 @@ module pdr_mod
               write(lun, '(1x,a)', advance='no') trim(adjustl(pdrSpecies(j)))
            end do
            write(lun, *)
+           if (lunH /= -1) close(lunH)
+           lunH = -1
+           if (hlrN > 0) then
+              open(newunit=lunH, file='output/h2LevelRates.out', status='replace', action='write')
+              write(lunH, '(a,i4,a,i3,a,i4)') '# D-492 H2 reaction coefficients by level, MC iteration', &
+                   & nIterateMC, '  nrow', hlrN, '  nlev', size(hlrPop)
+              write(lunH, '(a)', advance='no') '# network rows:'
+              do i = 1, hlrN
+                 write(lunH, '(1x,i0)', advance='no') hlrRow(i)
+              end do
+              write(lunH, *)
+              write(lunH, '(a)') '# row: cell A_V T[K], then per network row k_network k_level ' // &
+                   & '[cm3 s-1], then the cell''s level populations (h2Pop, the level model''s order)'
+           end if
            lgBin = .false.
            iterLast = nIterateMC
         end if
@@ -5015,6 +5051,11 @@ module pdr_mod
         ! es13.4e3: a plain es12.4 drops the E of a three-digit exponent
         write(lun, '(999es13.4e3)') xs(1:pdrNspecMod), xi(1:pdrNspecMod), R
         flush(lun)
+        if (lunH /= -1 .and. hlrSet) then
+           write(lunH, '(i7,2es13.5,999es13.5e3)') cellP, av, Tg, (hlrKnet(i), hlrKlev(i), i = 1, hlrN), &
+                & hlrPop(1:size(hlrPop))
+           flush(lunH)
+        end if
         deallocate(R)
       end subroutine writeReactionRates
 
@@ -5274,6 +5315,12 @@ module pdr_mod
            call h2ReadElec(trim(h2Dir))
            if (taskid == 0) print '(a,i4,a,i5,a,i6,a)', " ! h2LevelModel: ", h2NX, " X levels, ", &
                 & h2NU, " excited levels, ", h2NT, " pumping lines"
+           ! D-492: the reactions of H2 by level, on every rank
+           if (len_trim(pdrDataDir) > 0) then
+              call readH2LevelRates(trim(pdrDataDir)//"/rates_h2_levels.d")
+           else
+              call readH2LevelRates(PREFIX//"/share/mocassin/dataPDR/rates_h2_levels.d")
+           end if
         end if
 
         nCel = grid(1)%nCells
@@ -6026,6 +6073,305 @@ module pdr_mod
         lgSaid = .true.
       end subroutine h2LevelModel
 #endif
+
+#ifdef RAYTHEIA
+      !=================================================================
+      ! D-492: REACTIONS OF H2 BY LEVEL.
+      !
+      ! readH2LevelRates reads dataPDR/rates_h2_levels.d (written by
+      ! tools/d492_h2_level_rates.py; the file's header gives the format):
+      ! each line names a reaction by two reactants and two products, which
+      ! must match exactly one network row, a range of v and J, and a
+      ! coefficient - "fit": alpha (T/300)^beta exp(-gamma/T), with T held at
+      ! Tmin below it when gamma < 0, as CALCULATE_REACTION_RATES does; "red":
+      ! the network row's own alpha, beta, gamma with gamma lowered by the
+      ! level's energy. A level takes the first line whose ranges contain it;
+      ! a level no line contains keeps the network's coefficient. Read once,
+      ! by every rank, after the level model's own data.
+      !=================================================================
+      subroutine readH2LevelRates(path)
+        use h2_mod, only : h2NX, h2V, h2J
+        implicit none
+        character(len=*), intent(in) :: path
+        character(len=512) :: line
+        character(len=10)  :: r1, r2, p1, p2
+        character(len=4)   :: typ
+        character(len=64)  :: src
+        integer :: lu, ios, nE, e, iR, nM, s, l, v0, v1, j0, j1, nCov
+        integer, allocatable :: eRow(:), eV0(:), eV1(:), eJ0(:), eJ1(:)
+        double precision :: a, b, g, tmin
+        integer :: k1
+        character(len=80) :: desc
+
+        open(newunit=lu, file=trim(path), status='old', action='read', iostat=ios)
+        if (ios /= 0) then
+           print*, "! readH2LevelRates: cannot open ", trim(path); stop
+        end if
+        nE = 0
+        do
+           read(lu, '(a)', iostat=ios) line
+           if (ios /= 0) exit
+           line = adjustl(line)
+           if (len_trim(line) == 0 .or. line(1:1) == '#') cycle
+           nE = nE + 1
+        end do
+        if (nE == 0) then
+           print*, "! readH2LevelRates: no data in ", trim(path); stop
+        end if
+        allocate(eRow(nE), eV0(nE), eV1(nE), eJ0(nE), eJ1(nE), hlrTyp(nE), &
+             & hlrA(nE), hlrB(nE), hlrG(nE), hlrTmin(nE))
+        rewind(lu)
+        e = 0
+        do
+           read(lu, '(a)', iostat=ios) line
+           if (ios /= 0) exit
+           line = adjustl(line)
+           if (len_trim(line) == 0 .or. line(1:1) == '#') cycle
+           e = e + 1
+           read(line, *, iostat=ios) r1, r2, p1, p2, v0, v1, j0, j1, typ, a, b, g, tmin, src
+           if (ios /= 0) then
+              print*, "! readH2LevelRates: cannot read: ", trim(line); stop
+           end if
+           if (trim(r1) /= "H2" .and. trim(r2) /= "H2") then
+              print*, "! readH2LevelRates: not a reaction of H2: ", trim(line); stop
+           end if
+           select case (trim(typ))
+           case ("fit")
+              hlrTyp(e) = 1
+           case ("red")
+              hlrTyp(e) = 2
+           case default
+              print*, "! readH2LevelRates: unknown type: ", trim(line); stop
+           end select
+           nM = 0
+           do iR = 1, pdrNreacMod
+              if (sameSet((/r1, r2, '          '/), pdrReactant(iR,1:3), 3) .and. &
+                   & sameSet((/p1, p2, '          ', '          '/), pdrProduct(iR,1:4), 4)) then
+                 nM = nM + 1; eRow(e) = iR
+              end if
+           end do
+           if (nM /= 1) then
+              print '(a,i0,a,a)', " ! readH2LevelRates: ", nM, " network rows match: ", trim(line); stop
+           end if
+           eV0(e) = v0; eV1(e) = v1; eJ0(e) = j0; eJ1(e) = j1
+           hlrA(e) = a; hlrB(e) = b; hlrG(e) = g; hlrTmin(e) = tmin
+        end do
+        close(lu)
+
+        ! the rows, in order of first appearance
+        allocate(hlrRow(nE))
+        hlrN = 0
+        do e = 1, nE
+           if (any(hlrRow(1:hlrN) == eRow(e))) cycle
+           hlrN = hlrN + 1; hlrRow(hlrN) = eRow(e)
+        end do
+        allocate(hlrEnt(hlrN, h2NX), hlrKnet(hlrN), hlrKlev(hlrN), hlrPop(h2NX))
+        hlrEnt = 0
+        do s = 1, hlrN
+           do l = 1, h2NX
+              do e = 1, nE
+                 if (eRow(e) /= hlrRow(s)) cycle
+                 if (h2V(l) < eV0(e) .or. h2V(l) > eV1(e)) cycle
+                 if (h2J(l) < eJ0(e) .or. h2J(l) > eJ1(e)) cycle
+                 hlrEnt(s, l) = e; exit
+              end do
+           end do
+           nCov = count(hlrEnt(s, :) > 0)
+           if (taskid == 0) then
+              write(desc, '(5(a,1x))') (trim(adjustl(pdrReactant(hlrRow(s), k1))), k1 = 1, 2), '->', &
+                   & (trim(adjustl(pdrProduct(hlrRow(s), k1))), k1 = 1, 2)
+              print '(a,i4,2a,i4,a,i4,a)', " ! readH2LevelRates: row", hlrRow(s), ": ", trim(desc), nCov, &
+                   & " of ", h2NX, " levels by level, the others at the network's coefficient"
+           end if
+        end do
+        deallocate(eRow, eV0, eV1, eJ0, eJ1)
+
+      contains
+
+        ! x and y hold the same names, each as often (blank entries count)
+        logical function sameSet(x, y, n)
+          integer, intent(in)          :: n
+          character(len=*), intent(in) :: x(n), y(n)
+          integer :: i1, c1, c2, i2
+          sameSet = .true.
+          do i1 = 1, n
+             c1 = 0; c2 = 0
+             do i2 = 1, n
+                if (trim(adjustl(x(i2))) == trim(adjustl(x(i1)))) c1 = c1 + 1
+                if (trim(adjustl(y(i2))) == trim(adjustl(x(i1)))) c2 = c2 + 1
+             end do
+             if (c1 /= c2) then
+                sameSet = .false.; return
+             end if
+          end do
+        end function sameSet
+
+      end subroutine readH2LevelRates
+
+      !-----------------------------------------------------------------
+      ! D-492: the cell's coefficient of each such row, the mean over the
+      ! level model's populations pop (h2Pop) of each level's own
+      ! coefficient at T, the temperature the network's coefficients were
+      ! evaluated at. pdrRate(row) holds the network's on entry and the mean
+      ! on exit. A cell with no populations keeps the network's.
+      !-----------------------------------------------------------------
+      subroutine applyH2LevelRates(pop, T)
+        use h2_mod, only : h2NX, h2E
+        implicit none
+        real, intent(in)             :: pop(:)
+        double precision, intent(in) :: T
+        double precision, parameter  :: hcK = 1.4387769d0       ! hc/k [cm K]
+        integer          :: s, l, e, iR
+        double precision :: sw, k, kl, Tl
+
+        hlrSet = .false.
+        if (hlrN == 0) return
+        sw = 0.d0
+        do l = 1, h2NX
+           sw = sw + dble(max(pop(l), 0.))
+        end do
+        if (sw <= 0.d0) return
+        do s = 1, hlrN
+           iR = hlrRow(s)
+           hlrKnet(s) = pdrRate(iR)
+           kl = 0.d0
+           do l = 1, h2NX
+              if (pop(l) <= 0.) cycle
+              e = hlrEnt(s, l)
+              if (e == 0) then
+                 k = pdrRate(iR)
+              else if (hlrTyp(e) == 1) then
+                 Tl = T
+                 if (hlrG(e) < 0.d0 .and. T < hlrTmin(e)) Tl = hlrTmin(e)
+                 k = hlrA(e)*(Tl/300.d0)**hlrB(e)*exp(-hlrG(e)/Tl)
+              else
+                 k = pdrAlpha(iR)*(T/300.d0)**pdrBeta(iR) &
+                      & *exp(-max(0.d0, pdrGamma(iR) - hcK*h2E(l))/T)
+              end if
+              kl = kl + dble(pop(l))*k
+           end do
+           hlrKlev(s) = kl/sw
+           pdrRate(iR) = hlrKlev(s)
+        end do
+        hlrPop(1:h2NX) = pop(1:h2NX)
+        hlrSet = .true.
+      end subroutine applyH2LevelRates
+#endif
+
+      !=================================================================
+      ! D-494: THE CO SHIELDING FUNCTIONS OF VISSER ET AL. (2009).
+      !
+      ! readCOShield reads dataPDR/co_shield_visser2009.d (written by
+      ! tools/d494_co_shield_visser.py from the authors' archive; the file's
+      ! header gives the format) into the vendored COSHIELD's table: log10
+      ! Theta of 12CO over log10 N(12CO), log10 N(H2), log10 b(CO) and
+      ! log10 T_ex(CO). COSHIELD interpolates it at each ray's columns and
+      ! the cell's own b(CO), from its temperature and pdrVturb, with
+      ! T_ex = T. Read once by every rank, in both builds; a missing or
+      ! malformed file stops the run. Rank 0 prints the grid and Theta at
+      ! three points, which the tool's --check reproduces.
+      !=================================================================
+      subroutine readCOShield(path)
+        use uclpdr_module, only : CO_SHIELD_LNCO, CO_SHIELD_LNH2, CO_SHIELD_LB, &
+             & CO_SHIELD_LT, CO_SHIELD_LTH
+        use healpix_types, only : kbHP => KB, mpHP => MP
+        implicit none
+        character(len=*), intent(in) :: path
+        character(len=4096) :: line
+        integer :: lu, ios, rec, nco, nh2, nb, nt, k, jh, ib, it, i
+        double precision, allocatable :: row(:)
+        double precision :: chk(3,3), th
+        logical :: lStart
+
+        open(newunit=lu, file=trim(path), status='old', action='read', iostat=ios)
+        if (ios /= 0) then
+           print*, "! readCOShield: cannot open ", trim(path); stop
+        end if
+        rec = 0
+        nco = 0; nh2 = 0; nb = 0; nt = 0
+        do
+           read(lu, '(a)', iostat=ios) line
+           if (ios /= 0) exit
+           line = adjustl(line)
+           if (len_trim(line) == 0 .or. line(1:1) == '#') cycle
+           rec = rec + 1
+           select case (rec)
+           case (1)
+              read(line, *, iostat=ios) nco, nh2, nb, nt
+              if (ios == 0 .and. min(nco, nh2, nb, nt) < 2) ios = 1
+              if (ios == 0) allocate(CO_SHIELD_LNCO(nco), CO_SHIELD_LNH2(nh2), CO_SHIELD_LB(nb), &
+                   & CO_SHIELD_LT(nt), CO_SHIELD_LTH(nco, nh2, nb, nt), row(nco))
+           case (2)
+              read(line, *, iostat=ios) CO_SHIELD_LNCO
+           case (3)
+              read(line, *, iostat=ios) CO_SHIELD_LNH2
+           case (4)
+              read(line, *, iostat=ios) CO_SHIELD_LB
+           case (5)
+              read(line, *, iostat=ios) CO_SHIELD_LT
+           case default
+              k = rec - 6
+              if (k >= nh2*nt*nb) then
+                 ios = 1
+              else
+                 read(line, *, iostat=ios) row
+                 if (ios == 0) then
+                    if (any(row <= 0.d0)) ios = 1
+                 end if
+                 if (ios == 0) then
+                    jh = mod(k, nh2) + 1
+                    it = mod(k/nh2, nt) + 1
+                    ib = k/(nh2*nt) + 1
+                    CO_SHIELD_LTH(:, jh, ib, it) = log10(row)
+                 end if
+              end if
+           end select
+           if (ios /= 0) then
+              print '(a,i0,2a)', " ! readCOShield: bad record ", rec, ": ", trim(line(1:100)); stop
+           end if
+        end do
+        close(lu)
+        if (rec /= 5 + nh2*nt*nb) then
+           print '(a,i0,a,i0)', " ! readCOShield: ", rec, " records, expected ", 5 + nh2*nt*nb; stop
+        end if
+        if (any(CO_SHIELD_LNCO <= 0.d0) .or. any(CO_SHIELD_LNH2 <= 0.d0) .or. &
+             & any(CO_SHIELD_LB <= 0.d0) .or. any(CO_SHIELD_LT <= 0.d0)) then
+           print*, "! readCOShield: an axis value <= 0 in ", trim(path); stop
+        end if
+        CO_SHIELD_LNCO = log10(CO_SHIELD_LNCO)
+        CO_SHIELD_LNH2 = log10(CO_SHIELD_LNH2)
+        CO_SHIELD_LB   = log10(CO_SHIELD_LB)
+        CO_SHIELD_LT   = log10(CO_SHIELD_LT)
+        if (any(CO_SHIELD_LNCO(2:nco) <= CO_SHIELD_LNCO(1:nco-1)) .or. &
+             & any(CO_SHIELD_LNH2(2:nh2) <= CO_SHIELD_LNH2(1:nh2-1)) .or. &
+             & any(CO_SHIELD_LB(2:nb) <= CO_SHIELD_LB(1:nb-1)) .or. &
+             & any(CO_SHIELD_LT(2:nt) <= CO_SHIELD_LT(1:nt-1))) then
+           print*, "! readCOShield: an axis is not ascending in ", trim(path); stop
+        end if
+        deallocate(row)
+
+        if (taskid == 0) then
+           print '(2a)', " ! readCOShield: ", trim(path)
+           print '(a,4(i0,a))', " ! readCOShield: Visser et al. 2009 12CO shielding, ", nco, " N(CO) x ", &
+                & nh2, " N(H2) x ", nb, " b(CO) x ", nt, " T_ex(CO)"
+           print '(a,2es10.3,a,2es10.3,a,2f6.2,a,2f7.1,a)', " ! readCOShield: N(CO)", &
+                & 10.d0**CO_SHIELD_LNCO(1), 10.d0**CO_SHIELD_LNCO(nco), ", N(H2)", &
+                & 10.d0**CO_SHIELD_LNH2(1), 10.d0**CO_SHIELD_LNH2(nh2), ", b(CO)", &
+                & 10.d0**CO_SHIELD_LB(1), 10.d0**CO_SHIELD_LB(nb), " km/s, T_ex", &
+                & 10.d0**CO_SHIELD_LT(1), 10.d0**CO_SHIELD_LT(nt), " K"
+           chk(:,1) = (/1.d15, 1.d20, 30.d0/)
+           chk(:,2) = (/1.d17, 1.d21, 15.d0/)
+           chk(:,3) = (/1.d13, 1.d19, 100.d0/)
+           lStart = start
+           do i = 1, 3
+              th = pdrCOSHIELD(chk(1,i), chk(2,i), chk(3,i))
+              print '(a,es8.1,a,es8.1,a,f6.1,a,f7.4,a,es13.6)', " ! readCOShield: Theta(N(CO)", chk(1,i), &
+                   & ", N(H2)", chk(2,i), ", T", chk(3,i), " K, b(CO)", &
+                   & sqrt(2.d0*kbHP*chk(3,i)/(28.d0*mpHP) + pdrVturbMod**2)/1.d5, " km/s) =", th
+           end do
+           start = lStart
+        end if
+      end subroutine readCOShield
 
 #endif
 end module pdr_mod

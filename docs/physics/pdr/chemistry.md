@@ -6,7 +6,7 @@ The network is 3D-PDR’s REDUCED network (files `dataPDR/species_reduced.d` and
 
 H, H$_2$, H$^+$, H$_2^+$, H$_3^+$, He, He$^+$, C, C$^+$, CH, CH$^+$, CH$_2$, CH$_2^+$, CH$_3$, CH$_3^+$, CH$_4$, CH$_4^+$, CH$_5^+$, O, O$^+$, OH, OH$^+$, H$_2$O, H$_2$O$^+$, H$_3$O$^+$, O$_2$, O$_2^+$, CO, CO$^+$, HCO$^+$, Mg, Mg$^+$, e$^-$,
 
-and 332 reactions: 3D-PDR’s 331 plus reaction 332, $e^-+\mathrm{H_2^+}\to e^-+\mathrm H+\mathrm H^+$ ($2\times10^{-7}e^{-30720/T}$ cm$^3$ s$^{-1}$), appended in this project because the network had no electron-impact dissociation of H$_2^+$, Cloudy’s main H$_2^+$ sink in ionised gas (`pdr/UPSTREAM.md`, {devlog}`D-395`); the Arrhenius form is the one of Cloudy’s `mole_co_umisthack.dat`, which attributes it to {cite:t}`Janev1987`. Of the 332, 28 are photoreactions, 8 cosmic-ray and 15 cosmic-ray-induced photoreactions ({ref}`sec:photorates`), and three carry the grain marker `#`: grain formation of H$_2$ (328) and the grain-assisted recombinations of He$^+$ and C$^+$ (330, 331). These two have no term in the generated right-hand side, so their coefficients are computed but unused and 330 reactions act in the solve. The other 278 are two-body reactions: ion–molecule, neutral–neutral and charge-transfer reactions, dissociative and radiative recombination, radiative association and collisional dissociation. The ODE right-hand side is generated C code selected at compile time ({src}`pdr/odes_reduced.c`, flag `-DREDUCED`); the keyword `pdrNetwork` only validates that the requested network is the compiled one.
+and 332 reactions: 3D-PDR’s 331 plus reaction 332, $e^-+\mathrm{H_2^+}\to e^-+\mathrm H+\mathrm H^+$ ($2\times10^{-7}e^{-30720/T}$ cm$^3$ s$^{-1}$), appended in this project because the network had no electron-impact dissociation of H$_2^+$, Cloudy’s main H$_2^+$ sink in ionised gas (`pdr/UPSTREAM.md`, {devlog}`D-395`); the Arrhenius form is the one of Cloudy’s `mole_co_umisthack.dat`, which attributes it to {cite:t}`Janev1987`. Reactions 94 and 95, C$^+$ + OH $\to$ CO$^+$ + H and $\to$ CO + H$^+$, carry the quantum statistical rate of {cite:t}`Dagdigian2019` in place of 3D-PDR’s $7.7\times10^{-10}$ cm$^3$ s$^{-1}$ each: the total $2.65\times10^{-9}(T/300)^{-0.221}e^{-4.94/T}$ cm$^3$ s$^{-1}$, fitted to his table for 10–1000 K within 5%, split 0.80/0.20 between the two channels as he finds (`pdr/UPSTREAM.md`, {devlog}`D-489`). Of the 332, 28 are photoreactions, 8 cosmic-ray and 15 cosmic-ray-induced photoreactions ({ref}`sec:photorates`), and three carry the grain marker `#`: grain formation of H$_2$ (328) and the grain-assisted recombinations of He$^+$ and C$^+$ (330, 331). These two have no term in the generated right-hand side, so their coefficients are computed but unused and 330 reactions act in the solve. The other 278 are two-body reactions: ion–molecule, neutral–neutral and charge-transfer reactions, dissociative and radiative recombination, radiative association and collisional dissociation. The ODE right-hand side is generated C code selected at compile time ({src}`pdr/odes_reduced.c`, flag `-DREDUCED`); the keyword `pdrNetwork` only validates that the requested network is the compiled one.
 
 Two-body coefficients follow the modified Arrhenius form 
 
@@ -22,6 +22,87 @@ $$
 $$ (eq:odes)
 
  with two-body coefficients $k_{jk}$, $k_{ij}$ \[cm$^3$ s$^{-1}$\] and first-order rates $k_j$, $k_i$ \[s$^{-1}$\] (photoreactions and cosmic rays, {ref}`sec:photorates`). Grain formation enters as $R_{\mathrm f}\,x(\mathrm H)\,n_{\mathrm H}$ in $\mathrm{d}x(\mathrm{H_2})/\mathrm{d}t$ and twice that as a loss of H. Inside the right-hand side the electron abundance is not a free variable: it is the sum of the network’s cations plus `xe_extra`, the electrons of the ions the network has no species for (higher stages, other elements), supplied by the bridge ({devlog}`D-402`; {src}`pdr/odes_reduced.c::f@"x_e = chemistry_module_mp_xe_extra_+x[0]+x[1]+x[3]+x[5]+x[6]+x[7]+x[8]+x[9]+x[10]+x[12]+x[13]+x[14]+x[15]+x[18]+x[19]+x[22]+x[23]+x[26]; /* D-402 xe_extra */"`).
+
+(sec:h2levels)=
+## Reactions of H$_2$ by level
+In the 3D build, five reactions of H$_2$ take a coefficient for each rovibrational level $l$ of $X$. The cell's coefficient is their mean over the level model's populations $n_l$ ({ref}`sec:h2model`):
+
+$$
+k(T) = \frac{\sum_l n_l\,k_l(T)}{\sum_l n_l},
+$$ (eq:klevels)
+
+with $k_l$ the level's own coefficient where the data give one, and the network's thermal coefficient otherwise ({src}`pdr_mod.f90::applyH2LevelRates`, {devlog}`D-492`). In each PDR iteration the level model first solves the populations on that iteration's field ({src}`iteration_mod.f90::iterateMC@"call h2LevelModel(grid(1:nGrids), 1)"`). Each cell's chemistry then takes two things from those same populations: its H$_2$ photodissociation rate and these five coefficients ({src}`pdr_mod.f90::pdrStep@"call applyH2LevelRates"`). $T$ is the temperature at which the network's other coefficients are evaluated: the gas temperature, held within `pdrTmin`–`pdrTmax` ({ref}`kw-pdrTmin`, {ref}`kw-pdrTmax`). The level energies $E_l$ are those of `dataPDR/h2/energy_X.dat`. The 1D build has no level populations, so it keeps the network's coefficients for all five reactions.
+
+:::{list-table} The five reactions taken by level, and their data.
+:name: tab:h2levels
+:header-rows: 1
+:widths: 20 12 40 28
+
+* - Reaction (network row)
+  - Levels by level
+  - $k_l$
+  - Levels beyond the data
+* - C$^+$ + H$_2$ → CH$^+$ + H (52)
+  - all 302
+  - per-level totals of the statistical quantum state-to-state coefficients of {cite:t}`GonzalezLezana2026`, for 31 levels: $v=0$, $J\le13$; $v=1$, $J\le10$; $v=2$, $J\le5$. Fitted with Eq. {eq}`eq:arrhenius` at 50–1500 K
+  - $v\le2$: the highest computed $J$ of the same $v$. $v\ge3$: $(v,J)=(2,J)$ for $J\le4$, and $(2,5)$ above
+* - O + H$_2$ → OH + H (13)
+  - all 302
+  - Table 1 of {cite:t}`Veselinova2021`, as printed, for 88 levels, $v\le7$ and $J\le10$. Their fits are valid at 100–3000 K, or 200–3000 K for $v=0$, $J\le3$
+  - $J>10$: $J=10$ of the same $v$. $v\ge8$: $(7,J)$, and $(7,10)$ for $J\ge10$
+* - C + H$_2$ → CH + H (9)
+  - $v\ge1$ (270)
+  - the network's $\alpha$, $\beta$, $\gamma$ ($6.64\times10^{-10}$, 0, 11 700 K), with $\gamma$ lowered by the level's energy
+  - $v=0$: the network's coefficient
+* - CH + H$_2$ → CH$_2$ + H (10)
+  - $v\ge1$ (270)
+  - the same rule, on the network's $5.46\times10^{-10}$, 0, 1943 K
+  - $v=0$: the network's coefficient
+* - OH + H$_2$ → H$_2$O + H (14)
+  - $v\ge1$ (270)
+  - $1.52\times10^{-11}(T/300)^{1.33}e^{-902/T}$ cm$^3$ s$^{-1}$ at every $v\ge1$: the H$_2$($v=1$) coefficient of {cite:t}`Agundez2010` (Table 1, 250–2000 K)
+  - $v=0$: the network's coefficient
+:::
+
+**C$^+$ + H$_2$.**
+- **The totals.** The supplementary information (Part A) tabulates state-to-state coefficients at 50, 100, 500, 1000 and 1500 K. Each initial level's total is the sum over the product rows printed there. Two tables lack one product row in the PDF, so their totals are short by that row:
+  - $(v,J)=(1,3)$ lacks CH$^+$(2,5), about $10^{-63}$;
+  - $(1,5)$ lacks (0,0), about 1.2% of its total.
+- **The fits.** A least-squares fit of Eq. {eq}`eq:arrhenius` in $\ln k$ reproduces every total within 3.4% at the five temperatures. The $(0,0)$ fit gives $\gamma=4650$ K against the reaction's 4620 K endothermicity. For $v=0$, $J\ge8$ and every $v\ge1$, the coefficients are $3.8$–$6.2\times10^{-10}$ cm$^3$ s$^{-1}$ and depend only weakly on $T$.
+- **The fine-structure factor.** The supplement does not say whether its coefficients include C$^+$'s fine-structure partition function. The totals are used as printed, without applying that factor again. Two tests point the same way:
+  - Over Boltzmann populations at 100–1500 K, the totals give 1.3–1.7 times the fit $7.4\times10^{-10}e^{-4537/T}$ to the thermal coefficient {cite:t}`Hierl1997` measured at 400–1300 K. With the factor applied again, they give 0.5–0.6 times it.
+  - The totals reproduce the lumped H$_2$ coefficient of {cite:t}`Sil2026`, $9.9\times10^{-12}$ against $9.3\times10^{-12}$ cm$^3$ s$^{-1}$ at 1000 K. The factor would put them three times below it.
+- **Against the network.** Over Boltzmann populations the totals are 11–18 times the thermal coefficient REDUCED carries, $1.0\times10^{-10}e^{-4640/T}$, at 300–1500 K. UMIST RATE22 and Cloudy carry the same value.
+
+**O + H$_2$.** The 88 rows of Veselinova et al.'s Table 1 are transcribed in the generator and were checked against the paper, 88 of 88. Over Boltzmann populations they give 0.5–1.5 times REDUCED's coefficient at 300–8000 K.
+
+**C + H$_2$ and CH + H$_2$.** These reactions have no state-specific data. For $v\ge1$ the network's coefficient is used with its threshold lowered by the level's energy:
+
+$$
+k_l=\alpha\,(T/300)^{\beta}\exp[-\max(0,\gamma-E_l/k_{\mathrm B})/T].
+$$
+
+C + H$_2$ is endothermic by 0.99 eV ($\gamma$ = 11 700 K). H$_2$($v=1$, $J=0$) at 5987 K leaves 5713 K of the barrier, and $v=2$ at 11 635 K leaves 65 K. So C reacts with $v\ge2$ at about the collision rate, as {cite:t}`Agundez2010` expect. Agúndez et al. do not recommend lowering every barrier by the internal energy as a general rule. It is used here only for these two reactions, which have no data.
+
+**Temperatures outside the data.** The fits are used as written at every temperature the chemistry reaches, outside the ranges the data cover too. Those ranges are 50–1500 K for C$^+$ + H$_2$ and 100–3000 K for O + H$_2$; the gas reaches 4000–17 000 K in the front cells of the benchmark models and 10–20 K deep in hiipdr. Where $\gamma<0$, a temperature below the line's $T_{\min}$ is taken as $T_{\min}$, as the network does for its own negative-$\gamma$ fits ({src}`pdr/calc_reac_rates.F90::CALCULATE_REACTION_RATES@"Clamp evaluation temperature to RTMIN"`). This applies to 32 lines of C$^+$ + H$_2$ ($T_{\min}$ = 50 K) and 32 of O + H$_2$ (100 K).
+
+**The data file.** The coefficients are read once, by every rank, from `dataPDR/rates_h2_levels.d` ({src}`pdr_mod.f90::readH2LevelRates`). Its header gives the format:
+- Each line names a reaction by two reactants and two products, a range of $v$ and of $J$, and a coefficient. The type `fit` is Eq. {eq}`eq:arrhenius` with its $\alpha$, $\beta$, $\gamma$ and $T_{\min}$. The type `red` is the network row's own coefficient with $\gamma$ lowered by $E_l$, as above.
+- A level takes the first line whose ranges contain it. A level that no line contains keeps the network's coefficient.
+- The run stops if the file is missing, or if a line's reactants and products match other than exactly one network row.
+- At start-up rank 0 prints, for each row, how many of the 302 levels are taken by level: 302 for rows 52 and 13, and 270 for rows 9, 10 and 14.
+
+The file is written by `tools/d492_h2_level_rates.py` and is not edited by hand. The tool reads the C$^+$ + H$_2$ tables from the supplement's PDF, which is not distributed here, and holds the Veselinova et al. table itself. `--check` prints each fit's largest deviation and the Boltzmann comparisons above. `dataPDR/README.md` gives the command and the checksums.
+
+**What is not included.** These are not taken by level:
+- H$^+$ + H$_2$($v\ge4$) → H$_2^+$ + H (no state-specific data in hand);
+- He$^+$ + H$_2$($v$), where {cite:t}`Agundez2010` found no effect;
+- CH$_2$ + H$_2$, CH$_3$ + H$_2$ and O$_2$ + H$_2$, which have barriers and no data;
+- collisional dissociation from excited levels.
+
+The chemistry's removal of excited molecules is not returned to the level balance. An upper bound, with the collision-limit C$^+$ coefficient and barrierless C, O, OH and CH, is $2.7\times10^{-5}$ of their radiative decay in hiipdr and $4.5\times10^{-4}$ in pn150k.
+
+**Against Cloudy, and the diagnostic.** Cloudy lumps the levels above 4100 cm$^{-1}$ into one species, H$_2^*$. H$_2^*$ reacts with C, C$^+$, O, OH and CH without a barrier, at the rates of {cite:t}`TielensHollenbach1985`. That gives $v=1$ the full rate for C + H$_2$, which is still 0.5 eV endothermic there. For the cells of `output/pdrReacRates.out`, `output/h2LevelRates.out` gives the populations used and, for each reaction, the network's and the level-mean coefficients.
 
 (sec:seed)=
 ## Initial conditions and seeding

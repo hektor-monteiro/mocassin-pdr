@@ -19,15 +19,15 @@ GOLDEN = {
     'pdr/escape_probability.F90::escape_probability [plain]':
         ('source/pdr/escape_probability.F90', 14, 268, 'escape_probability'),
     # the H2 level model under RAYTHEIA, its stub in the 1D build, none without PDR
-    'pdr_mod.f90::h2LevelModel': ('source/pdr_mod.f90', 5201, 6014, 'pdr_mod/h2LevelModel'),
-    'pdr_mod.f90::h2LevelModel [1d]': ('source/pdr_mod.f90', 6018, 6027, 'pdr_mod/h2LevelModel'),
+    'pdr_mod.f90::h2LevelModel': ('source/pdr_mod.f90', 5242, 6061, 'pdr_mod/h2LevelModel'),
+    'pdr_mod.f90::h2LevelModel [1d]': ('source/pdr_mod.f90', 6065, 6074, 'pdr_mod/h2LevelModel'),
     'pdr_mod.f90::h2LevelModel [plain]': ('FAIL', 'scope'),
     'pdr_mod.f90::h2LevelModel/h2PopResume':
-        ('source/pdr_mod.f90', 5961, 6012, 'pdr_mod/h2LevelModel/h2PopResume'),
+        ('source/pdr_mod.f90', 6008, 6059, 'pdr_mod/h2LevelModel/h2PopResume'),
     # an interface body declares, it does not define
     'pdr/modules.F90::H2PDRATE': ('FAIL', 'scope'),
-    'pdr/shield.F90::H2PDRATE': ('source/pdr/shield.F90', 27, 55, 'H2PDRATE'),
-    'pdr/shield.F90::H2SHIELD1': ('source/pdr/shield.F90', 231, 281, 'H2SHIELD1'),   # bare END
+    'pdr/shield.F90::H2PDRATE': ('source/pdr/shield.F90', 28, 56, 'H2PDRATE'),
+    'pdr/shield.F90::H2SHIELD1': ('source/pdr/shield.F90', 232, 282, 'H2SHIELD1'),   # bare END
     'update_mod.f90::updateCell': ('source/update_mod.f90', 52, 4802, 'update_mod/updateCell'),
     'update_mod.f90::updateCell/thermBalance':
         ('source/update_mod.f90', 1804, 2515, 'update_mod/updateCell/thermBalance'),
@@ -59,7 +59,7 @@ GOLDEN = {
     'update_mod.f90::thermBalance@"do i = 1, 12"#1':
         ('source/update_mod.f90', 1888, 1890, 'update_mod/updateCell/thermBalance'),
     'pdr_mod.f90::h2LevelModel@"subroutine h2PopResume"#1':
-        ('source/pdr_mod.f90', 5961, 6012, 'pdr_mod/h2LevelModel/h2PopResume'),
+        ('source/pdr_mod.f90', 6008, 6059, 'pdr_mod/h2LevelModel/h2PopResume'),
     'pdr_mod.f90::h2LevelModel@"subroutine h2PopResume"': ('FAIL', 'text-ambiguous'),
     'grid_mod.f90::writeGrid@"pdrGrid.out"': ('FAIL', 'text-ambiguous'),
     'iteration_mod.f90::iterateMC@"call h2LevelModel(grid, 1)"': ('FAIL', 'text'),
@@ -109,7 +109,7 @@ def test_h2levelmodel_is_the_raytheia_version_under_3d():
 
 def test_interface_declaration_is_named_in_the_warning():
     _, warnings = repo.resolve('pdr/modules.F90::H2PDRATE')
-    assert 'interface block at L433' in warnings[0][1]
+    assert 'interface block at L440' in warnings[0][1]
 
 
 def test_scope_suggestion_and_other_profile():

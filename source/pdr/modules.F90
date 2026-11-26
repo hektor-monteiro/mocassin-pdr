@@ -355,6 +355,13 @@ module uclpdr_module
   real(kind=dp), dimension(6), save :: NH2_GRID=(/&
     &18.0D0,19.0D0,20.0D0,21.0D0,22.0D0,23.0D0/)
   real(kind=dp) :: SCO_GRID(1:8,1:6)
+  ! MOCASSIN-PDR D-494: the 12CO shielding functions of Visser et al. (2009),
+  ! supplied by the host (pdr_mod's readCOShield): log10 Theta over log10
+  ! N(12CO) x log10 N(H2) x log10 b(CO) [km/s] x log10 T_ex(CO) [K].
+  ! Not allocated: COSHIELD uses SCO_GRID, upstream behaviour
+  real(kind=dp), allocatable :: CO_SHIELD_LNCO(:), CO_SHIELD_LNH2(:)
+  real(kind=dp), allocatable :: CO_SHIELD_LB(:), CO_SHIELD_LT(:)
+  real(kind=dp), allocatable :: CO_SHIELD_LTH(:,:,:,:)
   integer(kind=i4b), save :: N_GRID=30
   real(kind=dp), dimension(30), save :: L_GRID=(/&
      &             910.0D0, 950.0D0,1000.0D0,1050.0D0,1110.0D0, &
@@ -439,11 +446,11 @@ module functions_module
      real(kind=dp) :: lambda, scatter, h2shield2
    end function H2PDRATE
 
-   function COPDRATE(K0,G0,AV,NCO,NH2)
+   function COPDRATE(K0,G0,AV,NCO,NH2,TGAS)
      use definitions
      use healpix_types
      real(kind=dp) :: copdrate
-     real(kind=dp), intent(in) :: k0, g0, av, nco
+     real(kind=dp), intent(in) :: k0, g0, av, nco, tgas
      real(kind=dp), intent(in) :: nh2
      real(kind=dp) :: lambda, lbar, coshield, scatter
    end function copdrate
@@ -482,13 +489,13 @@ module functions_module
      real(kind=dp), intent(in) :: nh2
    end function h2shield2
 
-   function COSHIELD(NCO,NH2)  
+   function COSHIELD(NCO,NH2,TGAS)
      use definitions
      use healpix_types
      use uclpdr_module, only : start, NCO_GRID, NH2_GRID, SCO_GRID, SCO_DERIV
      real(kind=dp) :: COSHIELD
      real(kind=dp) :: LOGNCO, LOGNH2
-     real(kind=dp), intent(in) :: NCO, NH2
+     real(kind=dp), intent(in) :: NCO, NH2, TGAS
    end function COSHIELD
 
    function SCATTER(AV,LAMBDA)

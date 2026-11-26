@@ -206,8 +206,8 @@ Files are under `source/`; links resolve against the commit the site was built f
   - `H2_FORMATION_RATE`
   - {src}`pdr/h2_form.F90::H2_FORMATION_RATE`
 * - H$_2$, CO, C I photorates and shielding
-  - `H2PDRATE`, `COPDRATE`, `CIPDRATE`, `COSHIELD`, `SCATTER`, `LBAR`
-  - {src}`pdr/shield.F90::H2PDRATE`, {src}`pdr/shield.F90::COPDRATE`, {src}`pdr/shield.F90::CIPDRATE`, {src}`pdr/shield.F90::H2SHIELD1`, {src}`pdr/shield.F90::COSHIELD`, {src}`pdr/shield.F90::SCATTER`, {src}`pdr/shield.F90::LBAR`
+  - `H2PDRATE`, `COPDRATE`, `CIPDRATE`, `COSHIELD`, `SCATTER`, `LBAR`; `readCOShield` reads the CO shielding table
+  - {src}`pdr_mod.f90::readCOShield`, {src}`pdr/shield.F90::H2PDRATE`, {src}`pdr/shield.F90::COPDRATE`, {src}`pdr/shield.F90::CIPDRATE`, {src}`pdr/shield.F90::H2SHIELD1`, {src}`pdr/shield.F90::COSHIELD`, {src}`pdr/shield.F90::SCATTER`, {src}`pdr/shield.F90::LBAR`
 * - steady-state integration
   - `calculate_abundances`
   - {src}`pdr/calculate_abundances.c`; call {src}`pdr_mod.f90::pdrStep@"call calculate_abundances(abun, pdrRate, nH, Tg, npart, &"`
