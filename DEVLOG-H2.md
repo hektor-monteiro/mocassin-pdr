@@ -6203,7 +6203,15 @@ and benchmark docs (D-480 onward), and the documentation of the data.
   co_shield_visser2009.d. The new code stops if either is missing.
 - Until a `make PREFIX=$HOME/.local/mocassin_h2 install`, runs of this
   branch's new binaries need pdrDataDir at this worktree's dataPDR.
-- Not pushed.
+
+### Pushed
+
+On the user's go-ahead ("push both"), after a dry run showing both as
+fast-forwards:
+  - production's `pdr-photoionization` to GitHub's main, 33088d3 ->
+    d7f73cd (the DEVLOG note of D-494's push);
+  - `h2-model`, with this entry, to GitHub's h2-model, from 7262f67.
+No tag is pushed.
 
 ### Status
 
