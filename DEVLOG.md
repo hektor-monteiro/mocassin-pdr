@@ -494,6 +494,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-492 | **Reactions of H2 by rovibrational level (H2* chemistry): plan and predictions.** The user chose D-491's first item. Five network rows take a coefficient per level of the level model, the cell's coefficient being the mean over its populations: C+ + H2 (row 52) and O + H2 (row 13) at every level from Gonzalez-Lezana et al. 2026 (statistical quantum, per-level totals from the SI the user supplied, fitted within 3.4%) and Veselinova et al. 2021 (Table 1, 88/88 checked); C + H2 and CH + H2 (rows 9, 10) for v >= 1 with the threshold lowered by the level energy; OH + H2 (row 14) for v >= 1 at the v=1 coefficient (Agundez et al. 2010). REDUCED's thermal C+ + H2 (Adams 1984, also RATE22 and Cloudy) is 11-18x below the 2026 totals and Hierl 1997 at 300-1500 K. Offline: CH+ x2-3 (hiipdr), x10-16 (pn A_V 0.22-0.33); CH x1.6 (hiipdr A_V 0.5-0.7), x4 (pn 0.22); CO x1.3 shallow, x2.6 at pn 0.22. Plan: generator tool + data file + pdr_mod (3D build), then A/B reruns of hii-41b and pn-61b. Result (hii-41c, pn-61c): in-run checks met; CH+ x2-3 (hiipdr) and x6-16 (pn), CH x1.6/x8.6, CO x1.3 shallow (hiipdr) and up to x6.6 at pn A_V 0.19; CO lines +0%/+8-9%; nothing else moves; CH+ now above Cloudy (2026 vs 1985 rates); two blockers (fortref goldens/outputs entry; NEWUNIT sign). D-480 updates: docs benchmarks, both Best Model pages, long pages v36, the chemistry page; pn150k CH+ against Cloudy corrected to 2.2-7.6x (first written 2-16x). Why the rest of the model does not move: it moves at most 3e-6 of C and of O into or out of molecules, and where it acts CO carries at most 1.2e-5 of the coolant cooling; heating, cooling and T within 0.11% (binned, share492) | Done | 2026-11-24 |
 | D-493 | **Chlorine or CO photodissociation: which is simpler to implement (the user: "between Chlorine and CO photodissociation, which is the simplest to implement?"). A recommendation; the decision is the user's.** CO: the update the literature names is the shielding (Visser et al. 2009 in place of van Dishoeck & Black 1988's 8x6 table, COSHIELD in source/pdr/shield.F90, table in allocations.F90 and modules.F90): one function and its data, no species, no network change, both builds and both models. Its effect is bounded by the shielding factor (vDB88 0.31-1 at hiipdr A_V <= 2.56, 0.54-1 in pn150k), not by the window share that carries most of D-483's 422x at hiipdr A_V 2.56. Chlorine: five species and 24 reactions added by hand to the generated network (33 -> 38), everything sized by 33, its own 912-956 A photoionization window, and a link-table entry (one x(Cl+) by construction since D-402); pn150k only. Recommended: CO shielding first, starting with an offline estimate from the best runs' columns | Proposed | 2026-11-24 |
 | D-494 | **CO shielding: Visser et al. 2009 in place of van Dishoeck & Black 1988 (the user: "lets work on the CO shielding"). The data, an offline estimate, then the plan.** Visser's 16 published tables (Leiden archive, md5 36f28292...; b(CO) 0.3/3.0 km/s, T_ex(CO) 5/20/50/100 K, 12C/13C 35/69; 47 N(CO) x 42 N(H2), five times finer than the paper's tables; Theta includes H2, H at a fixed N(H) = 5e20 and the isotopologues; unshielded 2.6e-10). Offline at the best runs' sampled cells (radial columns, T and columns fixed, D-490 re-solver): with each cell's own b(CO) (~1 km/s) and T_ex = T_gas, Theta/vDB88 = 0.72-0.91, so CO x1.07-1.29; with alpha 2.4e-10 (Heays 2017, D-490) as well, CO x0.92-1.08. T_ex moves Theta most (0.35-0.86 over the 16 tables at hiipdr A_V 2.56); 12C/13C under 0.1%. The user chose each cell's own b(CO) and T_ex = T, and alpha kept at 2.0e-10 so the A/B measures the shielding alone. Plan: COSHIELD takes a host-supplied Visser table (vendored pattern of D-350/D-363/D-377), readCOShield in both builds, data from a tracked tool; A/B reruns of hii-41c and pn-61c. Part 1 committed 4daf7b6 after one blocker (a test pinning modules.F90's H2PDRATE interface at L433, moved to L440; plan Revision 1). R494 0d825486; start-up Theta identical to the tool's. Results: k_290 per CO 0.69-0.92 (hii) and 0.78-0.89 (pn) of vDB88's, within 0.04 of the offline estimate; CO x1.10-1.24 and x1.07-1.28 behind the fronts; CO lines +10-17% and +15-19%; HCO+ unchanged (prediction missed: not formed from CO in this network); nothing else moves (pn H+ -1.1% in one bin). hii-41d and pn-61d the new best models. D-480 updates: docs benchmarks (784edb8; CO-profile ratios by the pages' KPI code, 4c19691), hiipdr Best Model v4, pn150k Best Model v6, long pages v37 with a first section on the CO shielding | Done | 2026-11-26 |
+| D-495 | **H2 and Mg+ in the ionized gas: why MOCASSIN has more than Cloudy (the user: "I want to understand why in the ionized regions mocassin produces much more H2 than cloudy. Maybe unrelated but Mg+ also differs by the same order of magnitude in the same direction. Lets see if the gap can be explained by the differences between the codes or if it is something which can be improved"). Analysis on hii-41d and pn-61d against the D-491 Cloudy reruns; no code change.** Radially (x(H+) bins mix radii in fully ionized gas), H2/nH is 3.5-15x Cloudy's in hiipdr and 14-30x in pn150k (40-160x at x(H+) 0.2-0.97). H2: one channel is the whole gap. Cloudy destroys H2 12-51x (hii) and 20-62x (pn) faster per molecule, 95-99% of it by e- + H2* -> H + H-, which REDUCED does not have (L-43); MOCASSIN forms 0.2-0.46 of Cloudy's; formation ratio x destruction ratio reproduces the H2 ratio at every sampled cell within 1-4%. The two codes' H2 photoionization per molecule agrees within 5% (pn) and 21% (hii), so the fields above 15.4 eV agree. Cloudy's attachment is lumped: the Launay et al. 1991 total times an equilibrium constant with unit weights and all of H2* at 4100 cm-1. Its large H2 model is not evaluated there (limit -10), and its small model's f(H2*) is 0.01-0.53. Offline, level by level on MOCASSIN's own populations (detailed balance from Launay's state-specific rates, which sum to Cloudy's total within 1.2%): 0.2-0.9x (hii) and 1.6-6.1x (pn) MOCASSIN's present destruction, so H2 falls x1.2-1.9 and x2.6-7, to 2.0-8.6x and 2.5-3.1x Cloudy's. Cloudy's own attachment is 6-58x the level-resolved rate. Its lumped rate applied to MOCASSIN's f(E > 4100) of 0.47-0.95 would put MOCASSIN at 0.002-0.13 of Cloudy, so it is not a constant to copy. Mg+: two causes. (1) Recombination data: MOCASSIN's Mg2+ -> Mg+ (Verner & Ferland 1996) is 1.25-1.32x Badnell's, and Mg+ -> Mg0 0.28x (Aldrovandi & Pequignot 1973 DR; the Nussbaumer & Storey fit is zeroed for every neutral). These match hiipdr's stage ratios: Mg+/Mg2+ 1.1-1.7, Mg0/Mg+ 0.29-0.34. (2) A MOCASSIN defect: the opacity sums every shell, but the photoionization rate and the photo-heating integrate only each ion's outer shell, and the Auger yields are read and never used. For Mg0 and Mg+ the 2p shell is left out, worth 0.1-4.6x the 3s rate for a 150 kK blackbody and 2e-4 at 40 kK (Si+ 2-5%, Fe+ <= 6%; the second-row ions keep their 2s in Verner's outer-shell fit). With (1), that gives pn150k's Mg0/Mg+ (0.65-1.6, estimated 0.3-1.4) and most of its Mg+/Mg2+ (4-13, estimated 1.5-7.3). Unrelated to H2. No compared line depends on either | Analyzed, nothing changed | 2026-11-26 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -53899,3 +53900,297 @@ origin main: 378727a..33088d3, 44 commits, a fast-forward (dry run first,
 named ref only, no tags, no force). That covers D-492's documentation and
 D-493 and D-494 in full. This note is committed after the push and is not
 itself pushed.
+
+
+## D-495 - H2 and Mg+ in the ionized gas: why MOCASSIN has more than Cloudy (2026-11-26)
+
+The user: "now lets focus our work on H2. In the last audit you found some
+issues that affected CO which involved some reactions and cosmic-ray
+ionization of H2. Lets work on that and other aspects that may be at play in
+explaining the differences we see between mocassin and Clousy. In
+particular. I want to understand why in the ionized regions mocassin
+produces much more H2 than cloudy. Maybe unrelated but Mg+ also differs by
+the same order of magnitude in the same direction. Lets see if the gap can
+be explained by the differences between the codes or if it is something
+which can be improved."
+
+**The data:**
+- MOCASSIN: hii-41d and pn-61d (D-494, the best runs).
+- Cloudy: the D-491 reruns of the D-458 static spheres (runs/_d491/cl-*-chem). They save every species, and the chemistry rates of H2, H2*, H-
+  and the rest.
+- Scripts in runs/_d495/ana, each writing a json beside it:
+  - ion495 (x(H+) bins);
+  - rad495 and mg495 (radial bins);
+  - budget495 (H2 budgets, channel by channel, at the sampled cells);
+  - dest495 and tz495 (dissociative attachment on MOCASSIN's level populations);
+  - shell495 (inner-shell photoionization).
+
+No code was changed and nothing was run.
+
+### Radial, not x(H+), bins
+
+In fully ionized gas x(H+) hardly changes, so x(H+) bins mix radii.
+ion495's 152x (hiipdr) and 482x (pn150k) for H2 at x(H+) > 0.999, and its
+7.9x for hiipdr's f(Mg+), are superseded by the radial medians (rad495,
+Cloudy's front at x(H+) = 0.5):
+
+    hiipdr   r [pc]    1.1   1.4   1.7   1.9   2.2   2.5   2.8   3.1   3.35  3.63
+      H2/nH M/C        3.6   4.1   3.5   5.9   5.1   7.1   10    16    54    4300
+      f(Mg+) M/C       1.6   1.4   1.1   1.3   1.2   1.3   1.4   1.6   2.6   2.5
+    pn150k   r [pc]    0.010 0.022 0.034 0.047 0.059 0.072 0.084 0.097 0.109 0.122 0.130
+      H2/nH M/C        76    14    14    21    27    30    28    22    40    153   161
+      f(Mg+) M/C       204   9.3   7.8   12    13    10    6.5   3.4   3.2   2.6   1.7
+
+At hiipdr 3.63 pc MOCASSIN's 1 - x(H+) is 0.32, against Cloudy's 0.018.
+Its 4300x is the offset between the fronts, not chemistry. pn150k's
+innermost bin holds 6 cells.
+
+### H2: what makes the gap
+
+**Budgets.** budget495 took the sampled cells (pdrReacRates.out) with x(H+)
+>= 0.01. Each was matched to the Cloudy zone nearest in log(1 - x(H+)):
+seven cells in hiipdr (x(H+) 0.990-0.9999) and nine in pn150k (0.015-0.9994).
+- **Formation.**
+  - MOCASSIN forms 0.20-0.33 (hii) and 0.37-0.46 (pn) of Cloudy's volume rate.
+  - MOCASSIN's comes from grains (62-100%), and H + H2+ makes the rest.
+  - Cloudy's grains make H2* (65-94% in hii, 31-83% in pn). H + H- -> H2* + e-
+    is 0-31% (hii) and 11-67% (pn), rising toward the front.
+- **Destruction per H2 molecule.** Cloudy's is 12-51x MOCASSIN's (hii) and
+  20-62x (pn). 95-99% of it is e- + H2* -> H + H-.
+  - MOCASSIN's is its H2 photoionization (18-54% hii, 46-80% pn) and
+    photodissociation (46-79%, 15-31%).
+  - The photoionization is the H2 + CRP slot, which carries MOCASSIN's own
+    Yan cross-section integral on its own field (iH2cr358,
+    pdr_mod.f90:3737).
+- **The accounting closes.** At steady state, the H2 ratio is the formation
+  ratio times the destruction ratio. That product gives 2.46-16.5 against
+  the measured 2.51-16.1 (hii), and 8.0-22.7 against 8.0-21.9 (pn), within
+  1-4%. At pn x(H+) 0.03 it is within 9%. The budgets are complete, and the
+  attachment channel is the whole gap.
+- **The field agrees.** H2 photoionization per molecule is 0.97-1.21
+  (hii) and 0.95-1.02 (pn) of Cloudy's at the matched cells, so the two
+  codes' fields above 15.4 eV agree.
+  - MOCASSIN's photodissociation per molecule is 2.1-2.5x (hii) and 3.6-5.7x
+    (pn) Cloudy's, which is per ground-state molecule. Not looked into.
+  - The difference lowers MOCASSIN's H2; it does not raise it.
+
+**Cloudy's attachment rate.** It is `asdbs` (mole_reactions.cpp):
+- the Launay, Le Dourneuf & Zeippen (1991) total associative detachment
+  (`assoc_detach`, T held at 1e4 K above), times the equilibrium constant
+  from `mole_partition_function`;
+- that constant takes unit statistical weights for every species (Cloudy's
+  own fixit) and puts all of H2* at its energy, 4100 cm-1 (h2.cpp: `diatomics
+  h2("h2", 4100., ...)`), so k = k_AD (m_H/2m_e)^1.5 exp(-(3.72 eV - 0.51
+  eV)/kT);
+- the values at the matched zones are 2.3-5.2e-7 cm3 s-1 (hii, about 9000 K)
+  and 0.9-2.2e-6 (pn, 12-25 kK).
+
+Two things set how much this sink removes:
+- **Cloudy's large H2 model is not evaluated there.** The inputs have
+  `Database H2 limit -10`, and the ionized gas has H2/H below 1e-10.
+- **H2* is the small model's.** f(H2*) is 0.04-0.53 (hii) and 0.01 (pn).
+  The attachment itself drains H2* in pn150k, at 2.6e-3 s-1 per H2*. The
+  destruction there is then set by what feeds H2*: UV pumping and formation
+  into it.
+
+In Cloudy's fully ionized gas, H + H- -> H2* + e- is 1e-7 of H-'s
+destruction. Mutual neutralization with H+ takes most of the rest, so the
+attachment is a net sink there.
+
+**Level by level, on MOCASSIN's own populations (dest495).** The rate from
+each level is the detailed-balance reverse of Launay's state-specific
+associative detachment (Cloudy's data/h2/hminus_deposit.dat, -log10 k at
+10-1e4 K, held at 1e4 K above):
+
+    k_DA(vJ) = k_AD(vJ) 4/((2J+1) g_I) (m_H m_H-/(m_H2 m_e))^1.5
+               exp(-(D0 - EA - E_vJ)/kT)
+
+- **The terms:**
+  - statistical weights with nuclear spin;
+  - D0 36118.07 cm-1, EA 6082.99 cm-1;
+  - E_vJ from the level model's energy_X.dat.
+- **The sink per H2** is n_e sum P(vJ) k_DA(vJ), with P from output/h2Pop.bin.
+- **The check:** Launay's state-specific rates sum to 1.743e-9 at 300 K and
+  8.00e-10 at 1e4 K, against Cloudy's fit at 1.763e-9 and 7.95e-10.
+
+At the sampled cells (destruction per H2, s-1):
+
+    hiipdr x(H+)     0.99994  0.99981  0.99916  0.98988
+      MOCASSIN now   1.8e-6   5.9e-7   1.6e-7   4.0e-8
+      DA level       3.5e-7   2.1e-7   8.0e-8   3.5e-8
+      Cloudy (all)   2.2e-5   9.0e-6   3.3e-6   2.0e-6
+      H2 M/C         2.51     3.24     5.37     16.1
+       with DA       2.1      2.4      3.5      8.6
+    pn150k x(H+)     0.99939  0.99863  0.99656  0.98332
+      MOCASSIN now   1.3e-6   5.9e-7   2.7e-7   9.6e-8
+      DA level       2.1e-6   1.5e-6   9.7e-7   5.9e-7
+      Cloudy (all)   2.6e-5   1.3e-5   7.0e-6   5.9e-6
+      H2 M/C         7.99     8.83     11.6     21.9
+       with DA       3.1      2.6      2.5      3.1
+
+- **The size of the sink.** The level-resolved attachment is 0.2-0.9x
+  MOCASSIN's present destruction in hiipdr and 1.6-6.1x in pn150k. It is
+  spread over many levels, none above 2% (v = 2-6 at high J).
+- **"With DA" is an upper bound on the change.** It is H2 x k/(k + k_DA):
+  the populations do not yet feel the levels the sink drains, and H- that
+  returns by associative detachment is left out.
+- **Against Cloudy's rate.** Cloudy's own attachment per H2 is 6-58x the
+  level-resolved one.
+- **The lumped rate does not transfer.** Applied to MOCASSIN's fraction
+  above 4100 cm-1 (h2Cells.out: 0.47-0.95 in hiipdr, 0.70-0.87 in pn150k,
+  the level model's UV-pumped populations), it would destroy H2 100-1000x
+  faster than Cloudy does. MOCASSIN would fall to 0.03-0.13 (hii) and
+  0.002-0.004 (pn) of Cloudy's. It belongs to Cloudy's small model; it is
+  not a constant to copy.
+
+**In the transition zone** (tz495, every cell, binned in x(H+)), the
+level-resolved attachment over the level model's photodissociation per H2 is:
+
+    x(H+)      >0.999  0.99-0.999  0.95-0.99  0.8-0.95  0.5-0.8  0.2-0.5  0.05-0.2  0.01-0.05
+    pn150k     10.7    15.9        20.2       20.5      12.1     3.9      1.1       0.18
+    hiipdr     0.91    1.10        1.11       1.01      0.73     0.38     0.18      0.06
+
+Outside the sampled cells the network's other sinks are not counted, so
+these are upper bounds on its share. In the transition zone itself, D-389
+holds: there Cloudy's H2+ + H makes H2*, and MOCASSIN's makes ground H2.
+
+**What it means:**
+- **The gap is a difference between the codes, and fully attributed.**
+  MOCASSIN's network has no H-, no H2* and no electron attachment (D-389,
+  L-43).
+- **Part of it is physics MOCASSIN can carry.** The attachment belongs in the
+  level model, level by level (H-021 step 3). On the offline estimate it
+  lowers the ionized-gas H2 by x1.2-1.9 (hii) and x2.6-7 (pn).
+- **The rest is divergence, to be reported.** Cloudy's lumped approximation
+  destroys H2 6-58x faster than the level-by-level detailed balance does.
+  With level-resolved attachment, MOCASSIN would still have 2-9x Cloudy's
+  H2. Closing that would mean adopting the approximation.
+- **Nothing observable depends on it.** H2/nH in the fully ionized gas is
+  below 1e-11 (hii) and 3e-11 (pn), so no line and no heating term depends
+  on it. The transition zone's share of the H2 lines stands as in D-465
+  (2.9% of 2.12 um).
+
+**Not known:**
+- **Not run in a model.** The level-resolved attachment has not been run,
+  so these are unknown:
+  - the population feedback;
+  - formation into levels: H + H- -> H2(v,J), and H2+ + H -> H2*;
+  - H- in local steady state on MOCASSIN's field (H-021 steps 1-2).
+- **The temperature hold.** Launay's rates are held at 1e4 K, while pn150k's
+  ionized gas is 12-17 kK.
+- **The populations** are those of a run without the sink.
+
+### Mg+: two causes
+
+**Measured** (mg495, radial, median stage fractions). Charge transfer and
+the fields are ruled out as causes:
+- **hiipdr:**
+  - Mg+/Mg2+ is 1.1-1.7x Cloudy's;
+  - Mg0/Mg+ is 0.29-0.34x inside 2.3 pc, and 0.39-0.47x at 2.5-3.1 pc, where
+    MOCASSIN is 330-560 K warmer.
+- **pn150k, 0.02-0.12 pc:**
+  - Mg+/Mg2+ is 4.1-13x;
+  - Mg0/Mg+ is 0.65-1.6x.
+- **Charge transfer:**
+  - Mg+ + H+ -> Mg2+ + H, which only Cloudy has (ctiondata.dat; 1.4e-14 at
+    1e4 K), is negligible;
+  - Mg2+ + H -> Mg+ + H+ is Kingdon & Ferland's 8.58e-14 in both codes;
+  - Mg0 + H+ is Cloudy's alone and ionizes, so it cannot raise MOCASSIN's Mg0.
+- **The fields:** H2's photoionization agrees (above), so the field at
+  15-30 eV, where Mg+'s 3s shell absorbs, is the same.
+
+**(1) Recombination data** (MOCASSIN's radrec.dat, dielectronic.dat and
+aldrovandi.dat; Cloudy's badnell_rr.dat and badnell_dr.dat):
+
+    T [K]                  8000     10000    15000    20000    25000
+    Mg2+ -> Mg+  M/C       1.25     1.26     1.29     1.30     1.32
+    Mg+ -> Mg0   M/C       0.28     0.28     0.28     0.28     -
+
+- **Mg2+ -> Mg+.** MOCASSIN's is Verner & Ferland (1996) radiative
+  recombination; Cloudy's is Badnell's. Both codes' dielectronic
+  recombination is negligible here (Ne-like core, below 1e-19).
+- **Mg+ -> Mg0.** MOCASSIN takes the Aldrovandi & Pequignot (1973)
+  dielectronic rate, 1.2e-12 to 1.3e-11, against Badnell's 4.4e-12 to
+  4.7e-11.
+  - `dielectronic` (update_mod.f90) zeroes the Nussbaumer & Storey low-T fit
+    for recombination to every neutral (ion == 1). Here that fit would add
+    0.5-1.4e-12.
+- **These are hiipdr's two stage ratios.** The 40 kK field has no photons at
+  Mg's inner shells, so recombination alone sets them, and they match.
+
+**(2) A MOCASSIN defect: photoionization from the outer shell only.**
+- **The code:**
+  - The opacity sums every shell of every ion (ionization_mod.f90
+    `putOpacity`).
+  - The photoionization rate (update_mod.f90:274) and the photo-heating
+    (update_mod.f90:2080) integrate only the shell at `elementP(elem, ion,
+    outShell, 3)`.
+  - The Auger yields are read (hydro_mod.f90 `makeAugerData`, data/auger.dat)
+    and never used.
+- **The consequence.** Photons absorbed in any other shell neither ionize nor
+  heat: the energy is not conserved for them.
+- **Which ions lose what.**
+  - For the second-row ions, Verner's outer-shell fit already covers the 2s
+    below the K edge (`phFitEl` returns 0 for those shells below `eInn`). They
+    lose only K-shell photoionization, above 280 eV.
+  - For Mg0 and Mg+ (outer shell 3s) the 2p is left out.
+- **The size.** shell495 ported `phFitEl` with the same ph1.dat and ph2.dat,
+  on blackbody photon spectra. The inner-shell over outer-shell
+  photoionization rate:
+
+        blackbody, N(He+) [cm-2]   Mg0    Mg+    Si+     Fe+     Fe2+    S+, S2+   C, N, O, Ne
+        150 kK, 0                  4.1    4.6    0.052   0.058   0.005   3e-4      <1e-8
+        150 kK, 1e18               2.3    3.0    0.051   0.045   0.005   3e-4      <1e-8
+        150 kK, 1e19               0.11   0.17   0.021   0.004   0.001   3e-4      <1e-8
+        40 kK                      2e-4   1e-4   3e-11   1e-6    5e-8    4e-19     <1e-34
+
+- **Combined with (1),** pn150k's ratios are estimated as:
+  - Mg0/Mg+ at 0.28 x (1.1-5.1) = 0.3-1.4, against the measured 0.65-1.6;
+  - Mg+/Mg2+ at 1.3 x (1.2-5.6) = 1.5-7.3, against the measured 4.1-13.
+
+**Not known:**
+- **pn150k's inner bins exceed the estimate.** Mg+/Mg2+ is 11-13 there
+  (0.02-0.06 pc), above the estimate's 7.3. The likeliest reason is a
+  harder local field than the blackbody (residual H0 and He0 remove 15-50
+  eV photons faster than 65 eV ones). MOCASSIN does not write the local
+  field, so this has not been measured.
+- **The energy left unconserved** has not been measured. Metal abundances
+  are 1e-5-1e-4 against He+ above 54 eV, so it is expected to be small.
+- **The link to H2.** Mg+ and H2 differ in the same direction; the causes
+  are different.
+- **The lines.** No compared line depends on Mg. Cloudy's Mg II 2798 is
+  6.6e-4 (hii) and 1.7e-4 (pn) of the reference line in its .lines files;
+  it is not in the pages.
+
+### The audit's other item
+
+Cosmic-ray and secondary ionization of H2 (D-483 cause 3, D-484):
+- **What it is.** Cloudy's suprathermal ionization, by fast photoelectrons,
+  acts behind pn150k's front. There it raised x(H+) toward MOCASSIN's and
+  doubled OH and CO in Cloudy's test.
+- **Why it is not this gap.** In fully ionized gas the fast electrons lose
+  their energy to free electrons, so it cannot make the ionized-gas H2
+  difference.
+- **Status.** It remains a separate candidate: MOCASSIN has no secondary
+  ionization.
+
+### What can be improved (no decision yet)
+
+1. **Inner-shell photoionization and heating in MOCASSIN** (update_mod: the
+   two frequency loops; the Auger yields already read). This is a defect, not
+   a code difference. It is the cause of most of pn150k's Mg excess, and it
+   moves Si+ by 2-5% and Fe+ by up to 6%; nothing else is measurable in
+   these fixtures.
+   - Mg+ 2p ionization leaves Mg2+ 2p5 with one M electron, so there is no
+     Auger and it is a single ionization. Mg0 2p leaves two M electrons, so
+     its Auger multiple ionization needs more than the one-step chain.
+   - It changes MOCASSIN's core in every build.
+2. **Recombination data.** MOCASSIN's Mg coefficients predate Badnell's.
+   - An audit of every fixture ion's radiative and dielectronic coefficients
+     against Badnell would size the effect.
+   - Moving to Badnell is a data decision that moves every line.
+   - The zeroed Nussbaumer & Storey fit for neutrals is part of it.
+3. **H2: the level-resolved attachment** (H-021 steps 1-3).
+   - Offline, it lowers the ionized-gas H2 by x1.2-1.9 (hii) and x2.6-7 (pn).
+   - No compared output depends on it.
+4. **Secondary ionization** behind pn150k's front (D-483/D-484).
