@@ -6180,8 +6180,9 @@ each A/B-tested on production's best models:
     - The code is COSHIELD in shield.F90 and readCOShield in pdr_mod.f90.
     - Both builds.
 
-D-492 is the first production change that reads this branch's physics, the
-level populations. It reached production through H-merges earlier.
+D-492 is the first change that feeds the level model's populations into the
+chemistry's reaction coefficients. Until then they set the Solomon rate,
+the H2 heating and the H2 lines (since pdr-coupling-v2.0, D-429/D-430).
 
 **Not changed by code:** documentation and analysis, D-471 to D-494. These
 are the Cloudy comparisons and audits (D-483 to D-491), the best-model pages
