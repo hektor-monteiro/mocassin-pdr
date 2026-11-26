@@ -53891,3 +53891,11 @@ and the status header were current. Three places were not, and are now:
 
 The changelog holds tagged releases only and needs no entry. Docs checks:
 pytest 109, sphinx rc 0, fortref only unpushed.
+
+### Pushed (2026-11-26)
+
+On the user's go-ahead ("push changes"), pdr-photoionization was pushed to
+origin main: 378727a..33088d3, 44 commits, a fast-forward (dry run first,
+named ref only, no tags, no force). That covers D-492's documentation and
+D-493 and D-494 in full. This note is committed after the push and is not
+itself pushed.
