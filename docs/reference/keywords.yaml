@@ -859,8 +859,10 @@
   build: pdr
   status: active
   description: |
-    Turbulent velocity used in the line widths of the chemistry's shielding
-    and coolant escape probabilities and of the H₂ level model. It also sets
+    Turbulent velocity used in the line widths of the chemistry's H₂ and CO
+    shielding (the CO line width selects among the shielding functions of
+    Visser et al. 2009, with the gas temperature; DEVLOG D-494), of the
+    coolant escape probabilities and of the H₂ level model. It also sets
     the turbulent heating rate (∝ v³) the thermal balance takes from the
     chemistry.
 

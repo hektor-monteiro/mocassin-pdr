@@ -53872,3 +53872,22 @@ build_long36.py).
 not include the CO shielding.
 
 Nothing is pushed.
+
+### The docs after the runs (2026-11-26)
+
+Checked at the user's question whether the documentation is updated. The
+benchmark pages, data.md, dataPDR/README, THIRD_PARTY_NOTICES, UPSTREAM.md
+and the status header were current. Three places were not, and are now:
+- **photorates.md, sec:co,** gave only the offline estimate. It now gives the
+  runs:
+  - k per CO 0.69-0.92 (hiipdr) and 0.78-0.89 (pn150k) of the vDB88 runs',
+    within 0.04 of the estimate, and 0.8-0.9 where vDB88 gave no shielding;
+  - CO x1.10-1.24 and x1.07-1.28;
+  - the CO lines +10-17% and +15-19%;
+  - HCO+ and the rest unchanged.
+- **The pdrVturb keyword** (keywords.yaml) now says that it also sets the CO
+  line width that, with the gas temperature, selects among Visser's tables.
+- **code-index.md** lists readCOShield beside COSHIELD.
+
+The changelog holds tagged releases only and needs no entry. Docs checks:
+pytest 109, sphinx rc 0, fortref only unpushed.
