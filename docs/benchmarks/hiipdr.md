@@ -13,9 +13,9 @@ model is matched on the stellar spectrum and luminosity, the abundances, the gra
 material and size range, $A_V/N_{\mathrm H}$ and $\zeta$, with 1 km s⁻¹ turbulence, and is a static
 sphere ({devlog}`D-458`).
 
-The fixture is `benchmarks/pdr/hiipdr`. The run shown is `hii-41c`, the best so far
-({devlog}`D-492`): the production code on the finest grid run, with $6.83\times10^8$ packets
-per iteration, C⁺ + OH from {cite:t}`Dagdigian2019` and the reactions of H₂ by level ({ref}`sec:h2levels`). That is as many packet tracks per cell as 64 times the default gives on the
+The fixture is `benchmarks/pdr/hiipdr`. The run shown is `hii-41d`, the best so far
+({devlog}`D-494`): the production code on the finest grid run, with $6.83\times10^8$ packets
+per iteration, C⁺ + OH from {cite:t}`Dagdigian2019`, the reactions of H₂ by level ({ref}`sec:h2levels`) and the CO shielding of {cite:t}`Visser2009` ({ref}`sec:co`). That is as many packet tracks per cell as 64 times the default gives on the
 fixture's own $31^3$ grid, where the carbon turn has converged in the packet count
 ({devlog}`D-476`, {devlog}`D-478`). {doc}`index` gives its settings and provenance, and
 {ref}`sec:bench-since` what each step from the release run changed.
@@ -84,9 +84,9 @@ The PDR is where the two codes differ:
     of the $31^3$ run's at the same packets per cell, so the change over Hβ, from 1.21 and 1.10,
     is Hβ's ({devlog}`D-478`).
 - **CO.** Cloudy's listing has no CO line for this model. Against its intrinsic line list, CO 1–0
-  to 6–5 are 13–103 times Cloudy's ({devlog}`D-476`, {devlog}`D-478`, {devlog}`D-489`, {devlog}`D-492`).
-  - MOCASSIN's CO rises more steeply with depth than Cloudy's: it is 0.71 of Cloudy's at $A_V$ 1.0
-    and 111 times it at 2.5. Neither more packets nor smaller cells changes this.
+  to 6–5 are 15–116 times Cloudy's ({devlog}`D-476`, {devlog}`D-478`, {devlog}`D-489`, {devlog}`D-492`, {devlog}`D-494`).
+  - MOCASSIN's CO rises more steeply with depth than Cloudy's: it is 0.84 of Cloudy's at $A_V$ 1.0
+    and 139 times it at 2.5. Neither more packets nor smaller cells changes this.
   - Nearer the surface CO is made by C⁺ + OH. MOCASSIN takes its rate from {cite:t}`Dagdigian2019`,
     which doubled CO there ({devlog}`D-489`); Cloudy's rate is faster still ({devlog}`D-483`,
     {devlog}`D-484`).
@@ -97,8 +97,10 @@ The PDR is where the two codes differ:
     the reaction's endothermicity forbids.
   - Deeper in, the two codes photodissociate CO differently ({devlog}`D-483`). Cloudy scales the
     rate by its whole 6–13.6 eV field and has no H₂ shielding of CO. MOCASSIN uses its own field in
-    the 11.2–13.6 eV band that breaks CO, with the CO and H₂ shielding of
-    {cite:t}`vanDishoeckBlack1988`. That is a divergence, not a defect.
+    the 11.2–13.6 eV band that breaks CO, with the CO, H₂ and H shielding of {cite:t}`Visser2009`
+    at each cell's own CO line width and temperature. That shielding replaced the table of
+    {cite:t}`vanDishoeckBlack1988` and raised CO 1.1–1.24 times at $A_V$ 0.5–2.6 and the CO lines
+    10–17% ({devlog}`D-494`). That is a divergence, not a defect.
 - **H₂ lines.** Of Cloudy's 40 strongest H₂ lines:
   - the ortho lines (odd $J$) are 0.73–0.83 of Cloudy's;
   - the para lines are 1.00–1.14.

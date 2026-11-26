@@ -54,26 +54,27 @@ balance was not reached or reached 30,000 K, or whose ionisation balance failed)
 
 ## The runs
 
-The MOCASSIN results are the best runs so far ({devlog}`D-480`, {devlog}`D-481`, {devlog}`D-489`, {devlog}`D-492`), and these pages
+The MOCASSIN results are the best runs so far ({devlog}`D-480`, {devlog}`D-481`, {devlog}`D-489`, {devlog}`D-492`, {devlog}`D-494`), and these pages
 move to each new best run when it supersedes them. Both are the production code, built from the source of
-commit `6c74e0d` ({devlog}`D-492`), where five reactions of H₂ take their rates level by level from the level
-model ({ref}`sec:h2levels`), with C⁺ + OH at the rate of {cite:t}`Dagdigian2019` ({devlog}`D-489`):
+commit `4daf7b6` ({devlog}`D-494`), with the CO shielding of {cite:t}`Visser2009` ({ref}`sec:co`), five reactions
+of H₂ taking their rates level by level from the level model ({ref}`sec:h2levels`, {devlog}`D-492`) and C⁺ + OH
+at the rate of {cite:t}`Dagdigian2019` ({devlog}`D-489`):
 
 - **Build.** The 3D build, `make PDR=1 PDRGEOM=3D all`, after the other three flavours, each
-  with rc 0 (binary md5 `b462dc19`). At the commit these pages were reduced at, `source/`,
-  `Makefile` and `dataPDR/` are unchanged from `6c74e0d`.
+  with rc 0 (binary md5 `0d825486`). At the commit these pages were reduced at, `source/`,
+  `Makefile` and `dataPDR/` are unchanged from `4daf7b6`.
 - **Run settings.** `randomSeed 1001`. `convTotals 1.e-6` makes the run use every iteration of
   `maxIterateMC`, so the models are compared at fixed iteration counts.
-  - `hiipdr` (`hii-41c`): $41^3$ cells and $6.83\times10^8$ packets per iteration, 15 iterations,
-    5 h 35 min on 14 MPI ranks.
-  - `pn150k` (`pn-61c`): $61^3$ cells and $8.64\times10^8$ packets, 18 iterations, 22 h 25 min on
+  - `hiipdr` (`hii-41d`): $41^3$ cells and $6.83\times10^8$ packets per iteration, 15 iterations,
+    5 h 24 min on 14 MPI ranks.
+  - `pn150k` (`pn-61d`): $61^3$ cells and $8.64\times10^8$ packets, 18 iterations, 22 h 48 min on
     5 ranks, all the memory allows at this grid.
 
   Each is 64 times the packet tracks per cell that the default count gives on the fixture's own
   grid ($31^3$ and $41^3$), the count recommended for carbon and CO ({devlog}`D-409`,
   {devlog}`D-476`). The packets were scaled by $(40/30)^2$ and $(60/40)^2$ for the finer grids
   ({devlog}`D-478`).
-- **Inputs.** Each run's exact input is committed in `docs/bench/inputs/` (`hii-41c`, `pn-61c`),
+- **Inputs.** Each run's exact input is committed in `docs/bench/inputs/` (`hii-41d`, `pn-61d`),
   including `pn150k`'s abundance file with the trace elements set to zero.
 - **Convergence.** At the end the largest change of the model-integrated quantities over the
   last three iterations was:
@@ -154,6 +155,16 @@ populations ({ref}`sec:h2levels`). Both models were rerun with the same input, s
   `pn150k`.
 - Hβ, the atomic and H₂ lines, the transitions and the temperatures do not move.
 
+**The CO shielding of {cite:t}`Visser2009`** ({devlog}`D-494`), in place of the table of
+{cite:t}`vanDishoeckBlack1988`, at each cell's own CO line width and temperature ({ref}`sec:co`).
+Both models were rerun with the same input, seed and ranks:
+- CO's photodissociation per molecule falls to 0.69–0.92 of the old rate on `hiipdr` and 0.78–0.89
+  on `pn150k`, so CO rises 1.1–1.24 times at `hiipdr`'s $A_V$ 0.5–2.6 and 1.07–1.28 times at
+  `pn150k`'s 0.15–0.68.
+- The CO lines rise 10–17% on `hiipdr` and 15–19% on `pn150k`, more at higher $J$.
+- HCO⁺, which this network does not make from CO at these depths, Hβ, the atomic and H₂ lines, the
+  transitions and the temperatures do not move.
+
 ## How the pages are made
 
 The figures and tables are built in two stages, so that Read the Docs, which cannot run
@@ -169,12 +180,12 @@ MOCASSIN, rebuilds them from committed data:
 To reproduce a run, build the code it ran and run the committed input:
 
 ```bash
-cp -r docs/bench/inputs/hii-41c /tmp/hii-41c-input
-git checkout 6c74e0d          # D-492: the reactions of H2 by level, with C+ + OH from Dagdigian 2019
-make clean && make PDR=1 PDRGEOM=3D PREFIX=$HOME/.local/mocassin-d492 install
-mkdir -p myrun/output && cp -r /tmp/hii-41c-input myrun/input
+cp -r docs/bench/inputs/hii-41d /tmp/hii-41d-input
+git checkout 4daf7b6          # D-494: the CO shielding of Visser et al. 2009, on D-492 and D-489
+make clean && make PDR=1 PDRGEOM=3D PREFIX=$HOME/.local/mocassin-d494 install
+mkdir -p myrun/output && cp -r /tmp/hii-41d-input myrun/input
 # delete the pdrDataDir line from myrun/input/input.in
-cd myrun && mpirun -np 14 $HOME/.local/mocassin-d492/bin/mocassin
+cd myrun && mpirun -np 14 $HOME/.local/mocassin-d494/bin/mocassin
 ```
 
 The release runs reproduce the same way from `docs/bench/inputs/rel-hii31` and `rel-pn41` on
