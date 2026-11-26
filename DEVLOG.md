@@ -495,6 +495,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-493 | **Chlorine or CO photodissociation: which is simpler to implement (the user: "between Chlorine and CO photodissociation, which is the simplest to implement?"). A recommendation; the decision is the user's.** CO: the update the literature names is the shielding (Visser et al. 2009 in place of van Dishoeck & Black 1988's 8x6 table, COSHIELD in source/pdr/shield.F90, table in allocations.F90 and modules.F90): one function and its data, no species, no network change, both builds and both models. Its effect is bounded by the shielding factor (vDB88 0.31-1 at hiipdr A_V <= 2.56, 0.54-1 in pn150k), not by the window share that carries most of D-483's 422x at hiipdr A_V 2.56. Chlorine: five species and 24 reactions added by hand to the generated network (33 -> 38), everything sized by 33, its own 912-956 A photoionization window, and a link-table entry (one x(Cl+) by construction since D-402); pn150k only. Recommended: CO shielding first, starting with an offline estimate from the best runs' columns | Proposed | 2026-11-24 |
 | D-494 | **CO shielding: Visser et al. 2009 in place of van Dishoeck & Black 1988 (the user: "lets work on the CO shielding"). The data, an offline estimate, then the plan.** Visser's 16 published tables (Leiden archive, md5 36f28292...; b(CO) 0.3/3.0 km/s, T_ex(CO) 5/20/50/100 K, 12C/13C 35/69; 47 N(CO) x 42 N(H2), five times finer than the paper's tables; Theta includes H2, H at a fixed N(H) = 5e20 and the isotopologues; unshielded 2.6e-10). Offline at the best runs' sampled cells (radial columns, T and columns fixed, D-490 re-solver): with each cell's own b(CO) (~1 km/s) and T_ex = T_gas, Theta/vDB88 = 0.72-0.91, so CO x1.07-1.29; with alpha 2.4e-10 (Heays 2017, D-490) as well, CO x0.92-1.08. T_ex moves Theta most (0.35-0.86 over the 16 tables at hiipdr A_V 2.56); 12C/13C under 0.1%. The user chose each cell's own b(CO) and T_ex = T, and alpha kept at 2.0e-10 so the A/B measures the shielding alone. Plan: COSHIELD takes a host-supplied Visser table (vendored pattern of D-350/D-363/D-377), readCOShield in both builds, data from a tracked tool; A/B reruns of hii-41c and pn-61c. Part 1 committed 4daf7b6 after one blocker (a test pinning modules.F90's H2PDRATE interface at L433, moved to L440; plan Revision 1). R494 0d825486; start-up Theta identical to the tool's. Results: k_290 per CO 0.69-0.92 (hii) and 0.78-0.89 (pn) of vDB88's, within 0.04 of the offline estimate; CO x1.10-1.24 and x1.07-1.28 behind the fronts; CO lines +10-17% and +15-19%; HCO+ unchanged (prediction missed: not formed from CO in this network); nothing else moves (pn H+ -1.1% in one bin). hii-41d and pn-61d the new best models. D-480 updates: docs benchmarks (784edb8; CO-profile ratios by the pages' KPI code, 4c19691), hiipdr Best Model v4, pn150k Best Model v6, long pages v37 with a first section on the CO shielding | Done | 2026-11-26 |
 | D-495 | **H2 and Mg+ in the ionized gas: why MOCASSIN has more than Cloudy (the user: "I want to understand why in the ionized regions mocassin produces much more H2 than cloudy. Maybe unrelated but Mg+ also differs by the same order of magnitude in the same direction. Lets see if the gap can be explained by the differences between the codes or if it is something which can be improved"). Analysis on hii-41d and pn-61d against the D-491 Cloudy reruns; no code change.** Radially (x(H+) bins mix radii in fully ionized gas), H2/nH is 3.5-15x Cloudy's in hiipdr and 14-30x in pn150k (40-160x at x(H+) 0.2-0.97). H2: one channel is the whole gap. Cloudy destroys H2 12-51x (hii) and 20-62x (pn) faster per molecule, 95-99% of it by e- + H2* -> H + H-, which REDUCED does not have (L-43); MOCASSIN forms 0.2-0.46 of Cloudy's; formation ratio x destruction ratio reproduces the H2 ratio at every sampled cell within 1-4%. The two codes' H2 photoionization per molecule agrees within 5% (pn) and 21% (hii), so the fields above 15.4 eV agree. Cloudy's attachment is lumped: the Launay et al. 1991 total times an equilibrium constant with unit weights and all of H2* at 4100 cm-1. Its large H2 model is not evaluated there (limit -10), and its small model's f(H2*) is 0.01-0.53. Offline, level by level on MOCASSIN's own populations (detailed balance from Launay's state-specific rates, which sum to Cloudy's total within 1.2%): 0.2-0.9x (hii) and 1.6-6.1x (pn) MOCASSIN's present destruction, so H2 falls x1.2-1.9 and x2.6-7, to 2.0-8.6x and 2.5-3.1x Cloudy's. Cloudy's own attachment is 6-58x the level-resolved rate. Its lumped rate applied to MOCASSIN's f(E > 4100) of 0.47-0.95 would put MOCASSIN at 0.002-0.13 of Cloudy, so it is not a constant to copy. Mg+: two causes. (1) Recombination data: MOCASSIN's Mg2+ -> Mg+ (Verner & Ferland 1996) is 1.25-1.32x Badnell's, and Mg+ -> Mg0 0.28x (Aldrovandi & Pequignot 1973 DR; the Nussbaumer & Storey fit is zeroed for every neutral). These match hiipdr's stage ratios: Mg+/Mg2+ 1.1-1.7, Mg0/Mg+ 0.29-0.34. (2) A MOCASSIN defect: the opacity sums every shell, but the photoionization rate and the photo-heating integrate only each ion's outer shell, and the Auger yields are read and never used. For Mg0 and Mg+ the 2p shell is left out, worth 0.1-4.6x the 3s rate for a 150 kK blackbody and 2e-4 at 40 kK (Si+ 2-5%, Fe+ <= 6%; the second-row ions keep their 2s in Verner's outer-shell fit). With (1), that gives pn150k's Mg0/Mg+ (0.65-1.6, estimated 0.3-1.4) and most of its Mg+/Mg2+ (4-13, estimated 1.5-7.3). Unrelated to H2. No compared line depends on either | Analyzed, nothing changed | 2026-11-26 |
+| D-496 | **Why MOCASSIN's recombination data are not Cloudy's (the user: "before we start planning, I want to understand why Recombination data does not match cloudy since we had adopted their data as a base"). A discussion; nothing changed.** The Badnell RR and DR adoption (Cloudy c25.00's fits, with V&F/SvS and A&P as fallbacks, the oxygen DR substitution removed, MOCASSIN_RR/MOCASSIN_DR=legacy toggles) was made in the sibling repository mocassin_HM_2026 on 2026-09-17 (a840cb6, bff735a), and its code was never ported here: git log -S badnell over source/ is empty on every branch. Only the two data files arrived, through the 2026-09-18 `make install` from the sibling that D-330 found and synced into data/ (3306509), read by no code. D-286 ported the same day's Case A commit (dd3006c) and noted that the Badnell print 'is not in this branch'. D-434/D-435 removed the files as unread, with Badnell's copyright line stripped and no grant to redistribute (fd234a5). They are still in ~/.local/share/mocassin/data, unread. So this repository computes with Verner & Ferland 1996 / Shull & van Steenberg 1982 RR and Nussbaumer & Storey 1983 + Aldrovandi & Pequignot 1973 DR, as upstream MOCASSIN. Found on the way: calcAlpha (update_mod.f90:4140) gives every stage with no DR data oxygen's DR at the same stage. Chlorine (in pn150k) has neither N&S nor A&P entries, so all its stages get oxygen's. A port takes that out too, as the sibling's did when Badnell is loaded | Discussed | 2026-11-26 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -54194,3 +54195,71 @@ Cosmic-ray and secondary ionization of H2 (D-483 cause 3, D-484):
    - Offline, it lowers the ionized-gas H2 by x1.2-1.9 (hii) and x2.6-7 (pn).
    - No compared output depends on it.
 4. **Secondary ionization** behind pn150k's front (D-483/D-484).
+
+
+## D-496 - Why MOCASSIN's recombination data are not Cloudy's (2026-11-26)
+
+The user, after D-495: "before we start planning, I want to understand why
+Recombination data does not match cloudy since we had adopted their data as
+a base."
+
+**Where the adoption was made.** The adoption is in the sibling repository
+`~/software/mocassin_HM_2026`, read here, not changed. Two commits of
+2026-09-17, now on its dev and feature/2D-mode:
+- `a840cb6`, "Update dielectronic recombination rates with Badnell dataset
+  from Cloudy":
+  - 346 DR fits for Z = 2-30, sums of exponentials;
+  - Aldrovandi & Pequignot as the fallback;
+  - the oxygen DR substitution removed when Badnell is loaded;
+  - `MOCASSIN_DR=legacy`;
+  - common_mod, readdata_mod and update_mod.
+- `bff735a`, "Update radiative recombination rates with Badnell dataset from
+  Cloudy":
+  - 374 RR fits for Z = 1-30, six-parameter Verner-Ferland form;
+  - Verner & Ferland and Shull & van Steenberg as the fallback;
+  - `MOCASSIN_RR=legacy`.
+
+**What reached this repository: the data, never the code.**
+- `git log --all -i -S badnell -- source` is empty, so no Badnell reader
+  ever existed in source/ on any branch.
+- On 2026-09-18 a `make install` from the sibling filled
+  ~/.local/share/mocassin/data, which the runs read. D-330 found that and
+  synced data/ to it (3306509), so badnell_dr.dat and badnell_rr.dat came
+  in. Nothing here reads them.
+- D-286 (2026-09-19) ported the sibling's next commit, `dd3006c` (Case A
+  recombination cooling). It noted that the Badnell print "is not in this
+  branch". No decision to port or not to port the two Badnell commits was
+  recorded.
+- D-434/D-435 (fd234a5) removed the two files from data/ as read by no code.
+  Their "(C)20230512 N. R. BADNELL" line had been stripped, and nothing
+  grants redistribution. They are still in the install directory, unread.
+
+**So this repository computes with upstream MOCASSIN's coefficients:**
+- radiative recombination: `radRecFit` with Verner & Ferland (1996), Shull &
+  van Steenberg (1982) and the others in its header;
+- dielectronic recombination: `dielectronic` with Nussbaumer & Storey (1983)
+  at low T and Aldrovandi & Pequignot (1973) at high T.
+
+D-495's Mg ratios (Mg2+ -> Mg+ 1.25-1.32x, Mg+ -> Mg0 0.28x of Badnell's)
+are those coefficients.
+
+**Found on the way.** `calcAlpha` (update_mod.f90:4140) does `if
+(diRec(elem,ion) == 0.) diRec(elem,ion) = diRec(8,ion)`. Every stage without
+DR data takes oxygen's at the same stage.
+- dielectronic.dat covers C, N, O, Ne, Mg, Al and Si. aldrovandi.dat covers
+  He, C, N, O, Ne, Mg, Al, Si, S, Ar, Ca, Fe and Ni.
+- Chlorine, in pn150k, has neither, so all its stages recombine with
+  oxygen's DR. That is a hardcoded stand-in of the kind CLAUDE.md rules out.
+  The sibling's port removes it when Badnell is loaded.
+- Its effect has not been measured.
+
+**For a port, three things to settle:**
+1. The licence. D-434 removed the files because the copyright line had been
+   stripped and nothing grants redistribution. The fits are published
+   (Badnell 2006, ApJS 167, 334, for RR; Badnell et al. 2003 and the series
+   for DR) and distributed from Badnell's site and with Cloudy. Whether the
+   files may ship in this public repository, or must be fetched by a tool at
+   install time, needs deciding first.
+2. Whether the sibling's code is ported as it is or re-planned here: the
+   env-variable toggles are against this project's rule on switches.
+3. That it moves every line, so the benchmarks are rerun.
