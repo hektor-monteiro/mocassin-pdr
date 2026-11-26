@@ -85,8 +85,8 @@ The PDR is where the two codes differ:
     is Hβ's ({devlog}`D-478`).
 - **CO.** Cloudy's listing has no CO line for this model. Against its intrinsic line list, CO 1–0
   to 6–5 are 15–116 times Cloudy's ({devlog}`D-476`, {devlog}`D-478`, {devlog}`D-489`, {devlog}`D-492`, {devlog}`D-494`).
-  - MOCASSIN's CO rises more steeply with depth than Cloudy's: it is 0.84 of Cloudy's at $A_V$ 1.0
-    and 139 times it at 2.5. Neither more packets nor smaller cells changes this.
+  - MOCASSIN's CO rises more steeply with depth than Cloudy's: it is 0.85 of Cloudy's at $A_V$ 1.0
+    and 136 times it at 2.5. Neither more packets nor smaller cells changes this.
   - Nearer the surface CO is made by C⁺ + OH. MOCASSIN takes its rate from {cite:t}`Dagdigian2019`,
     which doubled CO there ({devlog}`D-489`); Cloudy's rate is faster still ({devlog}`D-483`,
     {devlog}`D-484`).
