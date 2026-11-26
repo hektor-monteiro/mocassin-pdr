@@ -62,6 +62,7 @@ DEVLOG.md and arrives here by merge.
 | H-051 | **Production's D-445 to D-463 merged in (the user, D-463: "merge these changes to the other branches in the repository").** Merge 2d6f697 of production 46f697d, no conflict; the branch again differs from production only in DEVLOG-H2.md. It brings in four source changes, each a change to what a run computes: D-447 (H I collisional excitation emitted), D-450 (re-emission diagnostic, a Q file's largest radius, hydrogen's charge transfer from higher stages), D-454 (SED.out continuum only, SEDlines.out) and D-462 (stochastic heating, qheat_mod). It also brings D-458 (Cloudy comparisons as a static sphere) and L-98 (D-463). The four flavours and h2Test, h2Slab and qhTest build with rc 0 (runs/h051/build.log). Nothing rerun or installed; ~/.local/mocassin_h2 is still 92a17d3's | Done | 2026-11-07 |
 | H-052 | **Production's D-463 close and D-464 merged in (the user, asked whether to bring docs and h2-model up to date: "yes").** Merge ace30ad of production 174c628, no conflict; the branch again differs from production only in DEVLOG-H2.md. Documentation only: L-99 records that the resonance lines (Lya among them) are not transferred, only destroyed at the emitting cell's escape probability, and D-464 recounts the original `resLinesTransfer` treatment. No source change, nothing rebuilt | Done | 2026-11-07 |
 | H-053 | **Production's D-465 to D-470 merged in (the user, after GitHub's main was updated: "update docs and h2-model").** Merge 374f6f3 of production 48bfdd5, no conflict; the branch again differs from production only in DEVLOG-H2.md. Documentation only, nothing rebuilt: source/, the Makefile, data/, dataPDR/ and tools/ are unchanged from 174c628 (D-466's fieldAverage was removed by D-467, which restored the source). It brings D-465 (the High limitations ranked), D-466/D-467 (fieldAverage built, tested and removed, tag d466-fieldaverage-reverted), D-468/D-469 (L-55 on hiipdr is L-26's field noise; pathStretch does not replace the packets) and D-470 (origin pushes over SSH; CLAUDE.md's "Pushing"). h2-model pushed to GitHub on the user's go-ahead, with docs (fast-forwarded to 48bfdd5) | Done | 2026-11-19 |
+| H-054 | **Production's D-471 to D-494 merged in (the user: "lets merge these changes into The h2 worktree").** Merge 63688d2 of production d7f73cd, no conflict; the branch again differs from production only in DEVLOG-H2.md. It brings in three source changes, each a change to what a run computes: D-489 (C+ + OH from Dagdigian 2019, rates_reduced.d), D-492 (five reactions of H2 by level from the level model's populations, dataPDR/rates_h2_levels.d, 3D build) and D-494 (the CO shielding of Visser et al. 2009, dataPDR/co_shield_visser2009.d, both builds). The four flavours and h2Test, h2Slab and qhTest build with rc 0 (runs/h054/build.log). Nothing rerun or installed: ~/.local/mocassin_h2 is still 2026-10-24's and its dataPDR has neither new file, which the new code needs (a missing file stops the run) | Done | 2026-11-26 |
 
 ---
 
@@ -6149,3 +6150,60 @@ No tag is pushed.
 ### Status
 
 Done (2026-11-19).
+
+## H-054 - Production's D-471 to D-494 merged in (2026-11-26)
+
+The user, after production was pushed to GitHub's main (33088d3): "lets
+merge these changes into The h2 worktree".
+
+What production did after H-053 reaches this branch by merge 63688d2
+(production d7f73cd: 33088d3 and the DEVLOG note of that push), with no
+conflict. `git diff pdr-photoionization h2-model` again lists only
+DEVLOG-H2.md.
+
+**Source changes.** `git diff --stat 48bfdd5 63688d2 -- source Makefile
+dataPDR tools` lists 11 files. Three changes alter what a run computes,
+each A/B-tested on production's best models:
+  - **D-489:** C+ + OH (reactions 94, 95) at the quantum statistical rate of
+    Dagdigian (2019), in dataPDR/rates_reduced.d.
+  - **D-492:** C+ + H2, O + H2, C + H2, CH + H2 and OH + H2 take their
+    coefficients level by level from this branch's own level model.
+    - The cell's coefficient is the mean over the 302 populations.
+    - The data are in dataPDR/rates_h2_levels.d, written by
+      tools/d492_h2_level_rates.py; the code is readH2LevelRates and
+      applyH2LevelRates in pdr_mod.f90.
+    - 3D build only.
+  - **D-494:** CO's shielding is that of Visser, van Dishoeck & Black
+    (2009), at each cell's own CO line width (T and pdrVturb) and T_ex = T.
+    - The data are in dataPDR/co_shield_visser2009.d, written by
+      tools/d494_co_shield_visser.py.
+    - The code is COSHIELD in shield.F90 and readCOShield in pdr_mod.f90.
+    - Both builds.
+
+D-492 is the first production change that reads this branch's physics, the
+level populations. It reached production through H-merges earlier.
+
+**Not changed by code:** documentation and analysis, D-471 to D-494. These
+are the Cloudy comparisons and audits (D-483 to D-491), the best-model pages
+and benchmark docs (D-480 onward), and the documentation of the data.
+
+**Build check (runs/h054/build.sh, a copy of H-051's).**
+- The four flavours, `make clean` between, with
+  PREFIX=$HOME/.local/mocassin_h2, then h2Test, h2Slab and qhTest: all rc 0,
+  0 errors (runs/h054/build.log).
+- The binaries carry the h2 prefix (28 strings).
+- As in production's logs, the version line is empty: the
+  `pdr-coupling-v` string is not in the binary.
+
+**Not done:**
+- Nothing rerun.
+- Nothing installed. ~/.local/mocassin_h2 still holds the 2026-10-24
+  binaries, and its dataPDR has neither rates_h2_levels.d nor
+  co_shield_visser2009.d. The new code stops if either is missing.
+- Until a `make PREFIX=$HOME/.local/mocassin_h2 install`, runs of this
+  branch's new binaries need pdrDataDir at this worktree's dataPDR.
+- Not pushed.
+
+### Status
+
+Done (2026-11-26).
