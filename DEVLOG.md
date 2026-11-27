@@ -54502,5 +54502,85 @@ cmp497.py):
   common_mod hunks are as planned. Binaries: mocassin.3d.R497 5ff55957, mocassin.plain.R497 5b3b5256 (runs/d497/bin
   in the worktree).
 
+### Part 2: the runs (2026-11-27)
+- **The queue.** The worktree's runs/d497/queue.sh, under `systemd-run --user --unit=d497-queue` from 15:34. It runs one
+  model at a time:
+  - Lexington A/B;
+  - dust A/B;
+  - hii-41e (np 14);
+  - pn-61e (np 5).
+
+  A is production's R494, and its hii-41d and pn-61d are the A side for the two PDR models.
+- **Inputs.** setup.sh copied the docs inputs and fixtures. hii-41e and pn-61e have hii-41d's and pn-61d's inputs with
+  only pdrDataDir changed (diff), and the two dataPDR trees are identical (diff -rq).
+- **The early check (prediction 1, met).** lex-HII40-B's run.log reads "readRecombData: 465 ions of H to Zn from
+  .../mocassin_recomb/share/mocassin/data/recombination_chianti10.1.dat". The six check values print 4.193302E-13,
+  4.371884E-13, 3.350103E-11, 3.074783E-12, 9.617912E-13 and 1.761396E-11, equal to the tool's. The [D116] audit
+  prints no zero line. hii-41e's log has the same line.
+
+### Results, dust 1D (prediction 2, met)
+All six pairs (p0tau1/10/100, iso and hg) finished with rc 0. In each pair, 9 of the 10 output files are byte-identical,
+and summary.out differs only in its "finished at" clock lines. A dust-only run never calls readData, so nothing
+recombination touches runs there.
+
+### Results, Lexington (exact A/B, plain build, np 14, seed 1001)
+Reduced with docs/bench/lexington.py into runs/_d497/ana/lexA and lexB.
+
+**Rows within the codes' range, A -> B:**
+
+| model | in range | median dex |
+| --- | --- | --- |
+| HII40 | 20 -> 17 of 28 | 0.035 -> 0.062 |
+| HII20 | 12 -> 11 of 21 | 0.063 -> 0.038 |
+| PN150 | 36 -> 41 of 47 | 0.068 -> 0.055 |
+| PN75 | 21 -> 19 of 37 | 0.079 -> 0.086 |
+
+A reproduces the published docs-v2.0 numbers (HII40 20/28, HII20 12, PN150 36, PN75 21).
+
+**B/A, selected rows** (into range or out of it in brackets: +in, -out):
+
+    HII40  Hbeta 1.008 (+in); <T> 1.003; He I 5876 1.099 (-out); <He+>/<H+> 1.114 (-out, 0.856 vs 0.727-0.829);
+           [S IV] 10.5 0.335 (+in, 0.190 vs median 0.33); [S III] 1.02-1.04; [S II] 6716+31 1.965 (-out, 0.317 vs
+           0.13-0.315); [N II] 6584 0.843 (-out); [N II] 122 0.811 (-out); [O II] 0.938; [O III] 5007 1.160;
+           [O III] 4363 1.229; [Ne III] 3869 1.131 (+in); C III] 1.295; C II] 0.892
+    HII20  Hbeta 0.999; <T> 1.014; He I 5876 1.140 (+in); [S II] 1.470; [S III] 0.64-0.66; [O III] 5007 1.480;
+           [N III] 57 1.391; [O II] 1.081; [N II] 1.036; C II] 1.103 (-out)
+    PN150  Hbeta 1.003; <T> 1.008; He I 0.995; He II 1.007; [S II] 1.92-2.03; [S III] 1.19-1.24; [S IV] 1.185;
+           C IV 1549 0.651 (+in); O IV] 1.288 (+in); O V] 1.314; O VI 1.360; [Ne IV] 1.202 (+in); [Ne V] 1.139 (+in);
+           Mg II 2798 0.825 (+in, 2.02 vs 0.023-2.22); [Mg V] 0.761; [Mg IV] 1.209; [O IV] 25.9 1.105; [Ne III]
+           0.96-0.97; [O III] 0.986; [O II] 0.977; [N II] 0.927; C II] 0.844; Si III] 0.898
+    PN75   Hbeta 1.008; <T> 0.990; He I 1.002; He II 1.000; [S II] 5.23 (-out, 0.069 vs 0.013-0.036);
+           [S III] 2.06 (+in, all three); [S IV] 0.682 (+in); C IV 0.683 (-out); [N II] 0.739 (-out); [O II] 0.870;
+           Mg II 0.777; Si III] 0.779; [O IV] 1.099; [Ne III] 0.946; [O III] 0.967
+
+**Prediction 3, scored:**
+- **Met:**
+  - Hbeta (max +0.85%), <T> (max 1.4%) and He II (max 0.7%);
+  - HII40's [S IV], [S III], [S II], [N II] and [O II];
+  - every PN150 row predicted;
+  - PN75's [S III], [S IV], [N II], [O II], [Ne III], [O III], [O IV], C IV and C II];
+  - the share in range (at most 11 points).
+- **Missed:**
+  - He I 5876 in HII20 (1.140 against 1.00-1.10; PN150's 0.995 is at the edge);
+  - HII40 [O III] 5007 (1.160 against +-8%);
+  - HII20 [N II] (1.036, predicted 0.7-1.0 by direction);
+  - PN75 [S II] (5.2 against 1.1-2.5);
+  - "every other line within +-30%": HII20's minor [O III] (x1.47) and [N III] 57 (x1.39), and PN150's O VI (x1.36)
+    and O V] (x1.31).
+
+  [Ar III]/[Ar IV] are not in the Lexington tables.
+
+**What it means:**
+- **Sulphur moves most, as the coefficients say:**
+  - S3+ -> S2+ x6.5 and S4+ -> S3+ x16 cut [S IV] where S3+ is a minor stage (HII40) and raise [S III] where S3+ was
+    holding sulphur up (PN75);
+  - S2+ -> S+ x2.9 doubles [S II] in all models, x5 in matter-bounded PN75.
+- **Against the 2000 codes,** which used older data, [S IV] in HII40, [S III] in PN75, C IV and Mg II in PN150 move into
+  range, and [S II] in HII40 and PN75 moves out.
+- **The He I coefficient's 10% cut** raises He+ in the H II regions (HII40 <He+>/<H+> 0.77 -> 0.86, out of 0.73-0.83).
+  The new value is the accurate case-A total; the codes' range came from older He I data.
+- **Not known yet:** how much of [O III]'s +16% in HII40 is O2+ -> O+ x0.84 and how much is the temperature; the
+  ionized-gas T rose 0.3%.
+
 ### Status
-Part 1 done (ecd81b8 on recomb-chianti). Part 2, the A/B runs of every docs benchmark, is next.
+Part 2: Lexington and dust done; hii-41e running from 16:03 (about 5.5 h), then pn-61e (about 22 h).
