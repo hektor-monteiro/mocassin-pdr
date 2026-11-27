@@ -54479,5 +54479,20 @@ cmp497.py):
   pin; the main session checked the test files against all 15 touched files, and it is the only one.
 - **Resolved by Revision 2.** That pin becomes 419-461, and the executor resumes at 1.10.
 
+- **Blocker B3** (the third execution). 1.10 and 1.11 were done through the install:
+  - pytest 109 passed;
+  - the four flavours and h2Test, h2Slab and qhTest built with rc 0 and 0 errors;
+  - the 20 warnings are all MPI argument mismatches in pdr_mod and iteration_mod, none in the touched files;
+  - mocassin.3d.R497 has md5 5ff55957319a57a6bbb9698cb3c7b713, mocassin.plain.R497 5b3b5256cfd751a35a35dab5025657cf;
+  - the installed data file's md5 is 580275ea.
+
+  The data diff against production's install then listed a fourth line: data/README.md differs. That is exactly
+  1.9(d)'s edit (cmp: the new README is the worktree's, production's is b00df24's). No code reads it; the plan's
+  "exactly" had left the edit out.
+- **Resolved by Revision 3,** which accepts the four-line diff. The executor resumes at 1.12.
+- **Noted.** `make install` without PDR flags rebuilt the tree as the plain flavour before installing. The prefix's bin/
+  holds plain binaries and the worktree's tree ends on plain; the runs use runs/d497/bin's copies, and build.sh starts
+  with make clean.
+
 ### Status
-Part 1 resumed at 1.10 (Revision 2).
+Part 1 resumed at 1.12 (Revision 3).
