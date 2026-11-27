@@ -54473,5 +54473,11 @@ cmp497.py):
 
   The executor resumes at 1.7 on the current tree.
 
+- **Blocker B2** (the second execution, after applying 1.7-1.9 as written and 1.10's update_mod pin and snapshot as
+  predicted). The full pytest gave 1 failed, 108 passed, on the golden `doc/pdr-status.md@"**L-37."` (420-462). 1.9(f)
+  deletes the L-66 open-table row above it, so L-37 moves up by one line to 419-461. The plan had not listed this
+  pin; the main session checked the test files against all 15 touched files, and it is the only one.
+- **Resolved by Revision 2.** That pin becomes 419-461, and the executor resumes at 1.10.
+
 ### Status
-Part 1 resumed at 1.7 (Revision 1).
+Part 1 resumed at 1.10 (Revision 2).
