@@ -4,6 +4,7 @@
 !
 module readdata_mod
 use common_mod
+use recomb_mod, only : readRecombData    ! D-497
 
 !subroutines to read in data files to arrays at beginning of simulation
 
@@ -23,20 +24,6 @@ contains
         HeIILymanData = 0.
         HeIILymanNu = 0.
         HeIIRecLinedata = 0.
-        direc_coeffs%elem = 0
-        direc_coeffs%n = 0
-        direc_coeffs%a = 0.
-        direc_coeffs%b = 0.
-        direc_coeffs%c = 0.
-        direc_coeffs%d = 0.
-        direc_coeffs%f = 0.
-        direc_coeffs%g = 0
-        aldropequi_coeffs%elem = 0
-        aldropequi_coeffs%n = 0
-        aldropequi_coeffs%a = 0
-        aldropequi_coeffs%b = 0
-        aldropequi_coeffs%t0 = 0.
-        aldropequi_coeffs%t1 = 0.
 
     ! read in rates from data/HeI2phot.dat
 
@@ -95,30 +82,10 @@ contains
 
         close(95)
 
-        ! dielectronic recombination coefficients
-
-        open (unit=18, file=PREFIX//'/share/mocassin/data/dielectronic.dat', status='old',position='rewind', iostat = ios, action="read")
-        do i = 1, 25
-           read(unit=18, fmt=*, iostat=ios) direc_coeffs(i)%elem, direc_coeffs(i)%n, direc_coeffs(i)%a, direc_coeffs(i)%b, direc_coeffs(i)%c, direc_coeffs(i)%d, direc_coeffs(i)%f, direc_coeffs(i)%g
-           if (ios < 0) exit ! end of file reached
-        enddo
-        close(18)
-
-        ! high temperature dielectronic recombination coefficients from
-        ! Aldrovandi and Pequignot 1973
-
-        open (unit=17, file=PREFIX//'/share/mocassin/data/aldrovandi.dat', status='old',position='rewind', iostat = ios, action="read")
-        if (ios /= 0) then
-           print*, "! readData: can't open file ",PREFIX,"/share/mocassin/data/alrovandi.dat"
-           stop
-        end if
-
-        do i = 1, 167
-            read(unit=17, fmt=*, iostat=ios) aldropequi_coeffs(i)%elem, aldropequi_coeffs(i)%n, aldropequi_coeffs(i)%a, aldropequi_coeffs(i)%b, aldropequi_coeffs(i)%t0, aldropequi_coeffs(i)%t1
-            if (ios < 0) exit ! end of file reached
-        end do
-
-        close(17)
+        ! D-497: the total recombination coefficients, radiative plus
+        ! dielectronic, of every ion of H to Zn, from CHIANTI 10.1, in place of
+        ! dielectronic.dat, aldrovandi.dat and radRecFit's radrec.dat
+        call readRecombData(PREFIX//'/share/mocassin/data/recombination_chianti10.1.dat', taskid == 0)
 
         ! D-286/D-352: recombination cooling is Case A (update_mod, thermBalance);
         ! the MOCASSIN_RECCOOL switch to the legacy Case B is retired.
