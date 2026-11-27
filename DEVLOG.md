@@ -54452,5 +54452,26 @@ cmp497.py):
 - What D-495 and D-496 add to those entries is the measurement: Mg+ in
   pn150k, and the coefficient tables.
 
+### Part 1, and its blocker (2026-11-27)
+- **What was applied.** The executor created the worktree (~/software/mocassin_recomb, branch recomb-chianti at
+  b00df24) and applied 1.1-1.6 as written:
+  - the tool's md5 is 70ef5df8, the data file's 580275ea, and the tool's --check matched exactly;
+  - recomb_mod.f90 (150 lines) is written;
+  - calcAlpha is replaced, radRecFit and dielectronic are removed, and update_mod is 4615 lines;
+  - readData calls readRecombData;
+  - the two types are gone from common_mod.
+
+  The main session reviewed those three diffs and found them as planned.
+- **Blocker B1.** 1.6's check, `grep -n "direc\|aldropequi" source/*.f90` printing nothing, can never hold: `direc` also
+  matches every "direct", "direction" and "directory" (323 lines on b00df24 before any edit, 286 after). The
+  identifier checks print nothing. The plan's pattern was wrong; the edit was right.
+- **Resolved by Revision 1.** The check becomes `grep -n "direc_\|direcdata\|aldropequi"`. Two more defects found
+  while revising, before they could stop the run:
+  - frontLines_mod.f90:287 writes lineFluxFront.out's header line "cells using the radrec.dat He/H recombination
+    ratio", which 1.7's check would match. Its text becomes "recomb_mod He/H"; no reader parses that line.
+  - 1.11's warning log redirect read `2>&1 >`, which would have left the warnings out of the file.
+
+  The executor resumes at 1.7 on the current tree.
+
 ### Status
-Planned. Part 1 (the code-executor, in the worktree) is next.
+Part 1 resumed at 1.7 (Revision 1).
