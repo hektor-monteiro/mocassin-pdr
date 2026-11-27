@@ -54494,5 +54494,13 @@ cmp497.py):
   holds plain binaries and the worktree's tree ends on plain; the runs use runs/d497/bin's copies, and build.sh starts
   with make clean.
 
+- **Part 1 done** (1.12): commit ecd81b8 on recomb-chianti, 18 files.
+  - pytest 109 passed; sphinx rc 0 with no warnings; fortref check only fortref.unpushed.
+  - No follow-up commit was needed.
+- **Part 1b, the main session's review.** recomb_mod.f90, the calcAlpha block and the ionisation.md text are
+  byte-identical to the plan's verbatim blocks (checked programmatically). The frontLines, Makefile, readdata_mod and
+  common_mod hunks are as planned. Binaries: mocassin.3d.R497 5ff55957, mocassin.plain.R497 5b3b5256 (runs/d497/bin
+  in the worktree).
+
 ### Status
-Part 1 resumed at 1.12 (Revision 3).
+Part 1 done (ecd81b8 on recomb-chianti). Part 2, the A/B runs of every docs benchmark, is next.
