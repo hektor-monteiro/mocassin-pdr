@@ -54582,5 +54582,65 @@ A reproduces the published docs-v2.0 numbers (HII40 20/28, HII20 12, PN150 36, P
 - **Not known yet:** how much of [O III]'s +16% in HII40 is O2+ -> O+ x0.84 and how much is the temperature; the
   ionized-gas T rose 0.3%.
 
+### Results, hiipdr (hii-41e against hii-41d, exact A/B; 2026-11-27)
+- **The run.** hii-41e finished with rc 0 at 21:19, 15 iterations (the fixture's cap, as hii-41d), in 05:15:30
+  against 05:24:26. Both runs have no flagged cells (grid0), 54 "balance not reached" messages each, and 100% of the
+  ionized cells converged. runs/_d497/ana/ab497.py writes ab497_hii.json and .txt.
+- **Ionized gas** (B/A; then MOCASSIN/Cloudy, before -> after):
+
+      [S IV] 10.5     x0.350   3.18 -> 1.11
+      [S III] 18.7    x1.083   0.89 -> 0.96
+      [S II] 6716/31  x1.44    1.29/1.26 -> 1.87/1.83
+      [N II] 6584     x0.880   1.20 -> 1.06      [N II] 122  x0.865  1.35 -> 1.16
+      [O II] 3726/29  x0.957   1.08/1.03 -> 1.03/0.98
+      [O III] 5007    x1.065   1.01 -> 1.07      [O III] 4363 x1.080; [O III] 88 x1.055
+      [O IV] 25.9     x1.228   1.04 -> 1.28
+      [Ne III] 3869   x1.052   1.35 -> 1.42      [Ne II] 12.8 x0.976
+      C II] 2326      x0.903   1.10 -> 1.00
+      He I 5876       x1.033   1.12 -> 1.15      Hbeta +0.58%
+
+  T: 8282 -> 8318 K at 1.6 pc, 8498 -> 8461 K at 2.8 pc. The radial stage ratios follow the coefficients: S2+ x1.7 and
+  S3+ x0.31-0.34; S+ x2.8-5.0; N+ x0.75; O+ x0.85-0.88; C+ x0.74-0.79; Mg+ x0.80, Mg0 x2.8.
+- **PDR:**
+  - **Neutral C** is x2.5-2.65 in every radial bin from 4 to 16 pc (T 51-17 K), with C+ within 1-4%. The C+ = C
+    crossing moves from 2.80 to 2.57 mag.
+  - **The deepest bins** (17.6 and 18.8 pc, 15-10 K): C+ x0.49 and x0.22, C x2.1 and x1.5.
+  - **At the deepest sampled cell** (A_V 2.56, 10.6 K), MOCASSIN/Cloudy goes CO 182 -> 89.5 (x0.49), OH 2.9 -> 17.9
+    (x6.1), H2O 2.6 -> 11.2, HCO+ 1.0 -> 2.2 and CH 10.3 -> 3.8. At A_V 0.5-2.06, CO, OH, CH+ and HCO+ are within 8%,
+    CH x2.4-2.5 at 0.49-0.71, and H2O x0.42 at 0.49.
+  - **Lines:** [C I] 609 x1.40 (1.30 -> 1.83 of Cloudy), 370 x1.69, 9824+9850 x1.38 (1.37 -> 1.88); [C II] 158 x0.976;
+    [O I] 63/145 unchanged; [O I] 6300 x1.05.
+  - **CO lines** x0.64-0.74 (1-0 to 6-5), x0.84 and x0.98 for 7-6 and 8-7. MOCASSIN's CO lines were 15-116x Cloudy's
+    intrinsic (D-494).
+  - **H2 lines** (26): -0.9 to -1.4%.
+
+**Prediction 4, scored:**
+- **Met:**
+  - [S IV] (x0.350, at the edge of 0.12-0.35; 1.11 of Cloudy, at the edge of 0.4-1.1);
+  - [S III], [S II], [N II], [O II], [Ne III], C II], He I, Hbeta and T;
+  - C x2.0-2.7 with C+ within 3% at A_V 0.5-2;
+  - CO within 10% at A_V <= 2;
+  - [C I] 370 and 9850, [C II] 158;
+  - the crossing (-0.23 mag, inside 0.08-0.25);
+  - the H2 lines; the cost.
+- **Missed:**
+  - [O III] 5007 (x1.065 against +-5%);
+  - [C I] 609 (x1.40 against 1.5-2.6);
+  - the deep PDR: C+ -0.3 to -0.66 dex against -0.05 to -0.2, OH x6.1 against x1.1-1.8 at A_V 2.56, HCO+ x2.1;
+  - the CO lines (x0.64-0.74 against +-15%).
+
+**What it means:**
+- **[S IV] matches Cloudy's to 11%**, from 3.2x. hiipdr's largest ionized-gas line discrepancy was the missing
+  low-temperature DR of S3+.
+- **[S II] moves away from Cloudy's** (1.85x), with the same S2+ -> S+ coefficient as Cloudy (Badnell). What sets
+  MOCASSIN's S+ in the outer H II region is now something else (the field near the front, charge transfer or the
+  front cells, L-37). Not known.
+- **The PDR's neutral carbon follows C+'s recombination,** now Badnell's low-T DR (x2.6 at 50 K), as the offline
+  re-solve said.
+- **Deep in, the full model responds about four times more than the offline re-solve,** which held T, the field and
+  the host's rates fixed. C+ falls by up to 0.66 dex, CO forms more slowly (C+ + OH is its route) and OH piles up.
+  hiipdr's deep cells are noise-limited (L-26), so the size of the deep change is uncertain beyond the sign.
+- **The CO ladder falls by a third,** toward Cloudy, which already uses Badnell's C+ rate.
+
 ### Status
-Part 2: Lexington and dust done; hii-41e running from 16:03 (about 5.5 h), then pn-61e (about 22 h).
+Part 2: Lexington, dust and hiipdr done; pn-61e running from 21:19 (about 22 h).
