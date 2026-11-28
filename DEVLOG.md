@@ -54787,6 +54787,16 @@ documentation".
   - the manuscript appendix appC_data.tex still names radrec.dat;
   - the recomb-chianti worktree stays, because the docs read the runs in its runs/d497.
 
+### Pushed (2026-11-28)
+
+On the user's go-ahead ("push all changes"), with a dry run first, named refs only, no tags and no force:
+- pdr-photoionization to origin main: d7f73cd..2b38d29, 17 commits, a fast-forward. That covers D-495, D-496 and
+  D-497 in full.
+- h2-model to origin h2-model: b85dcf7..c19e56b, a fast-forward (H-055 and H-056 with their merges).
+
+recomb-chianti has no commit outside production and stays local; no other branch was ahead of its remote. This note
+is committed after the push and is not itself pushed.
+
 ### Status
-Merged into production (c6e4818) and h2-model (3f47264, H-055). The docs, the Best Model pages and the long pages
-(v38) are on the D-497 runs. Nothing pushed.
+Merged into production (c6e4818) and h2-model (3f47264, H-055; 50d4673, H-056). The docs, the Best Model pages and
+the long pages (v38) are on the D-497 runs. Pushed on 2026-11-28 (main 2b38d29, h2-model c19e56b).
