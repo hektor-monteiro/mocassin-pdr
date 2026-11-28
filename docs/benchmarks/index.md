@@ -54,33 +54,36 @@ balance was not reached or reached 30,000 K, or whose ionisation balance failed)
 
 ## The runs
 
-The MOCASSIN results are the best runs so far ({devlog}`D-480`, {devlog}`D-481`, {devlog}`D-489`, {devlog}`D-492`, {devlog}`D-494`), and these pages
+The MOCASSIN results are the best runs so far ({devlog}`D-480`, {devlog}`D-481`, {devlog}`D-489`, {devlog}`D-492`, {devlog}`D-494`, {devlog}`D-497`), and these pages
 move to each new best run when it supersedes them. Both are the production code, built from the source of
-commit `4daf7b6` ({devlog}`D-494`), with the CO shielding of {cite:t}`Visser2009` ({ref}`sec:co`), five reactions
-of H₂ taking their rates level by level from the level model ({ref}`sec:h2levels`, {devlog}`D-492`) and C⁺ + OH
-at the rate of {cite:t}`Dagdigian2019` ({devlog}`D-489`):
+commit `ecd81b8` ({devlog}`D-497`, merged into production as `c6e4818`), with the recombination coefficients of
+CHIANTI 10.1 ({ref}`sec:moc-ion-radrec`), the CO shielding of {cite:t}`Visser2009` ({ref}`sec:co`, {devlog}`D-494`),
+five reactions of H₂ taking their rates level by level from the level model ({ref}`sec:h2levels`, {devlog}`D-492`)
+and C⁺ + OH at the rate of {cite:t}`Dagdigian2019` ({devlog}`D-489`):
 
 - **Build.** The 3D build, `make PDR=1 PDRGEOM=3D all`, after the other three flavours, each
-  with rc 0 (binary md5 `0d825486`). At the commit these pages were reduced at, `source/`,
-  `Makefile` and `dataPDR/` are unchanged from `4daf7b6`.
+  with rc 0 (binary md5 `5ff55957`; built on the branch `recomb-chianti` with its own install
+  prefix, and reproduced by production's build: `HII40` byte for byte, {devlog}`D-497`). At the
+  commit these pages were reduced at, `source/`, `Makefile`, `data/` and `dataPDR/` are unchanged
+  from `ecd81b8`.
 - **Run settings.** `randomSeed 1001`. `convTotals 1.e-6` makes the run use every iteration of
   `maxIterateMC`, so the models are compared at fixed iteration counts.
-  - `hiipdr` (`hii-41d`): $41^3$ cells and $6.83\times10^8$ packets per iteration, 15 iterations,
-    5 h 24 min on 14 MPI ranks.
-  - `pn150k` (`pn-61d`): $61^3$ cells and $8.64\times10^8$ packets, 18 iterations, 22 h 48 min on
+  - `hiipdr` (`hii-41e`): $41^3$ cells and $6.83\times10^8$ packets per iteration, 15 iterations,
+    5 h 15 min on 14 MPI ranks.
+  - `pn150k` (`pn-61e`): $61^3$ cells and $8.64\times10^8$ packets, 18 iterations, 22 h 14 min on
     5 ranks, all the memory allows at this grid.
 
   Each is 64 times the packet tracks per cell that the default count gives on the fixture's own
   grid ($31^3$ and $41^3$), the count recommended for carbon and CO ({devlog}`D-409`,
   {devlog}`D-476`). The packets were scaled by $(40/30)^2$ and $(60/40)^2$ for the finer grids
   ({devlog}`D-478`).
-- **Inputs.** Each run's exact input is committed in `docs/bench/inputs/` (`hii-41d`, `pn-61d`),
+- **Inputs.** Each run's exact input is committed in `docs/bench/inputs/` (`hii-41e`, `pn-61e`),
   including `pn150k`'s abundance file with the trace elements set to zero.
 - **Convergence.** At the end the largest change of the model-integrated quantities over the
   last three iterations was:
-  - 1.73% in `hiipdr` (the O⁺ emission measure; 2.28% and 3.07% in the two iterations before),
+  - 1.93% in `hiipdr` (the N⁺ emission measure; 2.55% and 3.41% in the two iterations before),
     within the default stopping tolerance of 2%;
-  - 0.56% in `pn150k` (He⁺), within it.
+  - 0.54% in `pn150k` (He⁺), within it.
 
 Until {devlog}`D-480` these pages showed the release runs of `pdr-coupling-v2.0`, `rel-hii31` and
 `rel-pn41` ({devlog}`D-429`, {devlog}`D-430`). They ran at $6\times10^6$ packets, on $31^3$ and
@@ -93,7 +96,7 @@ with `sphere static`. The committed inputs match the physics commands of those r
 (sec:bench-since)=
 ### From the release runs to these
 
-Six steps separate the release runs from the runs shown.
+These steps separate the release runs from the runs shown.
 
 **Two fixes made after `pdr-coupling-v2.0.2`.** The collisional excitation of H I is emitted
 as well as cooled ({devlog}`D-447`). A Q file's largest grain, and the charge transfer of the
@@ -165,6 +168,21 @@ Both models were rerun with the same input, seed and ranks:
 - HCO⁺, which this network does not make from CO at these depths, Hβ, the atomic and H₂ lines, the
   transitions and the temperatures do not move.
 
+**The recombination coefficients of CHIANTI 10.1** ({devlog}`D-497`, {ref}`sec:moc-ion-radrec`): every
+stage's total coefficient, radiative and dielectronic, from CHIANTI's fits (Badnell's for most ions) in
+place of MOCASSIN's older fits, which had no low-temperature dielectronic recombination for the
+third-row ions and gave stages without data oxygen's rate ({lim}`L-66`). Both models were rerun with
+the same input, seed and ranks:
+- In the ionised gas the low-ionisation stages move toward Cloudy's, which uses the same data: on
+  `hiipdr` $x(\mathrm O^+)$ and $x(\mathrm C^+)$ fall to 0.99–1.07 and 0.98–1.04 of Cloudy's, [N II]
+  6584 Å to 1.06 and C II] 2326 Å to 1.00; on `pn150k` [S II] 6716/6731 Å rise 1.65–1.71 times, to
+  1.2–1.3 of Cloudy's, and [Ar III] 7135 Å 1.15 times. Hβ moves by under 1%.
+- C⁺ recombines 2.2–2.8 times faster at 30–100 K (Badnell's low-temperature dielectronic part), so
+  the PDRs hold 2.5 times the neutral carbon in their C⁺ zones: [C I] 609 and 370 μm rise 1.4–2.6
+  times, and `hiipdr`'s C⁺ = C transition moves from $A_V$ 2.80 to 2.57. Deep in `hiipdr` C⁺ falls up
+  to fourfold, and the CO lines fall by a quarter to a third. On `pn150k` the CO lines rise 5–16%.
+- The H₂ lines move by 2% or less.
+
 ## How the pages are made
 
 The figures and tables are built in two stages, so that Read the Docs, which cannot run
@@ -180,12 +198,12 @@ MOCASSIN, rebuilds them from committed data:
 To reproduce a run, build the code it ran and run the committed input:
 
 ```bash
-cp -r docs/bench/inputs/hii-41d /tmp/hii-41d-input
-git checkout 4daf7b6          # D-494: the CO shielding of Visser et al. 2009, on D-492 and D-489
-make clean && make PDR=1 PDRGEOM=3D PREFIX=$HOME/.local/mocassin-d494 install
-mkdir -p myrun/output && cp -r /tmp/hii-41d-input myrun/input
+cp -r docs/bench/inputs/hii-41e /tmp/hii-41e-input
+git checkout c6e4818          # D-497: the recombination coefficients of CHIANTI 10.1, on D-494, D-492 and D-489
+make clean && make PDR=1 PDRGEOM=3D PREFIX=$HOME/.local/mocassin-d497 install
+mkdir -p myrun/output && cp -r /tmp/hii-41e-input myrun/input
 # delete the pdrDataDir line from myrun/input/input.in
-cd myrun && mpirun -np 14 $HOME/.local/mocassin-d494/bin/mocassin
+cd myrun && mpirun -np 14 $HOME/.local/mocassin-d497/bin/mocassin
 ```
 
 The release runs reproduce the same way from `docs/bench/inputs/rel-hii31` and `rel-pn41` on

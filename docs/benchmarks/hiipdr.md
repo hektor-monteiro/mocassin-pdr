@@ -13,9 +13,9 @@ model is matched on the stellar spectrum and luminosity, the abundances, the gra
 material and size range, $A_V/N_{\mathrm H}$ and $\zeta$, with 1 km s⁻¹ turbulence, and is a static
 sphere ({devlog}`D-458`).
 
-The fixture is `benchmarks/pdr/hiipdr`. The run shown is `hii-41d`, the best so far
-({devlog}`D-494`): the production code on the finest grid run, with $6.83\times10^8$ packets
-per iteration, C⁺ + OH from {cite:t}`Dagdigian2019`, the reactions of H₂ by level ({ref}`sec:h2levels`) and the CO shielding of {cite:t}`Visser2009` ({ref}`sec:co`). That is as many packet tracks per cell as 64 times the default gives on the
+The fixture is `benchmarks/pdr/hiipdr`. The run shown is `hii-41e`, the best so far
+({devlog}`D-497`): the production code on the finest grid run, with $6.83\times10^8$ packets
+per iteration, C⁺ + OH from {cite:t}`Dagdigian2019`, the reactions of H₂ by level ({ref}`sec:h2levels`), the CO shielding of {cite:t}`Visser2009` ({ref}`sec:co`) and the recombination coefficients of CHIANTI 10.1 ({ref}`sec:moc-ion-radrec`). That is as many packet tracks per cell as 64 times the default gives on the
 fixture's own $31^3$ grid, where the carbon turn has converged in the packet count
 ({devlog}`D-476`, {devlog}`D-478`). {doc}`index` gives its settings and provenance, and
 {ref}`sec:bench-since` what each step from the release run changed.
@@ -24,12 +24,12 @@ fixture's own $31^3$ grid, where the carbon turn has converged in the packet cou
 
 | Quantity | MOCASSIN-PDR | Cloudy c25.00 |
 | :--- | :--- | :--- |
-| Ionisation front (H⁺ = H), $A_V$ / radius | 0.447 / 3.70 pc | 0.446 / 3.77 pc |
+| Ionisation front (H⁺ = H), $A_V$ / radius | 0.448 / 3.70 pc | 0.446 / 3.77 pc |
 | H/H₂ transition (H = 2H₂), $A_V$ / radius | 1.40 / 9.63 pc | 1.28 / 8.97 pc |
-| C⁺ = C, $A_V$ | 2.80 | 2.93 |
-| Hβ luminosity | 8.75×10³⁶ erg s⁻¹ | 10.09×10³⁶ erg s⁻¹ |
+| C⁺ = C, $A_V$ | 2.57 | 2.93 |
+| Hβ luminosity | 8.80×10³⁶ erg s⁻¹ | 10.09×10³⁶ erg s⁻¹ |
 
-The ionisation front is at Cloudy's $A_V$ within 0.002 mag and 1.8% nearer the star in
+The ionisation front is at Cloudy's $A_V$ within 0.002 mag and 1.7% nearer the star in
 radius. Hβ is 0.87 of Cloudy's.
 - **Part of that is where the grid starts its gas.** MOCASSIN makes a cell active when its
   centre lies at or beyond the inner radius, and the whole cell is then gas. On $41^3$ the
@@ -39,9 +39,11 @@ radius. Hβ is 0.87 of Cloudy's.
   ({devlog}`D-478`). How much of the rest is the code has not been separated. Compared like
   for like, with the same emissivity and the H II region's own volume, Hβ was 0.95 of
   Cloudy's before the gas–grain correction of {devlog}`D-421` ({devlog}`D-371`).
-- **The low-ionisation stages are more abundant than Cloudy's.** At $A_V$ 0.17–0.31,
-  $x(\mathrm O^+)$ is 1.16–1.25 times Cloudy's and $x(\mathrm C^+)$ 1.26–1.37 times, where
-  $x(\mathrm O^{2+})$ is 0.94–0.98 times; C II] 2326 Å is 1.10 times. $T_e$ agrees within ±5%.
+- **The low-ionisation stages agree with Cloudy's.** At $A_V$ 0.17–0.31, $x(\mathrm O^+)$ is
+  0.99–1.07 times Cloudy's, $x(\mathrm C^+)$ 0.98–1.04 times and $x(\mathrm O^{2+})$ 0.98–1.00
+  times; C II] 2326 Å is 1.00 times. With MOCASSIN's older recombination fits they were 1.16–1.25
+  and 1.26–1.37 times, and C II] 1.10: the coefficients of CHIANTI 10.1 recombine O²⁺ and C²⁺
+  0.84 and 0.80 times as fast at $10^4$ K ({devlog}`D-497`). $T_e$ agrees within ±5%.
 - **The line table does not yet include the H II region's forbidden lines.**
 
 The PDR is where the two codes differ:
@@ -54,11 +56,15 @@ The PDR is where the two codes differ:
     coefficient, 0.5–0.9 of Cloudy's from 3D-PDR's per-material surface energies (the
     tabulation of {cite:t}`Rollig2013`), contributes about +0.04 mag ({devlog}`H-022`,
     {devlog}`D-394`).
-- **The C⁺/C transition is 0.13 mag shallower,** at $A_V$ 2.80 against 2.93.
+- **The C⁺/C transition is 0.36 mag shallower,** at $A_V$ 2.57 against 2.93.
   - At the default $6\times10^6$ packets it was at 2.29. Deep in the cloud few FUV packets
     reach a cell, so with 4, 16 and 64 times the packets it moves to 2.51, 2.72 and 2.80,
     where it converges ({devlog}`D-408`, {devlog}`D-476`; {lim}`L-3`, {lim}`L-26`).
   - The finer grid does not move it ({devlog}`D-478`).
+  - The recombination coefficients of CHIANTI 10.1 moved it from 2.80 to 2.57. C⁺'s recombination
+    now has Badnell's low-temperature dielectronic part, 2.6 times the old rate at 50 K, so the
+    PDR has 2.5 times the neutral carbon in its C⁺ zone, and deeper in C⁺ falls up to fourfold
+    ({devlog}`D-497`). Cloudy uses the same rate.
 
 ## Profiles
 
@@ -74,19 +80,22 @@ The PDR is where the two codes differ:
   - The lines fall as the cells shrink: on $31^3$ they are 6.4–10.9 times Cloudy's
     ({devlog}`D-478`). Neither grid resolves the front.
   - The `frontLines` keyword estimates [O I] 6300 Å with the front resolved inside the
-    cells: 1.09 times Cloudy's.
+    cells: 1.15 times Cloudy's.
 - **Carbon fine-structure lines.**
-  - [C II] 158 μm is 1.51 times Cloudy's, against 1.61 on $31^3$, where a third of it came from
+  - [C II] 158 μm is 1.48 times Cloudy's (1.61 on $31^3$ before {devlog}`D-497`), where a third of it came from
     the front's cells ({devlog}`D-365`, {devlog}`D-478`). Cloudy's own line is 22% weaker as a
     static sphere than as an expanding one ({devlog}`D-458`). D-458 reads this, untested, as the
     static sphere's doubled line optical depth: [C II] 158 μm is optically thick in this PDR.
-  - [C I] 609 μm and 370 μm are 1.30 and 1.18 times Cloudy's. Their luminosities are within 2%
-    of the $31^3$ run's at the same packets per cell, so the change over Hβ, from 1.21 and 1.10,
-    is Hβ's ({devlog}`D-478`).
+  - [C I] 609 μm and 370 μm are 1.83 and 1.99 times Cloudy's. They were 1.30 and 1.18 before the
+    recombination coefficients of CHIANTI 10.1 raised the neutral carbon of the C⁺ zone 2.5 times
+    ({devlog}`D-497`).
 - **CO.** Cloudy's listing has no CO line for this model. Against its intrinsic line list, CO 1–0
-  to 6–5 are 15–116 times Cloudy's ({devlog}`D-476`, {devlog}`D-478`, {devlog}`D-489`, {devlog}`D-492`, {devlog}`D-494`).
-  - MOCASSIN's CO rises more steeply with depth than Cloudy's: it is 0.85 of Cloudy's at $A_V$ 1.0
-    and 136 times it at 2.5. Neither more packets nor smaller cells changes this.
+  to 6–5 are 11–77 times Cloudy's ({devlog}`D-476`, {devlog}`D-478`, {devlog}`D-489`, {devlog}`D-492`, {devlog}`D-494`, {devlog}`D-497`).
+  - MOCASSIN's CO rises more steeply with depth than Cloudy's: it is 0.86 of Cloudy's at $A_V$ 1.0
+    and 141 times it at 2.5. Neither more packets nor smaller cells changes this.
+  - The recombination coefficients of CHIANTI 10.1 lowered the CO lines by a quarter to a third
+    (from 15–116 times Cloudy's): C⁺ recombines faster in the cold gas, and the CO the lines come
+    from, made there by C⁺ + OH, fell up to twofold where C⁺ fell ({devlog}`D-497`).
   - Nearer the surface CO is made by C⁺ + OH. MOCASSIN takes its rate from {cite:t}`Dagdigian2019`,
     which doubled CO there ({devlog}`D-489`); Cloudy's rate is faster still ({devlog}`D-483`,
     {devlog}`D-484`).
@@ -102,8 +111,8 @@ The PDR is where the two codes differ:
     {cite:t}`vanDishoeckBlack1988` and raised CO 1.1–1.24 times at $A_V$ 0.5–2.6 and the CO lines
     10–17% ({devlog}`D-494`). That is a divergence, not a defect.
 - **H₂ lines.** Of Cloudy's 40 strongest H₂ lines:
-  - the ortho lines (odd $J$) are 0.73–0.83 of Cloudy's;
-  - the para lines are 1.00–1.14.
+  - the ortho lines (odd $J$) are 0.72–0.82 of Cloudy's;
+  - the para lines are 0.99–1.13.
 
   The split by spin is the damping width of the pumping lines: run with Cloudy's width,
   every line falls to about half of Cloudy's, ortho 0.46–0.57 and para 0.50–0.54
@@ -112,9 +121,10 @@ The PDR is where the two codes differ:
   caveat: in 95–119 molecular cells per run the PDR heating held by the last temperature
   solve was more than 3 times what the finished model rebuilds, so treat them as unconverged
   ({lim}`L-55`).
-- **The PDR's temperature.** The gas is 1.04–1.07 times Cloudy's temperature in the atomic
-  PDR ($A_V$ 0.5–1.0), 0.83–0.89 times it from $A_V$ 1.3 to 2.2 (20–39 K against Cloudy's
-  23–43 K), and 0.87–0.95 times it from 2.2 to 2.9. As a static sphere Cloudy's atomic PDR is
+- **The PDR's temperature.** The gas is 1.04–1.06 times Cloudy's temperature in the atomic
+  PDR ($A_V$ 0.5–1.0), 0.84–0.89 times it from $A_V$ 1.3 to 2.2 (20–39 K against Cloudy's
+  23–43 K), and 0.73–0.87 times it from 2.2 to 2.9, where it was 0.87–0.95 before the faster
+  C⁺ recombination of {devlog}`D-497` removed electrons and C⁺ from that gas. As a static sphere Cloudy's atomic PDR is
   4–5% warmer than as an expanding one ({devlog}`D-458`).
 - **The deep gas.** Beyond $A_V\approx2$ few FUV packets reach a cell in one iteration, so
   the temperatures and abundances there carry Monte Carlo noise; at 64 times the default's

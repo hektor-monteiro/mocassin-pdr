@@ -100,6 +100,25 @@ differ by more than 5% (33 rows, among them three misprints: PN150 C III] 0.174 
     most of all [O II] 3726+3729, [N II], C II 1335, [Ne II], Si II], N III] and C III].
 
   No value crossed into or out of the codes' range, so the tables below stand to that accuracy.
+
+  {devlog}`D-497` then took every stage's recombination coefficient from CHIANTI 10.1 (Badnell's fits
+  for most ions, {ref}`sec:moc-ion-radrec`), and reran the four models with the same inputs, seed and
+  ranks. This change does move values across the range, so the tables below, which are still the
+  release runs', no longer describe the current code in the rows it moves:
+  - **Rows in the codes' range:** HII40 20 → 17 of 28, HII20 12 → 11 of 21, PN150 36 → 41 of 47 and
+    PN75 21 → 19 of 37. H$\beta$ moved by under 0.9% and $\langle T[N_pN_e]\rangle$ by under 1.4%.
+  - **Sulphur moved most.** S³⁺ → S²⁺ recombines 6.5 times and S⁴⁺ → S³⁺ 16 times as fast at
+    $10^4$ K, and S²⁺ → S⁺ 2.9 times.
+    - [S IV] 10.5 µm falls 0.34 times in HII40, into the range (0.19 against the median 0.33), and
+      0.68 times in PN75, into it.
+    - PN75's three [S III] lines double, into the range.
+    - [S II] 6716+6731 rises 1.5–2.0 times in HII40, HII20 and PN150 and 5.2 times in PN75, out of the
+      range in HII40 and PN75.
+  - **In PN150,** C IV 1549 (×0.65), O IV] 1403, [Ne IV] 2423 and [Ne V] 3426 move into the range, and
+    Mg II 2798 falls 0.83 times, to 2.0, into it.
+  - **He I 5876** rises 1.10 times in HII40 and 1.14 times in HII20 (He I recombination ×0.90, the
+    accurate case-A total). HII40's $\langle\mathrm{He^+}\rangle/\langle\mathrm{H^+}\rangle$, 0.86,
+    moves above the codes' 0.73–0.83.
 - **What the test does not cover.** It tests an ion only where it carries at least 1% of its element's
   emission measure, and the neutral hydrogen only where it is at least 1% of the hydrogen. At the end
   of these runs it skipped O³⁺ and the neutral gas in HII40, O²⁺, N²⁺ and S³⁺ in HII20, and S⁺ and the
@@ -205,8 +224,11 @@ These are the larger and the systematic ones; the tables above list every value.
   range in HII40, HII20 and PN75 (0.04–0.16 dex below its lower end), while [S IV] 10.5 µm is above it
   in HII40 (by 1.4%) and PN75: the S²⁺/S³⁺ balance is shifted toward S³⁺. In PN75 MOCASSIN 2003 showed
   the same pattern, all three [S III] lines below the range and [S IV] above it; in HII40 and HII20 it
-  had them inside, so there the shift is new. It was already present in the runs of {devlog}`D-376`
-  and is not explained; the recombination data of S³⁺ and S²⁺ are the first place to look.
+  had them inside, so there the shift is new. It was already present in the runs of {devlog}`D-376`.
+  The recombination data of S³⁺ and S²⁺ were the cause: MOCASSIN's older fits had no low-temperature
+  dielectronic recombination for them. With CHIANTI 10.1's ({devlog}`D-497`), [S IV] in HII40 and PN75
+  and [S III] in PN75 move into the range, while [S III] in HII40 stays below it (×1.04) and in HII20
+  falls further (×0.64), where S²⁺ now recombines to S⁺ 2.9 times as fast.
 - **C III] 1907+1909 is low** in HII40, PN150 and PN75 (−0.21, −0.09 and −0.23 dex). MOCASSIN 2003 was
   low in HII40 too (0.041 against the codes' 0.060–0.091).
 - **HII20's [O I] 6300+6363 is 5.5 times the median** (0.033 against 0.0047–0.008), and its lines of

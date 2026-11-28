@@ -273,6 +273,50 @@ built_from_check = "git diff --quiet 4daf7b6 HEAD -- source Makefile dataPDR: rc
 model_label = "MOCASSIN-PDR, 61^3"
 devlog = "D-494"
 
+[run.hii-41e]
+path = "/home/hmonteiro/software/mocassin_recomb/runs/d497/hii-41e"                              # the recomb-chianti worktree's runs (D-497)
+inputs = "docs/bench/inputs/hii-41e"
+fixture = "benchmarks/pdr/hiipdr/input"
+version = "d466-fieldaverage-reverted-72-gb00df24-dirty"   # run.log line 1 (branch recomb-chianti, built before commit ecd81b8)
+binary_md5 = "5ff55957319a57a6bbb9698cb3c7b713" # mocassin.new = mocassin_recomb/runs/d497/bin/mocassin.3d.R497
+build = "make PREFIX=$HOME/.local/mocassin_recomb PDR=1 PDRGEOM=3D all"
+launch = "mpirun --mca osc ^ucx -np 14 ./mocassin.new"
+ranks = 14
+seed = 1001
+grid = "41^3, symmetricXYZ octant"
+nphotons = 683000000                             # as hii-41d (D-494)
+max_iterations = 15                              # input.in maxIterateMC 15 90.
+iterations = 15                                  # run.log: 15 "finished at" summaries
+run_time = "05:15:30"
+date = "2026-11-27"                              # hii-41e/DONE "rc=0 2026-11-27 21:19:17"
+release = "production code (source of ecd81b8, merged as c6e4818: the recombination coefficients of CHIANTI 10.1, DEVLOG D-497)"
+built_from = "ecd81b8"
+built_from_check = "git diff --quiet ecd81b8 HEAD -- source Makefile dataPDR data: rc 0 (2026-11-28); 4daf7b6..ecd81b8 adds source/recomb_mod.f90 and data/recombination_chianti10.1.dat, and calcAlpha (update_mod.f90), readData and frontLines take the coefficients from them"
+model_label = "MOCASSIN-PDR, 41^3"
+devlog = "D-497"
+
+[run.pn-61e]
+path = "/home/hmonteiro/software/mocassin_recomb/runs/d497/pn-61e"                               # the recomb-chianti worktree's runs (D-497)
+inputs = "docs/bench/inputs/pn-61e"
+fixture = "benchmarks/pdr/pn150k/input"
+version = "d466-fieldaverage-reverted-72-gb00df24-dirty"   # run.log line 1 (branch recomb-chianti, built before commit ecd81b8)
+binary_md5 = "5ff55957319a57a6bbb9698cb3c7b713" # mocassin.new = mocassin_recomb/runs/d497/bin/mocassin.3d.R497
+build = "make PREFIX=$HOME/.local/mocassin_recomb PDR=1 PDRGEOM=3D all"
+launch = "mpirun --mca osc ^ucx -np 5 ./mocassin.new"
+ranks = 5                                        # all the memory allows at 61^3 (D-478)
+seed = 1001
+grid = "61^3, symmetricXYZ octant"
+nphotons = 864000000                             # as pn-61d (D-494)
+max_iterations = 18
+iterations = 18
+run_time = "22:13:42"
+date = "2026-11-28"                              # pn-61e/DONE "rc=0 2026-11-28 19:33:10"
+release = "production code (source of ecd81b8, merged as c6e4818: the recombination coefficients of CHIANTI 10.1, DEVLOG D-497)"
+built_from = "ecd81b8"
+built_from_check = "git diff --quiet ecd81b8 HEAD -- source Makefile dataPDR data: rc 0 (2026-11-28); 4daf7b6..ecd81b8 adds source/recomb_mod.f90 and data/recombination_chianti10.1.dat, and calcAlpha (update_mod.f90), readData and frontLines take the coefficients from them"
+model_label = "MOCASSIN-PDR, 61^3"
+devlog = "D-497"
+
 [ref.cloudy-hii]
 code = "Cloudy c25.00, static sphere"
 prefix = "_d458/cl-hii/hiipdr"
@@ -303,7 +347,7 @@ alignment = "A_V = A_front + A_V,ref"
 
 [product.hiipdr]
 title = "hiipdr (Bisbas et al. 2015, section 5.4)"
-run = "hii-41d"                                  # the best run (D-494); hii-41c from D-492, hii-41b from D-489, hii-41 from D-480, rel-hii31 before
+run = "hii-41e"                                  # the best run (D-497); hii-41d from D-494, hii-41c from D-492, hii-41b from D-489, hii-41 from D-480, rel-hii31 before
 cloudy = "cloudy-hii"
 reference = "3dpdr-sec54"
 lineset = "hii"
@@ -311,7 +355,7 @@ h2_top = 40
 
 [product.pn150k]
 title = "150 kK planetary nebula (pn150k)"
-run = "pn-61d"                                   # the best run (D-494); pn-61c from D-492, pn-61b from D-489, pn-61 from D-481, pn-s64 from D-480, rel-pn41 before
+run = "pn-61e"                                   # the best run (D-497); pn-61d from D-494, pn-61c from D-492, pn-61b from D-489, pn-61 from D-481, pn-s64 from D-480, rel-pn41 before
 cloudy = "cloudy-pn"
 lineset = "pn"
 h2_top = 40
