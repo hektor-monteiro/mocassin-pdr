@@ -65,6 +65,7 @@ DEVLOG.md and arrives here by merge.
 | H-054 | **Production's D-471 to D-494 merged in (the user: "lets merge these changes into The h2 worktree").** Merge 63688d2 of production d7f73cd, no conflict; the branch again differs from production only in DEVLOG-H2.md. It brings in three source changes, each a change to what a run computes: D-489 (C+ + OH from Dagdigian 2019, rates_reduced.d), D-492 (five reactions of H2 by level from the level model's populations, dataPDR/rates_h2_levels.d, 3D build) and D-494 (the CO shielding of Visser et al. 2009, dataPDR/co_shield_visser2009.d, both builds). The four flavours and h2Test, h2Slab and qhTest build with rc 0 (runs/h054/build.log). Nothing rerun or installed: ~/.local/mocassin_h2 is still 2026-10-24's and its dataPDR has neither new file, which the new code needs (a missing file stops the run) | Done | 2026-11-26 |
 | H-055 | **Production's D-495 to D-497 merged in (the user: "merge recomb-chianti into production and The h2 worktree, update best model pages and documentation").** Merge 3f47264 of production c6e4818 (which merged recomb-chianti ecd81b8), with no conflict; the branch again differs from production only in DEVLOG-H2.md. One source change alters what a run computes. D-497: every stage's total recombination coefficient comes from CHIANTI 10.1's fits (Badnell RR and DR for most ions), through recomb_mod (readRecombData, recombAlpha) and data/recombination_chianti10.1.dat. radRecFit, dielectronic, the oxygen DR fallback (L-66, closed) and frontLines' V&F copy are gone. Through the chemistry's linked recombination (D-358), C+ + e- is Badnell's low-T DR: neutral C rises x2.5 behind the fronts. The level model's inputs (C and C+ colliders, e-) move with it. Production's A/B: hiipdr [S IV] 3.18 -> 1.11 of Cloudy; pn150k [C I] 609/370 0.46 -> 1.17; H2 lines -1.6 to +1.0%. Build check: four flavours, PREFIX=~/.local/mocassin_h2, then h2Test, h2Slab and qhTest, all rc 0 (runs/h055). The data file is installed into this prefix (md5 580275ea). pytest 109, sphinx rc 0, fortref only unpushed | Done | 2026-11-28 |
 | H-056 | **Production's D-497 documentation and Part 4 record merged in (the user: "merge production into h2-model again so it gets the docs and the DEVLOG").** Merge 50d4673 of production 2b38d29, with no conflict; the branch again differs from production only in DEVLOG-H2.md. The four commits (9a889a9, 12a8b71, f22bfe0, 2b38d29) change no source, Makefile, data, dataPDR or tools file, so nothing a run computes moves and no rebuild is needed. They bring the docs benchmarks on hii-41e, pn-61e and the Lexington D-497 runs, two number corrections, and DEVLOG D-497's Part 4. Docs: pytest 109 passed, sphinx rc 0, fortref check only fortref.unpushed. Nothing pushed. | Done | 2026-11-28 |
+| H-057 | **The ionized-zone H2 excess on the D-497 runs, and the way back into H-021's plan (the user: "lets go back to work on H2 excess in the ionized zone").** Measured on production's best runs hii-41e and pn-61e (h2-model's code is production's since H-055), with copies of D-495's scripts (runs/h057/ana). Radial medians, MOCASSIN over Cloudy: H2/nH 3.5-16x in hiipdr's ionized gas and 50x in its last bin before the front (D-495: 3.5-16x, 54x); 12-30x in pn150k's, 72x in its innermost bin and 137-147x at the front (D-495: 14-30x, 76x, 153-161x). D-497's recombination data moved it by at most 15%. Budgets at the same sampled cells: Cloudy destroys H2 12-49x (hii) and 20-62x (pn) faster per molecule, 95-99% of it by e- + H2* -> H + H-. MOCASSIN forms 0.20-0.34x and 0.37-0.42x of Cloudy's H2. The formation ratio times the destruction ratio reproduces the H2 ratio within 4%. D-495's attribution stands. In pn150k's transition zone (x(H+) 0.034) Cloudy makes 93% of its H2 by H + H- -> H2* + e-, and MOCASSIN makes 81% of its own by H + H2+ into ground H2; neither route exists in the other code. So H-021 steps 1-3 (H- in local balance, formation into levels, attachment out of them by detailed balance) are needed together. Planning at xhigh; the decisions go to the user | Planning | 2026-11-28 |
 
 ---
 
@@ -6296,3 +6297,85 @@ computes moves, and H-055's build check and install stand.
 fortref check only fortref.unpushed.
 
 Nothing is pushed.
+
+## H-057 - The ionized-zone H2 excess on the D-497 runs, and the way back into H-021 (2026-11-28)
+
+The user: "lets go back to work on H2 excess in the ionized zone."
+
+**Where the gap stands.** D-495 measured it on hii-41d and pn-61d. The best
+runs are now production's hii-41e and pn-61e (D-497, CHIANTI recombination
+data). h2-model's code is production's since H-055, so they are this
+branch's baseline too. Two of D-495's scripts were copied, unchanged but for
+their inputs, to runs/h057/ana: rad057 (rad495) and budget057 (budget495).
+Both are scored against the same D-491 Cloudy reruns.
+
+**Radial medians, H2/nH MOCASSIN over Cloudy** (Cloudy's front at
+x(H+) = 0.5; D-495's values in brackets):
+
+    hiipdr  r [pc]  1.11   1.39   1.67   1.95   2.23   2.51   2.79   3.07   3.35   3.63
+            now     3.6    4.0    3.5    5.9    5.1    7.2    10     16     50     4000
+            D-495   (3.6)  (4.1)  (3.5)  (5.9)  (5.1)  (7.1)  (10)   (16)   (54)   (4300)
+    pn150k  r [pc]  0.010  0.022  0.034  0.047  0.059  0.072  0.084  0.097  0.109  0.122  0.130
+            now     72     12     12     20     27     30     28     22     39     137    147
+            D-495   (76)   (14)   (14)   (21)   (27)   (30)   (28)   (22)   (40)   (153)  (161)
+
+As in D-495, hiipdr's 3.63 pc bin is the offset between the two fronts: 1 -
+x(H+) there is 0.31 in MOCASSIN against 0.018 in Cloudy. D-497 moved the
+ratio by at most 15%, lowering it slightly in pn150k's inner bins.
+
+**Budgets** at the sampled cells (pdrReacRates.out, x(H+) >= 0.01), each
+matched to the Cloudy zone nearest in log(1 - x(H+)):
+
+| | hiipdr (7 cells, x(H+) 0.990-0.99994) | pn150k (7 cells, x(H+) 0.983-0.9994) |
+| --- | --- | --- |
+| H2 ratio, M/C | 2.5-16.3 | 7.6-21.9 |
+| destruction per H2, C/M | 12-49 | 20-62 |
+| e- + H2* -> H + H-, share of Cloudy's | 95-99% | 95-98% |
+| formation, M/C | 0.20-0.34 | 0.37-0.42 |
+| formation ratio x destruction ratio, against the measured | within 3% | within 4% |
+
+These are D-495's numbers to within a few per cent. MOCASSIN destroys its
+ionized-gas H2 by its own photoionization (H2 + CRP slot, 46-79%) and by
+photodissociation (15-50%). It forms it on grains (62-100%), with H + H2+
+making the rest.
+
+**Two transition-zone cells of pn150k:**
+- **x(H+) 0.034, 7,500 K.** MOCASSIN has 1.5x Cloudy's H2. Cloudy makes
+  93% of its H2 by H + H- -> H2* + e- and destroys 95% of it by e- + H2*.
+  MOCASSIN makes 81% of its own by H + H2+ -> H2 + H+, into ground H2, and
+  destroys it by collisions with H (52%) and photodissociation (43%).
+- **x(H+) 0.015, 4,800 K.** MOCASSIN has 0.12x Cloudy's H2, and both codes
+  destroy it by photodissociation.
+
+**What it means:**
+- **D-495's attribution stands on the D-497 runs.** Cloudy's lumped
+  dissociative attachment is the whole ionized-gas gap. MOCASSIN's network
+  has no H-, no H2* and no attachment (L-43).
+- **What the right physics can close.** D-495's offline estimate, the
+  attachment level by level on MOCASSIN's own populations, lowers the
+  ionized-gas H2 by x1.2-1.9 (hii) and x2.6-7 (pn). That leaves MOCASSIN at
+  2-9x Cloudy's. The rest is Cloudy's lumped approximation, whose attachment
+  is 6-58x the level-resolved rate. That rest is a divergence to report, not
+  a gap to close.
+- **H- must come in with the attachment.** In the transition zone, H- sets
+  two things:
+  - Cloudy's main formation route, H + H-;
+  - how much of the attachment is a net sink, since an H- that meets H goes
+    back to H2.
+
+  In fully ionized gas H- is neutralized by H+ before it meets an H atom,
+  and the attachment is a net sink there. H-021 steps 1-3 therefore go
+  together:
+  1. formation into levels: H- + H at Launay's state-specific rates, and
+     H2+ + H;
+  2. H- in local balance on MOCASSIN's own field;
+  3. destruction out of the levels: attachment by detailed balance from
+     Launay's rates, and H+ + H2(v,J).
+
+  H-021 step 4 (stage A, measured on the finished model) comes first.
+- **No compared line depends on the fully ionized gas's H2.** It is below
+  1e-11 of nH there. The transition zone carries 2.9% of 2.12 um (D-465) and
+  sets the zone's H3+, OH and HCO+.
+
+**Next.** Plan H-021 steps 1-4 at xhigh, in plan mode. The decisions go to
+the user while planning.
