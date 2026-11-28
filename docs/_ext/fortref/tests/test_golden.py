@@ -28,7 +28,7 @@ GOLDEN = {
     'pdr/modules.F90::H2PDRATE': ('FAIL', 'scope'),
     'pdr/shield.F90::H2PDRATE': ('source/pdr/shield.F90', 28, 56, 'H2PDRATE'),
     'pdr/shield.F90::H2SHIELD1': ('source/pdr/shield.F90', 232, 282, 'H2SHIELD1'),   # bare END
-    'update_mod.f90::updateCell': ('source/update_mod.f90', 52, 4802, 'update_mod/updateCell'),
+    'update_mod.f90::updateCell': ('source/update_mod.f90', 52, 4587, 'update_mod/updateCell'),
     'update_mod.f90::updateCell/thermBalance':
         ('source/update_mod.f90', 1804, 2515, 'update_mod/updateCell/thermBalance'),
     'update_mod.f90::thermbalance':
@@ -70,7 +70,7 @@ GOLDEN = {
     'pdr/calculate_abundances.c::check_flag': ('source/pdr/calculate_abundances.c', 604, 637, 'check_flag'),
     # other files
     'Makefile@"PDRFLAGS ="': ('Makefile', 87, 89, None),
-    'doc/pdr-status.md@"**L-37."': ('doc/pdr-status.md', 420, 462, None),
+    'doc/pdr-status.md@"**L-37."': ('doc/pdr-status.md', 419, 461, None),
     'nonexistent.f90': ('FAIL', 'file'),
     'update_mod.f90::nosuch': ('FAIL', 'scope'),
 }

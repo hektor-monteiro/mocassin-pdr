@@ -1387,25 +1387,6 @@ module common_mod
     double precision, dimension(3:30, 2:16) :: HeIIRecLineData ! HeII rec line data (Storey & Hummer 1995)
     double precision, dimension(3:30, 2:16) :: HeIIRecLines    ! emissivity from HeII rec lines
 
-! dielectronic recombination
-
-    type direcdata
-        integer :: elem   ! atomic number
-        integer :: n      ! number of electrons
-        real :: a,b,c,d,f ! fitting coefficients
-        integer :: g      ! temperature flag
-    end type direcdata
-
-    type(direcdata), dimension(25) :: direc_coeffs
-
-    type aldropequidata
-        integer :: elem   ! atomic number
-        integer :: n      ! number of electrons
-        real :: a,b,t0,t1 ! fitting coefficients
-    end type aldropequidata
-
-    type(aldropequidata), dimension(167) :: aldropequi_coeffs
-
 
 
 contains

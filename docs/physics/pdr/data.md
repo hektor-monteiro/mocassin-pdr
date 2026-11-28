@@ -43,6 +43,6 @@ The table lists the data files that enter the path from the field to the molecul
   - dissociation energies of the electronic states, {cite:t}`Sharp1970` per the header (which dates it 1971), with values revised in Cloudy in 2002; only the value for $X$, 36 118.11 cm$^{-1}$, is used
 * - `dataPDR/h2/README.md`
   - provenance and Cloudy’s licence notice (zlib)
-* - MOCASSIN atomic data (`data/ph1.dat`, `ph2.dat`, `radrec.dat`)
-  - photoionisation cross-section fits {cite:p}`Verner1996,VernerYakovlev1995` and radiative recombination fits ({cite:alp}`VernerFerland1996`, and the sources listed at {src}`update_mod.f90::updateCell@"! This subroutine calculates rates of radiative recombination for all ions"..@"! n - number of electrons from 1 to z"`), used for the linked atoms’ rates; the H$_2$ photoionisation cross section is a fit in the code {cite:p}`Yan1998,Yan2001`
+* - MOCASSIN atomic data (`data/ph1.dat`, `ph2.dat`, `recombination_chianti10.1.dat`)
+  - photoionisation cross-section fits {cite:p}`Verner1996,VernerYakovlev1995` and the total recombination coefficients of CHIANTI 10.1 ({ref}`sec:moc-ion-radrec`, {devlog}`D-497`), used for the linked atoms’ rates; the H$_2$ photoionisation cross section is a fit in the code {cite:p}`Yan1998,Yan2001`
 :::

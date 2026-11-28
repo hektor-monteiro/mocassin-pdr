@@ -23,7 +23,7 @@
 !   - H and He ionization at each depth, with the recombination rates the
 !     cell's own balance implies (alpha = Gamma n_i / (n_i+1 n_e), at its
 !     T). Where a He stage is empty the balance cannot give its rate, and
-!     MOCASSIN's radiative fits (radrec.dat, as radRecFit reads it) give the
+!     MOCASSIN's recombination coefficients (recomb_mod, D-497) give the
 !     He/H ratio applied to the cell's own H rate;
 !   - O0/O+ locked to H0/H+ at the cell's own ratio (charge exchange,
 !     D-263), O++/O+ scaled with the photoionization rate above O+'s edge;
@@ -46,6 +46,7 @@ module frontLines_mod
     use emission_mod, only: equilibrium
     use grid_mod, only: getVolume
     use elements_mod, only: getOuterShell
+    use recomb_mod, only: recombAlpha
     implicit none
     private
     public :: writeFrontLines
@@ -56,9 +57,6 @@ module frontLines_mod
     character(len=12), parameter :: labRep(nRep) = (/'[O I] 6300  ', '[O I] 6363  ', &
          & '[O I] 5577  '/)
     integer, parameter :: maxZ = 20000       ! depth steps per cell
-
-    ! MOCASSIN's radiative recombination fits for H I, He I, He II
-    double precision :: vfHI(4), vfHeI(4), vfHeII(4)
 
 contains
 
@@ -131,8 +129,6 @@ contains
        if (cP >= 1 .and. cP <= grid(1)%nCells) entOf(cP) = iE
     end do
     close(44)
-
-    call readRadRec()
 
     ! O+'s photoionization edge, from the same tables updateCell uses
     call getOuterShell(8, 7, outShell, g0, g1)
@@ -284,7 +280,7 @@ contains
     write(45, '(a,es13.5)') '# Hbeta [E36 erg/s]: ', HbVol
     write(45, '(a,i8,a,i8,a,i8,a)') '# cells integrated: ', nProf, ' of ', nOut, &
          & ' in frontField.out (', nThick, ' with tau(912 A) > 100 across the chord)'
-    write(45, '(a,i8)') '# cells using the radrec.dat He/H recombination ratio: ', nFallb
+    write(45, '(a,i8)') '# cells using the recomb_mod He/H recombination ratio: ', nFallb
     if (nCap > 0) write(45, '(a,i8)') '# cells stopped at the depth-step limit: ', nCap
     if (nThick > 0) write(45, '(a,f8.3,a)') '# H photoabsorption, profile / cell, median over '// &
          & 'the tau > 100 cells: ', median(budg(1:nThick)), &
@@ -328,42 +324,6 @@ contains
     median = b((n+1)/2)
   end function median
 
-  ! MOCASSIN's radiative recombination fits (Verner & Ferland 1996), read
-  ! in radRecFit's own order, for H I, He II and He I
-  subroutine readRadRec()
-    integer :: ion, elem, ios
-    real :: r2(2), r4(4)
-    close(17)
-    open(unit=17, file=PREFIX//'/share/mocassin/data/radrec.dat', status='old', &
-         & position='rewind', iostat=ios, action='read')
-    if (ios /= 0) then
-       print*, '! frontLines: cannot open radrec.dat'
-       stop
-    end if
-    do ion = 4, 30
-       if (ion == 11) cycle
-       do elem = ion, 30
-          if ((elem /= 26) .or. (ion >= 14)) read(17, *) r2
-       end do
-    end do
-    do ion = 1, 3
-       do elem = ion, 30
-          read(17, *) r4
-          if (ion == 1 .and. elem == 1) vfHI = dble(r4)
-          if (ion == 1 .and. elem == 2) vfHeII = dble(r4)
-          if (ion == 2 .and. elem == 2) vfHeI = dble(r4)
-       end do
-    end do
-    close(17)
-  end subroutine readRadRec
-
-  double precision function vf96(c, T)
-    double precision, intent(in) :: c(4), T
-    double precision :: tt
-    tt = sqrt(T/c(3))
-    vf96 = c(1)/(tt*(1.d0+tt)**(1.d0-c(2))*(1.d0+sqrt(T/c(4)))**(1.d0+c(2)))
-  end function vf96
-
   !-----------------------------------------------------------------------------
   ! One cell's ionization profile along its chord (D-381's stage 1). Rates
   ! are photons per bin in the units of Jste/nu; only ratios enter, so the
@@ -405,12 +365,12 @@ contains
     if (y0c > 1.d-6 .and. y1c > 1.d-6 .and. G0 > 0.d0) then
        aHe0 = G0*y0c/(y1c*ne0)
     else
-       aHe0 = aH*vf96(vfHeI, T)/vf96(vfHI, T); lgFb = .true.
+       aHe0 = aH*recombAlpha(2, 1, T)/recombAlpha(1, 1, T); lgFb = .true.
     end if
     if (y1c > 1.d-6 .and. y2c > 1.d-6 .and. G1 > 0.d0) then
        aHe1 = G1*y1c/(y2c*ne0)
     else
-       aHe1 = aH*vf96(vfHeII, T)/vf96(vfHI, T); lgFb = .true.
+       aHe1 = aH*recombAlpha(2, 2, T)/recombAlpha(1, 1, T); lgFb = .true.
     end if
     neo = max(ne0 - nH*(xHp0 + AHe*(y1c + 2.d0*y2c)), 1.d-6*nH)
     rin = sum(phin)

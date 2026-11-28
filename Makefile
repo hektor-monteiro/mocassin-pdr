@@ -38,7 +38,7 @@ else
 endif
 
 MANDIR=$(DESTDIR)$(PREFIX)/share/man/man1
-SOURCES = source/constants_mod.o source/vector_mod.o source/common_mod.o source/qheat_mod.o source/interpolation_mod.o \
+SOURCES = source/constants_mod.o source/vector_mod.o source/common_mod.o source/recomb_mod.o source/qheat_mod.o source/interpolation_mod.o \
 	source/set_input_mod.o source/hydro_mod.o source/ph_mod.o source/composition_mod.o \
 	source/continuum_mod.o source/ionization_mod.o source/pathIntegration_mod.o \
 	source/grid_mod.o source/dust_mod.o source/emission_mod.o source/photon_mod.o  \
@@ -142,6 +142,8 @@ $(filter-out $(MODBASE),$(SOURCES) $(PDR_BRIDGE) source/mocassin.o \
   source/mocassinWarm.o source/mocassinOutput.o source/mocassinPlot.o): $(MODBASE)
 source/common_mod.o: source/constants_mod.o source/vector_mod.o
 source/vector_mod.o: source/constants_mod.o
+# D-497: the recombination coefficients' module and its three users
+source/update_mod.o source/frontLines_mod.o source/readdata_mod.o: source/recomb_mod.o
 
 source/pdr_mod.o source/h2Lines_mod.o: source/h2_mod.o
 source/h2Lines_mod.o: source/grid_mod.o
