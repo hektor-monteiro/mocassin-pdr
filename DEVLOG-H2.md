@@ -63,6 +63,7 @@ DEVLOG.md and arrives here by merge.
 | H-052 | **Production's D-463 close and D-464 merged in (the user, asked whether to bring docs and h2-model up to date: "yes").** Merge ace30ad of production 174c628, no conflict; the branch again differs from production only in DEVLOG-H2.md. Documentation only: L-99 records that the resonance lines (Lya among them) are not transferred, only destroyed at the emitting cell's escape probability, and D-464 recounts the original `resLinesTransfer` treatment. No source change, nothing rebuilt | Done | 2026-11-07 |
 | H-053 | **Production's D-465 to D-470 merged in (the user, after GitHub's main was updated: "update docs and h2-model").** Merge 374f6f3 of production 48bfdd5, no conflict; the branch again differs from production only in DEVLOG-H2.md. Documentation only, nothing rebuilt: source/, the Makefile, data/, dataPDR/ and tools/ are unchanged from 174c628 (D-466's fieldAverage was removed by D-467, which restored the source). It brings D-465 (the High limitations ranked), D-466/D-467 (fieldAverage built, tested and removed, tag d466-fieldaverage-reverted), D-468/D-469 (L-55 on hiipdr is L-26's field noise; pathStretch does not replace the packets) and D-470 (origin pushes over SSH; CLAUDE.md's "Pushing"). h2-model pushed to GitHub on the user's go-ahead, with docs (fast-forwarded to 48bfdd5) | Done | 2026-11-19 |
 | H-054 | **Production's D-471 to D-494 merged in (the user: "lets merge these changes into The h2 worktree").** Merge 63688d2 of production d7f73cd, no conflict; the branch again differs from production only in DEVLOG-H2.md. It brings in three source changes, each a change to what a run computes: D-489 (C+ + OH from Dagdigian 2019, rates_reduced.d), D-492 (five reactions of H2 by level from the level model's populations, dataPDR/rates_h2_levels.d, 3D build) and D-494 (the CO shielding of Visser et al. 2009, dataPDR/co_shield_visser2009.d, both builds). The four flavours and h2Test, h2Slab and qhTest build with rc 0 (runs/h054/build.log). Nothing rerun or installed: ~/.local/mocassin_h2 is still 2026-10-24's and its dataPDR has neither new file, which the new code needs (a missing file stops the run) | Done | 2026-11-26 |
+| H-055 | **Production's D-495 to D-497 merged in (the user: "merge recomb-chianti into production and The h2 worktree, update best model pages and documentation").** Merge 3f47264 of production c6e4818 (which merged recomb-chianti ecd81b8), with no conflict; the branch again differs from production only in DEVLOG-H2.md. One source change alters what a run computes. D-497: every stage's total recombination coefficient comes from CHIANTI 10.1's fits (Badnell RR and DR for most ions), through recomb_mod (readRecombData, recombAlpha) and data/recombination_chianti10.1.dat. radRecFit, dielectronic, the oxygen DR fallback (L-66, closed) and frontLines' V&F copy are gone. Through the chemistry's linked recombination (D-358), C+ + e- is Badnell's low-T DR: neutral C rises x2.5 behind the fronts. The level model's inputs (C and C+ colliders, e-) move with it. Production's A/B: hiipdr [S IV] 3.18 -> 1.11 of Cloudy; pn150k [C I] 609/370 0.46 -> 1.17; H2 lines -1.6 to +1.0%. Build check: four flavours, PREFIX=~/.local/mocassin_h2, then h2Test, h2Slab and qhTest, all rc 0 (runs/h055). The data file is installed into this prefix (md5 580275ea). pytest 109, sphinx rc 0, fortref only unpushed | Done | 2026-11-28 |
 
 ---
 
@@ -6216,3 +6217,52 @@ No tag is pushed.
 ### Status
 
 Done (2026-11-26).
+
+
+## H-055 - Production's D-495 to D-497 merged in (2026-11-28)
+
+The user: "merge recomb-chianti into production and The h2 worktree, update
+best model pages and documentation".
+
+**The merges.** Production merged recomb-chianti (ecd81b8, D-497) at
+c6e4818. This branch then merged production at 3f47264, with no conflict
+(`git merge-tree` first). `git diff pdr-photoionization h2-model` again
+lists only DEVLOG-H2.md.
+
+**What changes what a run computes: D-497 only.**
+- **The data.** The total recombination coefficient into every stage of
+  every element (radiative plus dielectronic) now comes from CHIANTI 10.1's
+  fits:
+  - Badnell (2006) RR and the dielectronic series of Badnell et al. (2003)
+    onward for most ions;
+  - the older fits CHIANTI keeps for the rest.
+- **The code.** source/recomb_mod.f90 (readRecombData, recombAlpha) reads
+  data/recombination_chianti10.1.dat, written by
+  tools/d497_recomb_chianti.py. calcAlpha takes every stage from it.
+- **Removed:** radRecFit, dielectronic, the oxygen DR fallback (L-66, closed)
+  and frontLines' own V&F copy.
+- **For this branch's physics:**
+  - the chemistry's C+ + e- (D-358 links) is Badnell's low-T DR, x2.2-2.8 at
+    30-100 K, so neutral C rises x2.5 behind the fronts;
+  - Mg+ + e- is x0.6-1.3 at 10-300 K;
+  - H+ and He+ are unchanged (H) or 5% (He).
+
+  The level model's colliders and e- move with the chemistry.
+- **Production's A/B on its best models:**
+  - H2 lines -0.9 to -1.4% (hiipdr) and -1.6 to +1.0% (pn150k);
+  - hiipdr [S IV] 10.5 3.18 -> 1.11 of Cloudy, and its CO lines x0.64-0.74;
+  - pn150k [C I] 609/370 0.46 -> 1.17 of Cloudy.
+
+  Details are in DEVLOG.md D-497.
+
+**Build check** (runs/h055/build.sh, a copy of H-054's):
+- the four flavours, `make clean` between, with
+  PREFIX=$HOME/.local/mocassin_h2, then h2Test, h2Slab and qhTest: all rc 0,
+  0 errors (runs/h055/build.log), with the prefix baked in (26 strings);
+- data/recombination_chianti10.1.dat installed into
+  ~/.local/mocassin_h2/share/mocassin/data (md5 580275ea), the only file the
+  new code reads that the prefix lacked;
+- docs: pytest 109 passed, sphinx rc 0, fortref check only
+  fortref.unpushed.
+
+Nothing is pushed.
