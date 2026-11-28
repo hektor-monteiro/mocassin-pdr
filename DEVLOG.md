@@ -496,7 +496,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-494 | **CO shielding: Visser et al. 2009 in place of van Dishoeck & Black 1988 (the user: "lets work on the CO shielding"). The data, an offline estimate, then the plan.** Visser's 16 published tables (Leiden archive, md5 36f28292...; b(CO) 0.3/3.0 km/s, T_ex(CO) 5/20/50/100 K, 12C/13C 35/69; 47 N(CO) x 42 N(H2), five times finer than the paper's tables; Theta includes H2, H at a fixed N(H) = 5e20 and the isotopologues; unshielded 2.6e-10). Offline at the best runs' sampled cells (radial columns, T and columns fixed, D-490 re-solver): with each cell's own b(CO) (~1 km/s) and T_ex = T_gas, Theta/vDB88 = 0.72-0.91, so CO x1.07-1.29; with alpha 2.4e-10 (Heays 2017, D-490) as well, CO x0.92-1.08. T_ex moves Theta most (0.35-0.86 over the 16 tables at hiipdr A_V 2.56); 12C/13C under 0.1%. The user chose each cell's own b(CO) and T_ex = T, and alpha kept at 2.0e-10 so the A/B measures the shielding alone. Plan: COSHIELD takes a host-supplied Visser table (vendored pattern of D-350/D-363/D-377), readCOShield in both builds, data from a tracked tool; A/B reruns of hii-41c and pn-61c. Part 1 committed 4daf7b6 after one blocker (a test pinning modules.F90's H2PDRATE interface at L433, moved to L440; plan Revision 1). R494 0d825486; start-up Theta identical to the tool's. Results: k_290 per CO 0.69-0.92 (hii) and 0.78-0.89 (pn) of vDB88's, within 0.04 of the offline estimate; CO x1.10-1.24 and x1.07-1.28 behind the fronts; CO lines +10-17% and +15-19%; HCO+ unchanged (prediction missed: not formed from CO in this network); nothing else moves (pn H+ -1.1% in one bin). hii-41d and pn-61d the new best models. D-480 updates: docs benchmarks (784edb8; CO-profile ratios by the pages' KPI code, 4c19691), hiipdr Best Model v4, pn150k Best Model v6, long pages v37 with a first section on the CO shielding | Done | 2026-11-26 |
 | D-495 | **H2 and Mg+ in the ionized gas: why MOCASSIN has more than Cloudy (the user: "I want to understand why in the ionized regions mocassin produces much more H2 than cloudy. Maybe unrelated but Mg+ also differs by the same order of magnitude in the same direction. Lets see if the gap can be explained by the differences between the codes or if it is something which can be improved"). Analysis on hii-41d and pn-61d against the D-491 Cloudy reruns; no code change.** Radially (x(H+) bins mix radii in fully ionized gas), H2/nH is 3.5-15x Cloudy's in hiipdr and 14-30x in pn150k (40-160x at x(H+) 0.2-0.97). H2: one channel is the whole gap. Cloudy destroys H2 12-51x (hii) and 20-62x (pn) faster per molecule, 95-99% of it by e- + H2* -> H + H-, which REDUCED does not have (L-43); MOCASSIN forms 0.2-0.46 of Cloudy's; formation ratio x destruction ratio reproduces the H2 ratio at every sampled cell within 1-4%. The two codes' H2 photoionization per molecule agrees within 5% (pn) and 21% (hii), so the fields above 15.4 eV agree. Cloudy's attachment is lumped: the Launay et al. 1991 total times an equilibrium constant with unit weights and all of H2* at 4100 cm-1. Its large H2 model is not evaluated there (limit -10), and its small model's f(H2*) is 0.01-0.53. Offline, level by level on MOCASSIN's own populations (detailed balance from Launay's state-specific rates, which sum to Cloudy's total within 1.2%): 0.2-0.9x (hii) and 1.6-6.1x (pn) MOCASSIN's present destruction, so H2 falls x1.2-1.9 and x2.6-7, to 2.0-8.6x and 2.5-3.1x Cloudy's. Cloudy's own attachment is 6-58x the level-resolved rate. Its lumped rate applied to MOCASSIN's f(E > 4100) of 0.47-0.95 would put MOCASSIN at 0.002-0.13 of Cloudy, so it is not a constant to copy. Mg+: two causes. (1) Recombination data: MOCASSIN's Mg2+ -> Mg+ (Verner & Ferland 1996) is 1.25-1.32x Badnell's, and Mg+ -> Mg0 0.28x (Aldrovandi & Pequignot 1973 DR; the Nussbaumer & Storey fit is zeroed for every neutral). These match hiipdr's stage ratios: Mg+/Mg2+ 1.1-1.7, Mg0/Mg+ 0.29-0.34. (2) A MOCASSIN defect: the opacity sums every shell, but the photoionization rate and the photo-heating integrate only each ion's outer shell, and the Auger yields are read and never used. For Mg0 and Mg+ the 2p shell is left out, worth 0.1-4.6x the 3s rate for a 150 kK blackbody and 2e-4 at 40 kK (Si+ 2-5%, Fe+ <= 6%; the second-row ions keep their 2s in Verner's outer-shell fit). With (1), that gives pn150k's Mg0/Mg+ (0.65-1.6, estimated 0.3-1.4) and most of its Mg+/Mg2+ (4-13, estimated 1.5-7.3). Unrelated to H2. No compared line depends on either | Analyzed, nothing changed | 2026-11-26 |
 | D-496 | **Why MOCASSIN's recombination data are not Cloudy's (the user: "before we start planning, I want to understand why Recombination data does not match cloudy since we had adopted their data as a base"). A discussion; nothing changed.** The Badnell RR and DR adoption (Cloudy c25.00's fits, with V&F/SvS and A&P as fallbacks, the oxygen DR substitution removed, MOCASSIN_RR/MOCASSIN_DR=legacy toggles) was made in the sibling repository mocassin_HM_2026 on 2026-09-17 (a840cb6, bff735a), and its code was never ported here: git log -S badnell over source/ is empty on every branch. Only the two data files arrived, through the 2026-09-18 `make install` from the sibling that D-330 found and synced into data/ (3306509), read by no code. D-286 ported the same day's Case A commit (dd3006c) and noted that the Badnell print 'is not in this branch'. D-434/D-435 removed the files as unread, with Badnell's copyright line stripped and no grant to redistribute (fd234a5). They are still in ~/.local/share/mocassin/data, unread. So this repository computes with Verner & Ferland 1996 / Shull & van Steenberg 1982 RR and Nussbaumer & Storey 1983 + Aldrovandi & Pequignot 1973 DR, as upstream MOCASSIN. Found on the way: calcAlpha (update_mod.f90:4140) gives every stage with no DR data oxygen's DR at the same stage. Chlorine (in pn150k) has neither N&S nor A&P entries, so all its stages get oxygen's. A port takes that out too, as the sibling's did when Badnell is loaded | Discussed | 2026-11-26 |
-| D-497 | **Recombination coefficients from CHIANTI 10.1 (Badnell RR and DR) in place of MOCASSIN's legacy fits: the licence check, the plan and predictions (the user: "check the licence issue. The code should be implemented with a dedicated plan here to avoid breaking current version. Rerun all benchmarks when the implementation is done").** Licence: Badnell's own site states no licence or redistribution terms, only '(C) N. R. Badnell', so D-435's reason stands for Cloudy's copies. CHIANTI 10.1 'is distributed freely', the footing of the 123 CHIANTI files already in data/, and its .rrparams/.drparams carry Badnell's fits. Against Cloudy's Badnell files, RR agrees within 5% at 1e2-1e5 K for all 372 shared ions and DR for 329 of 342; of the 13 that differ, the only one in a fixture at nebular T is Si+ -> Si0 (2.4x at 1e4 K). CHIANTI also covers Cl+, Ar+, Ar++ and K-Zn low stages with older fits. All 465 recombining ions of H-Zn have RR; DR is missing only for the 30 bare nuclei. The user chose CHIANTI 10.1 and a feature branch, recomb-chianti, in the worktree ~/software/mocassin_recomb with its own prefix, merged only after the benchmarks and the user's go-ahead. New/old at 1e4 K: He I 0.90 (Badnell's 4.37e-13 against the case-A total ~4.3e-13), S III 6.5, S IV 16, Ar III 9.2, Ar IV 11, S II 2.9, O II 0.84, N II 0.69, Mg II 0.79, Ne III 0.55; C I 2.2-2.8 at 30-100 K, which raises neutral C 0.33-0.42 dex behind both fronts through the chemistry's linked recombination (offline re-solve). Design: recomb_mod (readRecombData, recombAlpha) reads data/recombination_chianti10.1.dat, written by tools/d497_recomb_chianti.py (md5 580275ea...). calcAlpha takes every stage's coefficient from it; radRecFit, dielectronic, the oxygen fallback (L-66) and frontLines' V&F copy go. All benchmarks (Lexington x4, dust 1D x6, hiipdr, pn150k) are run as exact A/Bs against R494. Corrections: D-495's outer-shell defect is L-64 and D-496's oxygen fallback is L-66, both registered at D-444 | Planned | 2026-11-27 |
+| D-497 | **Recombination coefficients from CHIANTI 10.1 (Badnell RR and DR) in place of MOCASSIN's legacy fits: the licence check, the plan and predictions (the user: "check the licence issue. The code should be implemented with a dedicated plan here to avoid breaking current version. Rerun all benchmarks when the implementation is done").** Licence: Badnell's own site states no licence or redistribution terms, only '(C) N. R. Badnell', so D-435's reason stands for Cloudy's copies. CHIANTI 10.1 'is distributed freely', the footing of the 123 CHIANTI files already in data/, and its .rrparams/.drparams carry Badnell's fits. Against Cloudy's Badnell files, RR agrees within 5% at 1e2-1e5 K for all 372 shared ions and DR for 329 of 342; of the 13 that differ, the only one in a fixture at nebular T is Si+ -> Si0 (2.4x at 1e4 K). CHIANTI also covers Cl+, Ar+, Ar++ and K-Zn low stages with older fits. All 465 recombining ions of H-Zn have RR; DR is missing only for the 30 bare nuclei. The user chose CHIANTI 10.1 and a feature branch, recomb-chianti, in the worktree ~/software/mocassin_recomb with its own prefix, merged only after the benchmarks and the user's go-ahead. New/old at 1e4 K: He I 0.90 (Badnell's 4.37e-13 against the case-A total ~4.3e-13), S III 6.5, S IV 16, Ar III 9.2, Ar IV 11, S II 2.9, O II 0.84, N II 0.69, Mg II 0.79, Ne III 0.55; C I 2.2-2.8 at 30-100 K, which raises neutral C 0.33-0.42 dex behind both fronts through the chemistry's linked recombination (offline re-solve). Design: recomb_mod (readRecombData, recombAlpha) reads data/recombination_chianti10.1.dat, written by tools/d497_recomb_chianti.py (md5 580275ea...). calcAlpha takes every stage's coefficient from it; radRecFit, dielectronic, the oxygen fallback (L-66) and frontLines' V&F copy go. All benchmarks (Lexington x4, dust 1D x6, hiipdr, pn150k) are run as exact A/Bs against R494. Corrections: D-495's outer-shell defect is L-64 and D-496's oxygen fallback is L-66, both registered at D-444 | Benchmarks done; merge awaits the user | 2026-11-28 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -54642,5 +54642,78 @@ A reproduces the published docs-v2.0 numbers (HII40 20/28, HII20 12, PN150 36, P
   hiipdr's deep cells are noise-limited (L-26), so the size of the deep change is uncertain beyond the sign.
 - **The CO ladder falls by a third,** toward Cloudy, which already uses Badnell's C+ rate.
 
+### Results, pn150k (pn-61e against pn-61d, exact A/B; 2026-11-28)
+- **The run.** pn-61e finished with rc 0 at 19:33 on the 28th, 18 iterations, in 22:13:42 against 22:48:10.
+  - Flagged cells 9 -> 11, and 66 "balance not reached" messages in each.
+  - Ionized cells 100% converged in both; neutral 99.48% -> 99.36%.
+  - The H2 lines (25) moved -1.6 to +1.0%; Hbeta +0.82%.
+- **Ionized gas** (B/A; MOCASSIN/Cloudy before -> after):
+
+      [S II] 6716/31   x1.65/1.71   0.77/0.70 -> 1.28/1.20
+      [S III] 18.7     x0.977       1.07 -> 1.04
+      [S IV] 10.5      x0.964       1.00 -> 0.96
+      [Ar III] 7135    x1.147       0.99 -> 1.14
+      [N II] 6584      x0.966       1.05 -> 1.02
+      [O II] 3726/29   x0.996       1.16/1.10 -> 1.15/1.10
+      [O III] 5007     x0.976       1.12 -> 1.09     [O III] 4363 x0.969; [O IV] 25.9 x1.069 (0.97 -> 1.04)
+      [Ne III] 3869    x0.965       1.48 -> 1.43     [Ne V] 24.3 x1.026
+      C II] 2326       x0.887       1.31 -> 1.16
+      He I 5876        x1.009       He II 4686 x0.996
+
+  - **T:** +7% in the innermost bin (16844 -> 18010 K, 0.023 pc, few cells), within 0.5% elsewhere.
+  - **Inner stage ratios:** S II-IV x154/52/8.7 and Ar III/IV x74/13.6 at 0.023 pc, where those stages are traces.
+    Mg+ x0.80-0.82 at 0.06-0.10 pc, Mg0 x2.9-3.9.
+- **Mg against Cloudy** (mg497):
+  - f(Mg+)/Cloudy is 12.9, 8.2, 11, 11.7, 8.0, 5.1, 2.7, 2.6, 2.3 from 0.022 to 0.122 pc (before: 9.3 ... 2.6). That is
+    x0.78-0.88 in the outer bins.
+  - Mg0/Mg+ is now about 3x Cloudy's (0.65-1.6 before), because Mg0's recombination is now Badnell's.
+  - **What remains is the missing inner-shell (2p) photoionization of Mg0 and Mg+, L-64, isolated.** D-495 estimated it
+    at 1.1-5.6x.
+  - hiipdr's Mg (mg497 hii) is now 0.9-1.3x Cloudy's for Mg+ through the bulk, where it was 1.1-1.6x. Mg0 is 1.0-1.8x
+    (it was 0.3-0.5x).
+- **PDR:**
+  - [C I] 609/370 x2.56/2.57 (0.47/0.45 -> 1.20/1.14 of Cloudy); [C I] 9824+9850 x1.46 (1.48 -> 2.16); [C II] 158 x1.003;
+    [O I] 63/145/6300 within 1%.
+  - Neutral C x1.27-2.60 in the radial bins (x2.5-2.6 beyond 0.26 pc).
+  - Sampled cells: CO x0.94-1.33, HCO+ x1.06-1.94 (x1.94 at A_V 0.22), H2O x0.92-1.83, OH x1.02-1.37.
+  - CO lines x1.05-1.16.
+
+**Prediction 5, scored:**
+- **Met:**
+  - [S IV], [S II] (x1.65-1.71; 1.2-1.3 of Cloudy, above the 0.85-1.9 the prediction gave for the ratio's range... within
+    it), [Ar III], [Ne III], [O III], [O IV], [N II], [O II] (at the edge), C II], He II, He I and [Ne V];
+  - Mg+ (x0.8-0.88);
+  - [C I] 609/370 (x2.56, at the top of 1.5-2.6), [C I] 9850 and [C II];
+  - neutral C; the H2 lines; the cost.
+- **Missed:**
+  - [S III] (x0.977 against 1.0-2.0);
+  - CO +-10% (x1.30-1.33 at A_V 0.28-0.33);
+  - HCO+ (x1.94 at A_V 0.22 against up to +0.2 dex).
+
+### Overall (both models and the benchmarks)
+- **Against Cloudy,** with the best-model pages' line sets:
+  - hiipdr: 12 of 22 lines within 25% (11 before), 20 within 2x (19), median |log ratio| 0.101 -> 0.066;
+  - pn150k: 19 of 27 within 25% (15), 26 within 2x (25), median 0.074 -> 0.062.
+  - **Closer:** hiipdr [S IV] 10.5 (3.18 -> 1.11), [N II] 6584/122, [S III] 18.7, C II]; pn150k [S II] 6731, C II],
+    [C I] 609/370.
+  - **Further:** hiipdr [S II] (1.3 -> 1.85), [O III] (+6-8%), [O IV] (1.04 -> 1.28), [Ne III], [C I] 609/9850 and
+    [O I] 6300 (+5%); pn150k [Ar III] (0.99 -> 1.14) and [C I] 9850 (1.48 -> 2.16).
+- **Prediction 7** ("stage ratios move toward Cloudy's") holds for S3+/S2+, N+, O+, C+ and Mg in hiipdr, and for Mg and
+  S+ in pn150k. [S II] in hiipdr and [Ar III] in pn150k move away with the same coefficients as Cloudy's, so what
+  remains there is other physics. Not attributed.
+- **Lexington.** The share of rows within the 2000 codes' range moves by at most 11 points, and Hbeta and <T> barely
+  move.
+- **The dust-only path is byte-identical.**
+- **The predictions' main miss** is the deep PDR in hiipdr, where the full model moved several times more than the
+  offline re-solve. The new C+ recombination (Badnell's low-T DR) reaches deep CO through C+ + OH.
+- **Not done:**
+  - the merge into production;
+  - the D-480 updates (manifest, lexington.toml, dust.toml, benchmark pages, Best Model pages, the long pages);
+  - h2-model.
+
+  All wait for the user's go-ahead. The manuscript appendix doc/h2-radiation-molecules/sections/appC_data.tex still
+  names radrec.dat.
+
 ### Status
-Part 2: Lexington, dust and hiipdr done; pn-61e running from 21:19 (about 22 h).
+Part 2 done; results recorded. Part 4 (merge recomb-chianti into production, then the D-480 updates) waits for the
+user.
