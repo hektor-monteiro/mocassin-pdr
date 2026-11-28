@@ -2970,10 +2970,10 @@ end subroutine iterateT
                     end if
 #endif
 
-                    ! A negative rate coefficient is meaningless. The real
-                    ! source of them is the dielectronic fit going negative in
-                    ! cool gas (see calcAlpha above), which drives ionDn below
-                    ! zero. ionUp is NOT a second route: revRate is a product
+                    ! A negative rate coefficient is meaningless. Its source was
+                    ! the dielectronic polynomial fits going negative in cool gas
+                    ! (D-116), which drove ionDn below zero; they are gone since
+                    ! D-497 (calcAlpha). ionUp is NOT a second route: revRate is a product
                     ! of non-negative factors (x(H+) since D-263). An earlier
                     ! comment here claimed otherwise; measured on two models,
                     ! the numerator is never negative. The clamps stay as cheap
@@ -4115,58 +4115,29 @@ end subroutine iterateT
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
         subroutine calcAlpha()
+            use recomb_mod, only : recombAlpha       ! D-497
             implicit none
 
-            real, dimension(nElements, nstages) &
-                 &:: diRec  ! total recombination coeffs
+            ! D-497: the total recombination coefficient into each stage,
+            ! radiative plus dielectronic, of every element and stage, from the
+            ! fits of CHIANTI 10.1 (recomb_mod, data/recombination_chianti10.1.dat:
+            ! Badnell 2006 and the dielectronic series of Badnell et al. 2003
+            ! onward for most ions, the older fits CHIANTI keeps for the rest).
+            ! alphaTot(elem, ion) is the recombination of stage ion+1 into stage
+            ! ion, so the recombining ion's charge is ion. It replaces radRecFit
+            ! (Verner & Ferland 1996 and the other fits of its header),
+            ! dielectronic (Nussbaumer & Storey 1983 below 60 000 K, Aldrovandi &
+            ! Pequignot 1973 above) and the fallback that gave each stage without
+            ! dielectronic data oxygen's rate (L-66). H and He now have a
+            ! dielectronic term too. The fits are sums of non-negative terms over
+            ! 10 K - 1e7 K, and recombAlpha floors the dielectronic part at zero,
+            ! so the negative rates of D-116 cannot arise.
 
-
-            ! zero out alphaTot and contributors
             alphaTot = 0.
-            diRec    = 0.
 
-            ! calculate radiative recombination part first
             do elem = 1, nElements
                 do ion = 1, min(nstages-1, elem)
-                    alphaTot(elem, ion) = radRecFit(elem, elem-ion+1)
-                end do
-            end do
-
-            call dielectronic(diRec)
-
-            ! calculate dielectronic recombination part
-            do elem = 3, nElements
-                do ion = 1, min(nstages-1, elem)
-                   if (diRec(elem,ion) == 0.) diRec(elem,ion) = diRec(8,ion)
-
-                   ! D-116: the dielectronic rate is a POLYNOMIAL FIT in
-                   ! t = Te/1e4,
-                   !     1e-12*(a/t + b + c*t + d*t^2)*t^(-3/2)*exp(-f/t),
-                   ! and nothing here bounds the temperature it is evaluated
-                   ! at. Below the fitted range the a/t term dominates and the
-                   ! polynomial goes NEGATIVE: measured alphaTot = -2.54e-10
-                   ! for carbon stage 4 at Te = 383 K.
-                   !
-                   ! Zero is the physically correct floor, not just a
-                   ! convenient one - dielectronic capture needs a doubly
-                   ! excited state and is exponentially suppressed as Te falls,
-                   ! so the true rate there is negligible, never negative.
-                   !
-                   ! What a negative rate does: alphaTot < 0 makes the
-                   ! recombination denominator negative in ionBalance, so the
-                   ! stage ratio comes out negative and the chain produces
-                   ! NEGATIVE ion fractions. Measured at ~10^6 stage-cells per
-                   ! iteration in a 200 kK model. They were never visible
-                   ! because the 1e-20 floor at the end of ionBalance catches
-                   ! them, so published results were not corrupted - but those
-                   ! stages were floored, not computed, and any code that
-                   ! divides by the denominator instead of flooring the result
-                   ! will hit 0/0 or a sign flip. This is why the fix belongs
-                   ! here rather than in whatever consumes it.
-                   if (diRec(elem,ion) < 0.) diRec(elem,ion) = 0.
-
-                    alphaTot(elem, ion) = alphaTot(elem, ion) + diRec(elem, ion)
-                    if (alphaTot(elem,ion) < 0.) alphaTot(elem,ion) = 0.
+                    alphaTot(elem, ion) = real(recombAlpha(elem, ion, dble(TeUsed)))
                 end do
             end do
 
@@ -4175,8 +4146,8 @@ end subroutine iterateT
             ! way back down, so ionBalance divides by it: before D-114 that gave
             ! ionUp/0 = +Inf, and the lower stages came out as finite/Inf = 0 -
             ! an ion fraction manufactured by an overflow rather than computed.
-            ! Printed once, with the electron count and the branch radRecFit
-            ! would have taken, so the cause can be read off directly.
+            ! Printed once. Every ion of H to Zn has a radiative fit (D-497), so
+            ! the audit is expected to stay silent.
             if (lgAlphaAudit .and. taskid == 0 .and. .not.lgAlphaAudited) then
                lgAlphaAudited = .true.
                print*, "! [D116] recombination audit at Te =", TeUsed, " K"
@@ -4185,199 +4156,13 @@ end subroutine iterateT
                   do ion = 1, min(nstages-1, elem)
                      if (alphaTot(elem,ion) > 0.) cycle
                      print*, "! [D116]   alphaTot = 0 : elem", elem, " stage", ion, &
-                          & " n_elec", elem-ion+1, &
-                          & "  radRec", radRecFit(elem, elem-ion+1), &
-                          & "  diRec", diRec(elem,ion)
+                          & " n_elec", elem-ion+1
                   end do
                end do
                print*, "! [D116] end of audit"
             end if
 
-
-
        end subroutine calcAlpha
-
-
-       ! This subroutine calculates rates of radiative recombination for all ions
-       ! of all elements from H through Zn by use of the following fits:
-       ! H-like, He-like, Li-like, Na-like - Verner & Ferland, 1996, ApJS, 103, 467
-       ! Other ions of C, N, O, Ne - Pequignot et al. 1991, A&A, 251, 680,
-       ! refitted by Verner & Ferland formula to ensure correct asymptotes
-       ! Fe XVII-XXIII - Arnaud & Raymond, 1992, ApJ, 398, 394
-       ! Fe I-XV - refitted by Verner & Ferland formula to ensure correct asymptotes
-       ! Other ions of Mg, Si, S, Ar, Ca, Fe, Ni -
-       !                     - Shull & Van Steenberg, 1982, ApJS, 48, 95
-       ! Other ions of Na, Al - Landini & Monsignori Fossi, 1990, A&AS, 82, 229
-       ! Other ions of F, P, Cl, K, Ti, Cr, Mn, Co (excluding Ti I-II, Cr I-IV,
-       ! Mn I-V, Co I)        - Landini & Monsignori Fossi, 1991, A&AS, 91, 183
-       ! All other species    - interpolations of the power-law fits
-       !  Input parameters: z - atomic number
-       !                    n - number of electrons from 1 to z
-       ! Output parameter:  radRecFit  - rate coefficient, cm^3 s^(-1)
-
-       function radRecFit(z, n)
-            implicit none
-
-            integer, intent(in)             :: z     ! atomic weight of the element
-            integer, intent(in)             :: n     ! number of electrons (from 1 to z)
-
-
-            real                            :: radRecFit    ! rad rate coeff [cm^3/s]
-
-            ! local variables
-            integer                              :: elem    ! element counter
-            integer                              :: i       ! counter
-            integer                              :: ion     ! ion stage counter
-            integer                              :: ios     ! I/O error status
-
-
-            logical, save                        :: lgFirst = .true.
-                                                            ! first time this is evaluated?
-
-            real                                 :: tt      ! temp dep fact in interpolation
-
-            real, dimension(2, nElements, nElements),&      ! coefficients for the
-                 & save  :: rrec    ! calculation of the
-            real, dimension(4, nElements, nElements),&      ! radiative rates
-                 & save  :: rnew    !
-            real, dimension(3, 4:13), save         :: fe    !
-
-            ! if this is the first time this procedure is called
-            ! read in radiative recombination coefficient file
-            ! and the dielectronic recombination data
-            if (lgFirst) then
-                close(17)
-                open (unit=17, file=PREFIX//'/share/mocassin/data/radrec.dat', status='old',position='rewind', iostat = ios, action="read")
-
-                do ion = 4, 30
-                    if (ion /= 11) then
-                        do elem = ion, 30
-                            if ( (elem /= 26) .or. (ion >= 14) ) then
-                                read(unit=17, fmt=*, iostat=ios) (rrec(i,elem,ion), i=1,2)
-                            end if
-                        end do
-                    end if
-                end do
-
-                do ion = 1, 3
-                    do elem = ion, 30
-                        read(unit=17, fmt=*, iostat=ios) (rnew(i,elem,ion), i=1,4)
-                    end do
-                end do
-
-                do elem = 11, 30
-                   read(unit=17, fmt=*, iostat=ios) (rnew(i,elem,11), i=1,4)
-                end do
-
-                do ion = 4, 10
-                    do elem = max(6,ion), 8
-                        read(unit=17, fmt=*, iostat=ios) (rnew(i,elem,ion), i=1,4)
-                    end do
-                    read(unit=17, fmt=*, iostat=ios) (rnew(i,10,ion), i=1,4)
-                end do
-
-                do ion = 12, 26
-                    read(unit=17, fmt=*, iostat=ios) (rnew(i,26,ion), i=1,4)
-                end do
-
-                ! close the files
-                close(17)
-
-                ! set data for Fe
-                fe(1,:) = (/4.33e-10,3.91e-10,3.49e-10,3.16e-10,&
-                     &2.96e-10,2.59e-10,2.24e-10,1.91e-10,1.68e-10,1.46e-10/)
-                fe(2,:) = (/0.531,0.523,0.521,0.534, &
-                     &0.557,0.567,0.579,0.601,0.602,0.597/)
-                fe(3,:) = (/5.77e-02,6.15e-02,6.22e-02,6.02e-02,&
-                     &5.79e-02,5.65e-02,5.49e-02,5.10e-02,5.07e-02,5.22e-02/)
-
-                ! set lgFirst to .false.
-                lgFirst = .false.
-            end if
-
-            ! check right element and number of electron reference
-            if ( (z<1) .or. (z>30) ) then
-                print*, "! radRecFit: insane atomic number", z
-                stop
-            end if
-            if ( (n<1) .or. (n>z) ) then
-                print*, "! radRecFit: insane number of electrons", n
-                stop
-            end if
-
-            ! calculate the rates
-            if ( (n<=3) .or. (n==11) .or. ((z>5) .and. (z<9)) .or. (z==10) .or.&
-                 &((z==26) .and. (n>11)) ) then
-
-                tt = sqrt(TeUsed/rnew(3,z,n))
-                radRecFit = rnew(1,z,n) / (tt*(tt+1.)**(1.-rnew(2,z,n))*&
-                     &(1.+sqrt(TeUsed/rnew(4,z,n)))**(1.+rnew(2,z,n)))
-            else
-               tt = TeUsed*1.e-4
-               if ( (z==26) .and. (n<=13) ) then
-                   radRecFit = fe(1,n)/tt**(fe(2,n)+fe(3,n)*log10(tt))
-               else
-                   radRecFit = rrec(1,z,n)/tt**rrec(2,z,n)
-               end if
-            end if
-
-        end function radRecFit
-
-        subroutine dielectronic(diRec)
-            implicit none
-
-            real, intent(out), dimension(nElements, nstages) :: diRec   ! total recombination coeffs
-
-            ! local variables
-
-            integer                             :: ion
-            real                                :: t         ! t = TeUsed/10000., t0,t1 are fitting par
-            real                                :: alpha
-            real, dimension(nElements, nstages) :: aldroPequi! high T dielec rec coeff by A&P73
-
-            aldroPequi = 0.
-
-            t = TeUsed/10000.
-
-            alpha = 0.
-            aldroPequi=0.
-
-            do i = 1, size(direc_coeffs)
-               ion = direc_coeffs(i)%elem + 1 - direc_coeffs(i)%n
-
-               if (ion <= nstages) then
-
-        	  if (ion == 1) then
-                     diRec(direc_coeffs(i)%elem, ion) = 0.
-                  else if (direc_coeffs(i)%g == 0) then
-                     diRec(direc_coeffs(i)%elem, ion) = (10.**(-12))*(direc_coeffs(i)%a/t+direc_coeffs(i)%b+direc_coeffs(i)%c*t+direc_coeffs(i)%d*t**2)*t**(-3./2.)*exp(-direc_coeffs(i)%f/t)
-                  else if (direc_coeffs(i)%g == 1 .and. TeUsed .lt. 20000.) then
-                     diRec(direc_coeffs(i)%elem, ion) = (10.**(-12))*(direc_coeffs(i)%a/t+direc_coeffs(i)%b+direc_coeffs(i)%c*t+direc_coeffs(i)%d*t**2)*t**(-3./2.)*exp(-direc_coeffs(i)%f/t)
-                  else if (direc_coeffs(i)%g == 2 .and. TeUsed .ge. 20000.) then
-                     diRec(direc_coeffs(i)%elem, ion) = (10.**(-12))*(direc_coeffs(i)%a/t+direc_coeffs(i)%b+direc_coeffs(i)%c*t+direc_coeffs(i)%d*t**2)*t**(-3./2.)*exp(-direc_coeffs(i)%f/t)
-                  end if
-               end if
-            end do
-
-            ! calculate the high temperatures dielectronic recombination coeficients of
-            ! Aldrovandi and Pequignot 1973
-            t = TeUsed
-
-            do i = 1, size(aldropequi_coeffs)
-               ion = aldropequi_coeffs(i)%elem + 1 - aldropequi_coeffs(i)%n
-               alpha = aldropequi_coeffs(i)%a*t**(-3./2.)*exp(-aldropequi_coeffs(i)%t0/t)*(1.+aldropequi_coeffs(i)%b*exp(-aldropequi_coeffs(i)%t1/t))
-               if (ion <= nstages) aldroPequi(aldropequi_coeffs(i)%elem, ion) = alpha
-            end do
-
-            if (TeUsed>60000.) then
-               diRec = aldroPequi
-            else
-               where (direc .eq. 0.)
-                 diRec = aldroPequi
-               endwhere
-            end if
-
-          end subroutine dielectronic
 
          subroutine getDustT()
             implicit none

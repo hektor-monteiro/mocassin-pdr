@@ -172,7 +172,7 @@ per-file sources are in each directory's README.
 
 | Data | Provider and terms | Where |
 | :--- | :--- | :--- |
-| Atomic data, CHIANTI 10.1 | Freely available; acknowledge it and state the version (chiantidatabase.org) | `data/` |
+| Atomic data, CHIANTI 10.1 | Freely available; acknowledge it and state the version (chiantidatabase.org); the recombination fits in it are Badnell's and others', cite them (each ion's references are in the file) | `data/` (124 files, `recombination_chianti10.1.dat` among them) |
 | Atomic data, Stout database | Cloudy c25.00, zlib licence above | `data/` (15 files) |
 | Legacy atomic data | MOCASSIN upstream (Verner, Storey & Hummer, Péquignot and others) | `data/` |
 | Dust optical constants | DUSTY (BSD-3, notice in `dustData/README.md`), B. T. Draine, Jena and Kyoto laboratory databases, Warren & Brandt; compilations by N. Wright and P. Owen, provided by M. J. Barlow with permission to publish | `dustData/` |

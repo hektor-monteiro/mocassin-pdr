@@ -158,7 +158,6 @@ aesthetics. Resolved items are in section 4.
 | L-54 | H2 formation applies one dust temperature to both materials | Medium | D-414, D-417 |
 | L-64 | Inner-shell photoionisation absorbs but neither ionises nor heats | Medium | D-444 |
 | L-65 | H collisional-excitation cooling charges 1 Ryd per excitation (Ly alpha 4/3 too large) | Medium | D-444 |
-| L-66 | Stages without dielectronic data take oxygen's rate | Medium | D-444 |
 | L-79 | Resonance-line dust heating is shared between species by number abundance | Medium | D-444 |
 | L-80 | A viewpoint at phi = 0 collects its whole theta band | Medium | D-444 |
 | L-88 | The resonance lines' escape probability samples only the eight body diagonals | Medium | D-444 |
@@ -867,20 +866,6 @@ premise itself is in doubt: at 1e4 K the fit's coefficients are 0.75-0.83 of
 the 1s-2 rate from standard collision strengths (Upsilon 0.7-0.76), which
 suggests that they already carry the 3/4 (D-447). Not settled.
 
-**L-66. Stages without dielectronic data take oxygen's rate** (D-444).
-`calcAlpha` sets `diRec(elem,ion) = diRec(8,ion)` wherever the rate is still
-zero after `dielectronic`. With `nstages` 7, at 1e4-1e5 K, 91 stages take
-oxygen's value: Li 1-3, Be 1-4, B 1-5, C 6, and stages 1-6 of F, Na, P, Cl, K,
-Sc, Ti, V, Cr, Mn, Co, Cu and Zn. hiipdr, the Lexington models and test_Problem
-have only C, N, O, Ne, Mg, Si and S (C stage 6 is the one affected), but pn150k
-switches on trace amounts (1e-11 to 2e-6 of H) of Li, Be, B, F, Na, Al, P, Cl, K,
-Sc-Mn, Co, Ni, Cu and Zn, so all 91 stages are on there; the effect of trace
-elements on its results is expected to be small but has not been measured. Also: 490f484 (2026-08-28) zeroes the stage-1 rate
-in `dielectronic`, but the Aldrovandi-Pequignot fallback, then the oxygen
-fallback, refill it, so that channel is never zero (its rates are exponentially
-small at low T, so the divergence it targeted is still gone). Inherited, apart
-from 490f484. Recorded, not changed.
-
 **L-78. Free-free emission above the H and He edges uses another cell's Gaunt
 factors** (D-444). The free-free emission coefficients `ffCoeff1`/`ffCoeff2` read
 the shared `gauntFF` arrays, which only `BoltGaunt` fills, in the opacity pass of
@@ -1457,6 +1442,7 @@ but still listed as open until this page's audit.
 | L-49 | The damping across iterations, now off by default | 2026-10-14 | D-405, D-406 |
 | L-61 | Levels listed out of energy order broke the collision rates | 2026-10-17 | D-418 |
 | L-62 | The mean dust temperature averaged empty size bins at T = 0 | 2026-10-16 | D-414 |
+| L-66 | Stages without dielectronic data took oxygen's rate; the recombination coefficients are now CHIANTI 10.1's | 2026-11-27 | D-444, D-497 |
 | L-90 | The gas cooled by collisional excitation of H I and emitted none of it | 2026-10-31 | D-446, D-447 |
 | L-91 | A Q-file species' largest grain took cross sections extrapolated from the two smallest | 2026-11-01 | D-449, D-450 |
 | L-92 | Hydrogen's balance left out the charge transfer of ions above 1+ | 2026-11-01 | D-449, D-450 |
@@ -2267,6 +2253,21 @@ convergence test and `pdrRad.out`. It is exact where a species fills the grid,
 as in both fixtures (21 of 22 outputs byte-identical, `summary.out` different
 only in clock times). What one temperature for both materials still does is
 L-54.
+
+**L-66. Stages without dielectronic data take oxygen's rate** (D-444).
+`calcAlpha` sets `diRec(elem,ion) = diRec(8,ion)` wherever the rate is still
+zero after `dielectronic`. With `nstages` 7, at 1e4-1e5 K, 91 stages take
+oxygen's value: Li 1-3, Be 1-4, B 1-5, C 6, and stages 1-6 of F, Na, P, Cl, K,
+Sc, Ti, V, Cr, Mn, Co, Cu and Zn. hiipdr, the Lexington models and test_Problem
+have only C, N, O, Ne, Mg, Si and S (C stage 6 is the one affected), but pn150k
+switches on trace amounts (1e-11 to 2e-6 of H) of Li, Be, B, F, Na, Al, P, Cl, K,
+Sc-Mn, Co, Ni, Cu and Zn, so all 91 stages are on there; the effect of trace
+elements on its results is expected to be small but has not been measured. Also: 490f484 (2026-08-28) zeroes the stage-1 rate
+in `dielectronic`, but the Aldrovandi-Pequignot fallback, then the oxygen
+fallback, refill it, so that channel is never zero (its rates are exponentially
+small at low T, so the divergence it targeted is still gone). Inherited, apart
+from 490f484. Recorded, not changed.
+**CLOSED 2026-11-27 (D-497).** `calcAlpha` takes every stage's total coefficient from CHIANTI 10.1's fits (recomb_mod), which have a radiative fit for all 465 recombining ions of H to Zn and a dielectronic one for all but the 30 bare nuclei, so no stage takes another element's rate; `radRecFit`, `dielectronic` and the fallback are gone.
 
 **L-90. The gas cooled by collisional excitation of H I and emitted none of
 it** (D-446). updateCell's thermal balance includes Mathis's Lya + Lyb

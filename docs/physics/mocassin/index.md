@@ -107,7 +107,7 @@ All four builds compile the whole of MOCASSIN ({doc}`../../user-guide/build-flav
 
 Writing these chapters meant reading every routine they describe, and that found twenty-six
 defects in the inherited code and in this project's. Each was verified and recorded ({devlog}`D-444`).
-Each is described on the page where its process is, and none has been fixed: each fix needs its
+Each is described on the page where its process is. All but one are open, L-66 having been closed by {devlog}`D-497`: each fix needs its
 own plan, and the ones that change results need the benchmarks rerun.
 
 :::{list-table} Defects recorded while writing these pages.
@@ -123,9 +123,6 @@ own plan, and the ones that change results need the benchmarks rerun.
   - Medium
 * - {lim}`L-65`
   - H collisional-excitation cooling charges 1 Ryd per excitation
-  - Medium
-* - {lim}`L-66`
-  - Stages without dielectronic data take oxygen's rate
   - Medium
 * - {lim}`L-79`
   - Resonance-line dust heating is shared between species by number abundance
