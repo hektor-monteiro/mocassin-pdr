@@ -1,31 +1,31 @@
 {
- "generated": "2026-10-23",
+ "generated": "2026-11-28",
  "runs_root": "/home/hmonteiro/software/mocassin_docs/runs",
  "runs": {
   "HII40": {
-   "run": "runs:docs-v2.0/lex-HII40",
-   "version": "MOCASSIN version pdr-coupling-v2.0-26-gb9c0fb6"
+   "run": "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-HII40-B",
+   "version": "MOCASSIN version d466-fieldaverage-reverted-72-gb00df24-dirty"
   },
   "HII20": {
-   "run": "runs:docs-v2.0/lex-HII20",
-   "version": "MOCASSIN version pdr-coupling-v2.0-26-gb9c0fb6"
+   "run": "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-HII20-B",
+   "version": "MOCASSIN version d466-fieldaverage-reverted-72-gb00df24-dirty"
   },
   "PN150": {
-   "run": "runs:docs-v2.0/lex-PN150",
-   "version": "MOCASSIN version pdr-coupling-v2.0-26-gb9c0fb6"
+   "run": "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-PN150-B",
+   "version": "MOCASSIN version d466-fieldaverage-reverted-72-gb00df24-dirty"
   },
   "PN75": {
-   "run": "runs:docs-v2.0/lex-PN75",
-   "version": "MOCASSIN version pdr-coupling-v2.0-26-gb9c0fb6"
+   "run": "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-PN75-B",
+   "version": "MOCASSIN version d466-fieldaverage-reverted-72-gb00df24-dirty"
   }
  },
  "binary": {
-  "path": "runs:docs-v2.0/bin/mocassin.plain",
-  "md5": "5eda221d73a9fb0626ff5f39d6b533db"
+  "path": "/home/hmonteiro/software/mocassin_recomb/runs/d497/bin/mocassin.plain.R497",
+  "md5": "5b3b5256cfd751a35a35dab5025657cf"
  },
  "toml": {
   "path": "repo:docs/bench/lexington.toml",
-  "sha256": "038c69fedbec92515eaeed5dc860d6aea16201e0557bc6e1771fa7832c34c65e"
+  "sha256": "66a2286f8a13a4b09a8f787218160054514fcca3de66dc9fe84098de6fbff302"
  },
  "reference": {
   "path": "repo:docs/bench/ref/lexington2003.csv",
@@ -33,25 +33,25 @@
  },
  "script": {
   "lexington.py": "c46b98686f86fee53341ac0cfb61086faa3a93278724e7b80c9560fb28688d8c",
-  "mocread.py": "427b9363f29cba38348696fe8b2e5a5abd78ac4f60f8bbded8a2574763b43516"
+  "mocread.py": "db0fd88e2ea279469b57a1104dfdc63a84a21aace0d1be2d1cb1e7b7a0b2b06a"
  },
  "files_read": {
-  "repo:docs/bench/ref/lexington2003.csv": "2160c748584749ae8272d79af7d9f7697b2ec5808ded1f19ce761cb9b633edd5",
-  "runs:docs-v2.0/lex-HII20/output/ionratio.out": "7bd0d495d0fe992bede8f4be8e1712f4ffbda9d8e68020a58e6de1d159734131",
-  "runs:docs-v2.0/lex-HII20/output/lineFlux.out": "d5693e900e7763a9f8725fe0fb8239fc39954baeea8921b18e3561bf95b67194",
-  "runs:docs-v2.0/lex-HII20/output/temperature.out": "cb11f2d86ddae483f05b27d76b3ea9e8a6f92ea16a3abdf6602b896bebda453a",
-  "runs:docs-v2.0/lex-HII20/run.log": "798272cfd23b8e15c207e0a1ce1580fe1cd0ce3bc3ea7e1f4ac8fd49fd41fdba",
-  "runs:docs-v2.0/lex-HII40/output/ionratio.out": "4931359a5e1383f35631f14ab52979fd6cd55eb75028a15fa7e28149ffe5b523",
-  "runs:docs-v2.0/lex-HII40/output/lineFlux.out": "414adb9d0335dd529c3328ae697e981cb84606582690453fb7f5c5fd0f5334bd",
-  "runs:docs-v2.0/lex-HII40/output/temperature.out": "d10b6756d5651582f92deb4a7edc1e5f187c9016d26a948a364f41015394b9b5",
-  "runs:docs-v2.0/lex-HII40/run.log": "b1c9d45c867cf6a6f95901f3c3af10372869329433aa04ff1cd0f896cd79b4f6",
-  "runs:docs-v2.0/lex-PN150/output/ionratio.out": "42629c6589ae1a01cdd2b28fa5e547f70a492f47da3c82db7e774de72dc858f6",
-  "runs:docs-v2.0/lex-PN150/output/lineFlux.out": "6fbd4a46e833dff08a3d219c7ebc0978f9e94a46ad0a9eae2f4cd4b0619ac0b1",
-  "runs:docs-v2.0/lex-PN150/output/temperature.out": "beb971fe83996f1baab8d748493ccfa0e441e4c639f285b8ccf41618014e166f",
-  "runs:docs-v2.0/lex-PN150/run.log": "e77c3f648a43b90dda303435ef38779295300942fded71e8197a077559eba340",
-  "runs:docs-v2.0/lex-PN75/output/ionratio.out": "c124cecbfd9115f1b43d0773a2eca4889e5de0fc1ea40fad44dd6933a06b3390",
-  "runs:docs-v2.0/lex-PN75/output/lineFlux.out": "33dd26aeffb49975febc6817e281785811965f853cfbb07f2ea0127d1e5aa2e9",
-  "runs:docs-v2.0/lex-PN75/output/temperature.out": "b0f153dde4bdc3712050f4e728d310e6efe0183a77a0b7fe5f9749a4f98868ba",
-  "runs:docs-v2.0/lex-PN75/run.log": "94b72c6817580db4f418d5113ade0e05a23798c94d0551353e123b3078a1f680"
+  "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-HII20-B/output/ionratio.out": "e89a068972ebcf76afee4fc65eeec81b4b37eb151b3310401fedcaf78fa48cd1",
+  "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-HII20-B/output/lineFlux.out": "c9d8866938e73f3dfdd9c628690c5a497b49e0fdd88872027b0989bb5b355fbd",
+  "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-HII20-B/output/temperature.out": "37dc4159b0124f70ba3ac3cd1a73af6206c65177d4925d05d679cead38514959",
+  "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-HII20-B/run.log": "a7722a0fd1f190d0c24820b42a796ff399e6353d117de831b6cd23de7269578a",
+  "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-HII40-B/output/ionratio.out": "e75848d9ac3b06ca5902d2052fc98bb808785a95aecbb6f7959017e56637d09c",
+  "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-HII40-B/output/lineFlux.out": "0fe3fb03344dd0cdd01a5f46477023de08a62398af6a8f248917f36bb907f30b",
+  "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-HII40-B/output/temperature.out": "0ad780c0e01f60d47748114bd44c55a00d4040beb2493ce7e57590639edf7281",
+  "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-HII40-B/run.log": "35a65fcbd974b52d589254de78c747a41606699b051138822e609d3a22b64e00",
+  "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-PN150-B/output/ionratio.out": "f864b0035bfd02a5b84e3c433801d69e1e776626eb0aded912889576621686d8",
+  "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-PN150-B/output/lineFlux.out": "0299ae91638befeed6ceb88e4fe56518cc805fa565d6d1fd744575c3f48747af",
+  "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-PN150-B/output/temperature.out": "36185f00f9c365c5c6d965bc6d2b30b13a181e73b858c416df06e8f6a08b4735",
+  "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-PN150-B/run.log": "ba41bcf59e82f3cf609b491c43ac00b3a07f6f8766caca96366ddf4446e11409",
+  "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-PN75-B/output/ionratio.out": "9f700bbc5f2ff86e08ecf621787726b3cda7ec0ea11d585b8a394dea41870061",
+  "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-PN75-B/output/lineFlux.out": "06b488fb58d9e245c1af2e1c7b94572e05f8fbc212e8f2aa7ff1b9d753aa8b07",
+  "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-PN75-B/output/temperature.out": "b99241523c1d0ee2571795a1b91c83be10d6409b49f680be15284c8b8c285a08",
+  "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-PN75-B/run.log": "21cf1970c85c3328818f87f526c27ce2e30bf5c79c9fab485b07bf0625e7ae8e",
+  "repo:docs/bench/ref/lexington2003.csv": "2160c748584749ae8272d79af7d9f7697b2ec5808ded1f19ce761cb9b633edd5"
  }
 }

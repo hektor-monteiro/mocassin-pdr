@@ -75,21 +75,25 @@ differ by more than 5% (33 rows, among them three misprints: PN150 C III] 0.174 
 
 | | HII40 | HII20 | PN150 | PN75 |
 | :--- | :--- | :--- | :--- | :--- |
-| Iterations, stopped by the integrated test | 18 | 19 | 20 | 13 |
-| Converged cells at the end | 98.8% | 93.0% | 99.8% | 98.9% |
+| Iterations, stopped by the integrated test | 13 | 19 | 21 | 13 |
+| Converged cells at the end | 95.1% | 94.3% | 100% | 99.3% |
 | Packets in the last iteration | $1.6\times10^7$ | $1.6\times10^7$ | $1.6\times10^7$ | $10^6$ |
-| Run time, 14 ranks | 29 s | 19 s | 41 s | 14 s |
+| Run time, 14 ranks | 19 s | 19 s | 48 s | 18 s |
 
-- **Build.** The plain build (`make mocassin`), as for every earlier Lexington run, at
-  `pdr-coupling-v2.0-26-gb9c0fb6`. Its `source/`, `Makefile` and `dataPDR/` differ from the release
-  only in comments; `data/` lost two fit files that no code reads ({devlog}`D-435`).
+- **Build.** The plain build (`make mocassin`), as for every earlier Lexington run, of the source of
+  commit `ecd81b8` ({devlog}`D-497`, merged into production as `c6e4818`), built on the branch
+  `recomb-chianti` with its own install prefix (binary md5 `5b3b5256`). Production's own build of the
+  merge reproduces HII40 byte for byte, apart from the clock times in `summary.out`.
 - **Convergence.** Each run stops when the model-integrated quantities change by less than 2% over
   three iterations ({devlog}`D-391`). The fixtures used to stop at 10 iterations (HII20 at 20); under
   that test HII40, PN150 and PN75 then ended unconverged (the last three iterations still moved S⁺
   by 12.7%, O³⁺ by 35.8% and He²⁺ by 5.4%); PN150's lines differed by up to 0.12 dex from the
   converged run, and HII40's [O I] 6300+6363 by 0.16 dex. The cap is now 60 iterations
   ({devlog}`D-437`).
-- **Since the release.** {devlog}`D-447` emits the collisional excitation of H I that the gas cools
+- **From the release runs to these.** Until {devlog}`D-497` the tables showed the release runs, built
+  at `pdr-coupling-v2.0-26-gb9c0fb6`, whose `source/`, `Makefile` and `dataPDR/` differ from the release
+  only in comments (`data/` lost two fit files that no code reads, {devlog}`D-435`). Two steps separate
+  them from the runs shown. {devlog}`D-447` emits the collisional excitation of H I that the gas cools
   by, and {devlog}`D-450` gives hydrogen the charge transfer of the heavy elements' stages above
   1+. {devlog}`D-453` reran the four models with both, the same inputs, seed and ranks. Each
   stopped at the same iteration.
@@ -99,7 +103,28 @@ differ by more than 5% (33 rows, among them three misprints: PN150 C III] 0.174 
     $\langle T[N_pN_e]\rangle$ fell by 0.3%. Most lines fell by 2.4–4.1% relative to H$\beta$,
     most of all [O II] 3726+3729, [N II], C II 1335, [Ne II], Si II], N III] and C III].
 
-  No value crossed into or out of the codes' range, so the tables below stand to that accuracy.
+  No value crossed into or out of the codes' range.
+
+  {devlog}`D-497` then took every stage's recombination coefficient from CHIANTI 10.1 (Badnell's fits
+  for most ions, {ref}`sec:moc-ion-radrec`), and reran the four models with the same inputs, seed and
+  ranks; these are the runs the tables below show. HII40 now stops at the 13th iteration, where it
+  stopped at the 18th, and PN150 at the 21st. This change moves values across the range:
+  - **Rows in the codes' range:** HII40 20 → 17 of 28, HII20 12 → 11 of 21, PN150 36 → 41 of 47 and
+    PN75 21 → 19 of 37. H$\beta$ moved by under 0.9% and $\langle T[N_pN_e]\rangle$ by under 1.4%.
+  - **Sulphur moved most.** S³⁺ → S²⁺ recombines 6.5 times and S⁴⁺ → S³⁺ 16 times as fast at
+    $10^4$ K, and S²⁺ → S⁺ 2.9 times.
+    - [S IV] 10.5 µm falls 0.34 times in HII40, into the range (0.19 against the median 0.33), and
+      0.68 times in PN75, into it.
+    - PN75's three [S III] lines double, into the range.
+    - [S II] 6716+6731 rises 1.5–2.0 times in HII40, HII20 and PN150 and 5.2 times in PN75, out of the
+      range in HII40 and PN75.
+  - **In PN150,** C IV 1549 (×0.65), O IV] 1403, [Ne IV] 2423 and [Ne V] 3426 move into the range, and
+    Mg II 2798 falls 0.83 times, to 2.0, into it.
+  - **He I 5876** rises 1.10 times in HII40 and 1.14 times in HII20 (He I recombination ×0.90, the
+    accurate case-A total). HII40's $\langle\mathrm{He^+}\rangle/\langle\mathrm{H^+}\rangle$, 0.86,
+    moves above the codes' 0.73–0.83.
+  - **In HII40** N²⁺ recombines 0.69 times as fast: [N II] 6548+6584 and 122 µm fall 0.84 and 0.81
+    times, below the range, and the [O III] lines rise 1.11–1.23 times.
 - **What the test does not cover.** It tests an ion only where it carries at least 1% of its element's
   emission measure, and the neutral hydrogen only where it is at least 1% of the hydrogen. At the end
   of these runs it skipped O³⁺ and the neutral gas in HII40, O²⁺, N²⁺ and S³⁺ in HII20, and S⁺ and the
@@ -116,16 +141,20 @@ differ by more than 5% (33 rows, among them three misprints: PN150 C III] 0.174 
 :name: tab-lex-summary
 ```
 
-In every model H$\beta$ is within 2% of the codes' median, $\langle T[N_pN_e]\rangle$ within 2% and
-$\langle\mathrm{He^+}\rangle/\langle\mathrm{H^+}\rangle$ within 1.1%. The brightest forbidden lines,
-[O III] 4959+5007 in HII40, PN150 and PN75 and [O II] 3726+3729 and [N II] 6548+6584 in HII40, HII20
-and PN150, are within 0.06 dex of it. Five values miss the range by less than 1%: H$\beta$ and
-[O III] 88 µm in HII40, $\langle T[N_pN_e]\rangle$ in HII20, and [O III] 52 µm and He II 4686 in PN75.
+In every model H$\beta$ is within 2% of the codes' median and $\langle T[N_pN_e]\rangle$ within 3.1%.
+$\langle\mathrm{He^+}\rangle/\langle\mathrm{H^+}\rangle$ is within 2% in the planetary nebulae and 11–12%
+above the median in the H II regions, outside the range in HII40: with CHIANTI's coefficient He⁺
+recombines 0.90 times as fast ({devlog}`D-497`). The brightest forbidden lines, [O III] 4959+5007 in
+HII40, PN150 and PN75, [O II] 3726+3729 in HII40 and PN150 and [N II] 6548+6584 in HII20 and PN150,
+are within 0.06 dex of it; HII40's [N II] is 0.09 dex low and HII20's [O II] 0.085 dex high. Eight
+values miss the range by less than 1%: [N II] 122 µm and 5755 and [S II] 6716+6731 in HII40, and
+He II 4686, [N III] 57.3 µm, N IV] 1487, [Ne II] 12.8 µm and [Ne III] 15.5 µm in PN75.
 
-Against MOCASSIN 2003 the current code agrees as well in the H II regions (HII40: 20 values in the
-range against 20, median offset 0.035 against 0.039 dex; HII20: 12 against 15, 0.063 against 0.064)
-and less well in the planetary nebulae (PN150: 36 against 42, 0.059 against 0.034; PN75: 21 against
-27, 0.080 against 0.049). The main departures are discussed after the figures.
+Against MOCASSIN 2003 the current code has fewer values in the codes' range in three models: HII40 (17
+against 20, median offset 0.062 against 0.039 dex), HII20 (11 against 15, though with the smaller
+median offset, 0.038 against 0.064) and PN75 (19 against 27, 0.086 against 0.049). In PN150 it has
+about as many (41 against 42, 0.055 against 0.034). The main departures are discussed after the
+figures.
 
 ### HII40
 
@@ -201,46 +230,55 @@ PN75, as {numref}`fig-lex-hii40`.
 
 These are the larger and the systematic ones; the tables above list every value.
 
-- **Sulphur sits one stage too high.** [S III] 18.7 µm, 33.6 µm and 9069+9532 are below the codes'
-  range in HII40, HII20 and PN75 (0.04–0.16 dex below its lower end), while [S IV] 10.5 µm is above it
-  in HII40 (by 1.4%) and PN75: the S²⁺/S³⁺ balance is shifted toward S³⁺. In PN75 MOCASSIN 2003 showed
-  the same pattern, all three [S III] lines below the range and [S IV] above it; in HII40 and HII20 it
-  had them inside, so there the shift is new. It was already present in the runs of {devlog}`D-376`
-  and is not explained; the recombination data of S³⁺ and S²⁺ are the first place to look.
-- **C III] 1907+1909 is low** in HII40, PN150 and PN75 (−0.21, −0.09 and −0.23 dex). MOCASSIN 2003 was
-  low in HII40 too (0.041 against the codes' 0.060–0.091).
-- **HII20's [O I] 6300+6363 is 5.5 times the median** (0.033 against 0.0047–0.008), and its lines of
-  doubly ionised oxygen and nitrogen are 0.11–0.17 dex low. HII20's grid reaches past the ionisation
-  front (`Rout` $9.5\times10^{18}$ cm against the codes' $8.9\times10^{18}$ cm), so 117 of its cells are
+- **Sulphur.** With MOCASSIN's older recombination fits, which had no low-temperature dielectronic
+  recombination for S³⁺ and S²⁺, sulphur sat one stage too high: [S III] 18.7 µm, 33.6 µm and
+  9069+9532 were below the codes' range in HII40, HII20 and PN75 and [S IV] 10.5 µm above it in HII40
+  and PN75 (MOCASSIN 2003 showed the same in PN75; it was present from {devlog}`D-376` on). With
+  CHIANTI 10.1's ({devlog}`D-497`) [S IV] is inside the range in the three models that list it, and so are PN75's three
+  [S III] lines. [S III] stays below the range in HII40 (0.03–0.06 dex below its lower end) and falls
+  further in HII20 (0.23–0.25 dex below it), and [S II] 6716+6731 is now above the range in HII40 (by
+  0.7%), PN150 (1.25 times its upper end) and PN75 (1.9 times), and 1.7 times the median in HII20:
+  sulphur now leans one stage low in the low-ionisation gas, where S²⁺ recombines to S⁺ 2.9 times as
+  fast. The same coefficients put hiipdr's [S II] at 1.85 times Cloudy's ({doc}`hiipdr`), so what sets
+  MOCASSIN's S⁺ there is not yet known.
+- **C III] 1907+1909 is low** in HII40, PN150 and PN75 (−0.10, −0.08 and −0.24 dex; −0.21 in HII40 before
+  {devlog}`D-497`). MOCASSIN 2003 was low in HII40 too (0.041 against the codes' 0.060–0.091).
+- **HII20's [O I] 6300+6363 is 5.7 times the median** (0.034 against 0.0047–0.008). Its lines of
+  doubly ionised oxygen and nitrogen, 0.11–0.17 dex low with the older recombination fits, are within
+  0.04 dex of the median since {devlog}`D-497`. HII20's grid reaches past the ionisation
+  front (`Rout` $9.5\times10^{18}$ cm against the codes' $8.9\times10^{18}$ cm), so 108 of its cells are
   mostly neutral, and the front, far thinner than the $7.9\times10^{17}$ cm cells, falls inside cells
   that average ionised and neutral gas. [O I] 6300 comes from such partly ionised gas, so its strength
   depends on how those cells average the front; the same effect was measured in the PDR models at {devlog}`D-362`
   (74–92% of [O I] from unresolved front cells, {lim}`L-37`). HII40 and PN150 have no such cells (their
-  lowest $x(\mathrm H^+)$ is 0.78 and 0.56), and their [O I] 6300 is inside the range.
-- **C II 1335 is 6 to 60 times too weak** in the three models that list it. MOCASSIN-PDR writes the
-  collisionally excited multiplet by default (0.0043 of H$\beta$ in HII40). With the
+  lowest $x(\mathrm H^+)$ is 0.82 and 0.60), and their [O I] 6300 is inside the range.
+- **C II 1335 is 7 to 77 times too weak** in the three models that list it. MOCASSIN-PDR writes the
+  collisionally excited multiplet by default (0.0042 of H$\beta$ in HII40). With the
   `recombinationLines` keyword, which the fixtures do not set, it also writes the recombination lines
   of C II from `data/Rcii.dat`, 1335 among them. HII40 run that way ({devlog}`D-437`, same input and
-  seed) gives 0.073 more, 0.078 in all, against the codes' median of 0.082; the grid and temperature
+  seed, on the code of then) gives 0.073 more, 0.078 in all, against the codes' median of 0.082; the grid and temperature
   files are byte-identical and `lineFlux.out` only gains the recombination tables. So the shortfall is
   a choice of output, not of physics: the line's recombination part is left out. MOCASSIN 2003's
   values (0.082, 0.103, 0.086) suggest that its runs included it. HII40's value counts as inside the
   range only because TK gives 0.004.
-- **N IV] 1487 is high and O IV] 1403 low in both nebulae** (PN150 +0.20 and −0.16 dex, PN75 +0.18
-  and −0.24), and PN150's C IV 1549 is high (+0.26).
-- **PN150 has no neutral gas.** Its lowest $x(\mathrm H^+)$ is 0.56: the fixture's outer radius,
+- **N IV] 1487 is high in both nebulae** (PN150 +0.25, PN75 +0.10 dex) **and O IV] 1403 low in PN75**
+  (−0.31 dex). In PN150 O IV] and C IV 1549, −0.16 and +0.26 dex with the older recombination fits, are
+  inside the range since {devlog}`D-497`.
+- **PN150 has no neutral gas.** Its lowest $x(\mathrm H^+)$ is 0.60: the fixture's outer radius,
   $4.07\times10^{17}$ cm, lies at the codes' ionisation front ($3.90$–$4.11\times10^{17}$ cm), so the
-  model ends before the neutral zone where [O I] 63 µm and [N I] 5200 form. [O I] 63 µm is 0.0010
-  against 0.007–0.049 (MOCASSIN 2003: 0.010) and [N I] at the bottom of the
+  model ends before the neutral zone where [O I] 63 µm and [N I] 5200 form. [O I] 63 µm is 0.0009
+  against 0.007–0.049 (MOCASSIN 2003: 0.010) and [N I] in the lower part of the
   range. This is a property of the fixture; a run with the gas extended past the front would test the
   code.
-- **Si II] 2335+** is twice the codes' value in both nebulae (PN150 0.33 against 0.13–0.20, PN75 0.013
+- **Si II] 2335+** is twice the codes' value in both nebulae (PN150 0.32 against 0.13–0.20, PN75 0.014
   against 0.001–0.0078). The window sums all five components of the intercombination multiplet the
-  code writes (`matches.csv`); the 2335.1 and 2335.3 Å pair alone gives 0.18 and 0.0066, inside the
+  code writes (`matches.csv`); the 2335.1 and 2335.3 Å pair alone gives 0.18 and 0.0073, inside the
   range and close to MOCASSIN 2003 (0.16 and 0.0062), which suggests that "2335+" in the tables means
-  that pair. [Si II] 34.8 µm, from the same ion, agrees with MOCASSIN 2003 (0.25 and 0.057).
-- **Mg II 2798 in PN150** is 2.5 against a median of 1.04, but the codes disagree by two orders of
-  magnitude here (0.023–2.22); GF and HN give 2.22 and 2.10, and MOCASSIN 2003 gave 2.32.
+  that pair. [Si II] 34.8 µm, from the same ion, is 0.24 and 0.065, close to MOCASSIN 2003's 0.25 and
+  0.061.
+- **Mg II 2798 in PN150** is 2.0 against a median of 1.04 (2.5 before {devlog}`D-497`, when it was above
+  the range), but the codes disagree by two orders of magnitude here (0.023–2.22); GF and HN give 2.22
+  and 2.10, and MOCASSIN 2003 gave 2.32.
 
 Earlier runs of these models with this code base are in {devlog}`D-270` (the upstream `dev` branch),
 {devlog}`D-362` and {devlog}`D-376`; {devlog}`D-371` brought H$\beta$ inside the codes' range by taking

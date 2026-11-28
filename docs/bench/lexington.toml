@@ -22,37 +22,37 @@ title = "The Lexington 2000 benchmark: MOCASSIN-PDR against the codes of the wor
 runs_root_env = "MOCASSIN_RUNS"
 runs_root_default = "/home/hmonteiro/software/mocassin_docs/runs"
 reference = "docs/bench/ref/lexington2003.csv"
-build = "make mocassin"
-binary = "docs-v2.0/bin/mocassin.plain"           # relative to the runs root
+build = "make PREFIX=$HOME/.local/mocassin_recomb mocassin"   # D-497: the source of ecd81b8 (merged into production as c6e4818)
+binary = "/home/hmonteiro/software/mocassin_recomb/runs/d497/bin/mocassin.plain.R497"   # absolute (a run root of its own); md5 5b3b5256
 ranks = 14
 seed = 1001
 
 [run.HII40]
-path = "docs-v2.0/lex-HII40"
+path = "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-HII40-B"   # D-497 (absolute); the release run was docs-v2.0/lex-HII40
 inputs = "docs/bench/inputs/lex-HII40"
 fixture = "benchmarks/gas/HII40"
-run_time = "00:00:29"                          # run.log "total run time per processor"
-iterations = 18                                 # stopped on the integrated test (D-391)
+run_time = "00:00:19"                          # run.log "total run time per processor"
+iterations = 13                                 # stopped on the integrated test (D-391)
 
 [run.HII20]
-path = "docs-v2.0/lex-HII20"
+path = "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-HII20-B"   # D-497 (absolute); the release run was docs-v2.0/lex-HII20
 inputs = "docs/bench/inputs/lex-HII20"
 fixture = "benchmarks/gas/HII20"
 run_time = "00:00:19"                          # run.log "total run time per processor"
 iterations = 19                                 # stopped on the integrated test (D-391)
 
 [run.PN150]
-path = "docs-v2.0/lex-PN150"
+path = "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-PN150-B"   # D-497 (absolute); the release run was docs-v2.0/lex-PN150
 inputs = "docs/bench/inputs/lex-PN150"
 fixture = "benchmarks/gas/PN150"
-run_time = "00:00:41"                          # run.log "total run time per processor"
-iterations = 20                                 # stopped on the integrated test (D-391)
+run_time = "00:00:48"                          # run.log "total run time per processor"
+iterations = 21                                 # stopped on the integrated test (D-391)
 
 [run.PN75]
-path = "docs-v2.0/lex-PN75"
+path = "/home/hmonteiro/software/mocassin_recomb/runs/d497/lex-PN75-B"   # D-497 (absolute); the release run was docs-v2.0/lex-PN75
 inputs = "docs/bench/inputs/lex-PN75"
 fixture = "benchmarks/gas/PN75"
-run_time = "00:00:14"                          # run.log "total run time per processor"
+run_time = "00:00:18"                          # run.log "total run time per processor"
 iterations = 13                                 # stopped on the integrated test (D-391)
 
 # --------------------------------------------------------------------------------------------- labels
