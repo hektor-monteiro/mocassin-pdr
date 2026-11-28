@@ -64,6 +64,7 @@ DEVLOG.md and arrives here by merge.
 | H-053 | **Production's D-465 to D-470 merged in (the user, after GitHub's main was updated: "update docs and h2-model").** Merge 374f6f3 of production 48bfdd5, no conflict; the branch again differs from production only in DEVLOG-H2.md. Documentation only, nothing rebuilt: source/, the Makefile, data/, dataPDR/ and tools/ are unchanged from 174c628 (D-466's fieldAverage was removed by D-467, which restored the source). It brings D-465 (the High limitations ranked), D-466/D-467 (fieldAverage built, tested and removed, tag d466-fieldaverage-reverted), D-468/D-469 (L-55 on hiipdr is L-26's field noise; pathStretch does not replace the packets) and D-470 (origin pushes over SSH; CLAUDE.md's "Pushing"). h2-model pushed to GitHub on the user's go-ahead, with docs (fast-forwarded to 48bfdd5) | Done | 2026-11-19 |
 | H-054 | **Production's D-471 to D-494 merged in (the user: "lets merge these changes into The h2 worktree").** Merge 63688d2 of production d7f73cd, no conflict; the branch again differs from production only in DEVLOG-H2.md. It brings in three source changes, each a change to what a run computes: D-489 (C+ + OH from Dagdigian 2019, rates_reduced.d), D-492 (five reactions of H2 by level from the level model's populations, dataPDR/rates_h2_levels.d, 3D build) and D-494 (the CO shielding of Visser et al. 2009, dataPDR/co_shield_visser2009.d, both builds). The four flavours and h2Test, h2Slab and qhTest build with rc 0 (runs/h054/build.log). Nothing rerun or installed: ~/.local/mocassin_h2 is still 2026-10-24's and its dataPDR has neither new file, which the new code needs (a missing file stops the run) | Done | 2026-11-26 |
 | H-055 | **Production's D-495 to D-497 merged in (the user: "merge recomb-chianti into production and The h2 worktree, update best model pages and documentation").** Merge 3f47264 of production c6e4818 (which merged recomb-chianti ecd81b8), with no conflict; the branch again differs from production only in DEVLOG-H2.md. One source change alters what a run computes. D-497: every stage's total recombination coefficient comes from CHIANTI 10.1's fits (Badnell RR and DR for most ions), through recomb_mod (readRecombData, recombAlpha) and data/recombination_chianti10.1.dat. radRecFit, dielectronic, the oxygen DR fallback (L-66, closed) and frontLines' V&F copy are gone. Through the chemistry's linked recombination (D-358), C+ + e- is Badnell's low-T DR: neutral C rises x2.5 behind the fronts. The level model's inputs (C and C+ colliders, e-) move with it. Production's A/B: hiipdr [S IV] 3.18 -> 1.11 of Cloudy; pn150k [C I] 609/370 0.46 -> 1.17; H2 lines -1.6 to +1.0%. Build check: four flavours, PREFIX=~/.local/mocassin_h2, then h2Test, h2Slab and qhTest, all rc 0 (runs/h055). The data file is installed into this prefix (md5 580275ea). pytest 109, sphinx rc 0, fortref only unpushed | Done | 2026-11-28 |
+| H-056 | **Production's D-497 documentation and Part 4 record merged in (the user: "merge production into h2-model again so it gets the docs and the DEVLOG").** Merge 50d4673 of production 2b38d29, with no conflict; the branch again differs from production only in DEVLOG-H2.md. The four commits (9a889a9, 12a8b71, f22bfe0, 2b38d29) change no source, Makefile, data, dataPDR or tools file, so nothing a run computes moves and no rebuild is needed. They bring the docs benchmarks on hii-41e, pn-61e and the Lexington D-497 runs, two number corrections, and DEVLOG D-497's Part 4. Docs: pytest 109 passed, sphinx rc 0, fortref check only fortref.unpushed. Nothing pushed. | Done | 2026-11-28 |
 
 ---
 
@@ -6264,5 +6265,34 @@ lists only DEVLOG-H2.md.
   new code reads that the prefix lacked;
 - docs: pytest 109 passed, sphinx rc 0, fortref check only
   fortref.unpushed.
+
+Nothing is pushed.
+
+## H-056 - Production's D-497 documentation merged in (2026-11-28)
+
+The user: "merge production into h2-model again so it gets the docs and the
+DEVLOG".
+
+**The merge.** This branch merged production 2b38d29 at 50d4673, with no
+conflict. `git diff pdr-photoionization h2-model` again lists only
+DEVLOG-H2.md, and DEVLOG.md equals production's.
+
+**What it brings.** Four production commits made after H-055's merge
+(3f47264):
+- 9a889a9: the hiipdr and pn150k docs benchmarks on hii-41e and pn-61e
+  (manifest, committed inputs, re-reduced data, page numbers, index,
+  status page header);
+- 12a8b71: two number corrections (hiipdr's deep C+ falls to about a fifth;
+  pn150k's CO lines rise 5-11%);
+- f22bfe0: the Lexington page on the D-497 runs (lexington.toml, re-reduced
+  data, rewritten text);
+- 2b38d29: DEVLOG D-497 Part 4 (the merges, the production check, the docs
+  and page updates).
+
+None touches source/, Makefile, data/, dataPDR/ or tools/, so nothing a run
+computes moves, and H-055's build check and install stand.
+
+**Docs check:** pytest 109 passed, sphinx rc 0 (runs/h055/sphinx_h056.log),
+fortref check only fortref.unpushed.
 
 Nothing is pushed.
