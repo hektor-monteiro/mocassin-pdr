@@ -63,7 +63,7 @@ The PDR is where the two codes differ:
   - The finer grid does not move it ({devlog}`D-478`).
   - The recombination coefficients of CHIANTI 10.1 moved it from 2.80 to 2.57. C⁺'s recombination
     now has Badnell's low-temperature dielectronic part, 2.6 times the old rate at 50 K, so the
-    PDR has 2.5 times the neutral carbon in its C⁺ zone, and deeper in C⁺ falls up to fourfold
+    PDR has 2.5 times the neutral carbon in its C⁺ zone, and deeper in C⁺ falls to about a fifth
     ({devlog}`D-497`). Cloudy uses the same rate.
 
 ## Profiles

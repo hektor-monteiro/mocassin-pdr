@@ -179,8 +179,8 @@ the same input, seed and ranks:
   1.2–1.3 of Cloudy's, and [Ar III] 7135 Å 1.15 times. Hβ moves by under 1%.
 - C⁺ recombines 2.2–2.8 times faster at 30–100 K (Badnell's low-temperature dielectronic part), so
   the PDRs hold 2.5 times the neutral carbon in their C⁺ zones: [C I] 609 and 370 μm rise 1.4–2.6
-  times, and `hiipdr`'s C⁺ = C transition moves from $A_V$ 2.80 to 2.57. Deep in `hiipdr` C⁺ falls up
-  to fourfold, and the CO lines fall by a quarter to a third. On `pn150k` the CO lines rise 5–16%.
+  times, and `hiipdr`'s C⁺ = C transition moves from $A_V$ 2.80 to 2.57. Deep in `hiipdr` C⁺ falls to
+  about a fifth, and the CO lines fall by a quarter to a third. On `pn150k` the CO lines rise 5–11%.
 - The H₂ lines move by 2% or less.
 
 ## How the pages are made
