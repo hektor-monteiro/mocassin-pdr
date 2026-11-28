@@ -54680,8 +54680,8 @@ A reproduces the published docs-v2.0 numbers (HII40 20/28, HII20 12, PN150 36, P
 
 **Prediction 5, scored:**
 - **Met:**
-  - [S IV], [S II] (x1.65-1.71; 1.2-1.3 of Cloudy, above the 0.85-1.9 the prediction gave for the ratio's range... within
-    it), [Ar III], [Ne III], [O III], [O IV], [N II], [O II] (at the edge), C II], He II, He I and [Ne V];
+  - [S IV], [S II] (x1.65-1.71, inside x1.2-2.5), [Ar III], [Ne III], [O III], [O IV], [N II], [O II] (at the edge),
+    C II], He II, He I and [Ne V];
   - Mg+ (x0.8-0.88);
   - [C I] 609/370 (x2.56, at the top of 1.5-2.6), [C I] 9850 and [C II];
   - neutral C; the H2 lines; the cost.
