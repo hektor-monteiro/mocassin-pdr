@@ -124,7 +124,7 @@ ifeq ($(PDR),1)
   # Phase 4). Empty when PDR is off, so SOURCES is unchanged.
   # H-007 (branch h2-model): the H2 level model is part of the bridge; its
   # data module and its output come before output_mod, which writes the lines
-  PDR_PRE = source/h2_mod.o source/h2Lines_mod.o
+  PDR_PRE = source/h2_mod.o source/hminus_mod.o source/h2Lines_mod.o
   PDR_BRIDGE = source/pdr_mod.o
   LDFLAGS += $(PDR_LIB)
 endif
@@ -146,6 +146,9 @@ source/vector_mod.o: source/constants_mod.o
 source/update_mod.o source/frontLines_mod.o source/readdata_mod.o: source/recomb_mod.o
 
 source/pdr_mod.o source/h2Lines_mod.o: source/h2_mod.o
+# H-057: H- and the attachment by level (diagnostic), used by the level model
+source/hminus_mod.o: source/h2_mod.o
+source/pdr_mod.o: source/hminus_mod.o
 source/h2Lines_mod.o: source/grid_mod.o
 source/output_mod.o: $(PDR_PRE)
 # D-462: emission_mod and qhTest use the stochastic-heating module

@@ -643,6 +643,9 @@ module common_mod
         ! where H2 cools the gas; (3) the kinetic energy of an H2 formed on a
         ! grain [erg]
         real, allocatable         :: h2Heat(:,:)
+        ! H-057: H- and the attachment on the finished model, per cell
+        ! (hminus_mod's hmCell; the columns of output/h2Hminus.out)
+        double precision, allocatable :: h2Hm(:,:)
         ! H-012: 3D-PDR's own H2 terms as CALC_HEATING evaluates them in
         ! pdrStep - formation (1.5 eV each), photodissociation (0.4 eV each),
         ! FUV pumping (9 x 2.2 eV per dissociation, critical density) -

@@ -17,11 +17,17 @@ in each file's `#` header lines:
 | transprob_{same six}.dat | A values of their lines to X | Abgrall, Roueff & Drira 2000 |
 | dissprob_{same six}.dat | their dissociation rate [s^-1] and the kinetic energy released [eV] | Abgrall, Roueff & Drira 2000 |
 | energy_dissoc.dat | dissociation energies of the electronic states | as given in the file |
+| hminus_deposit.dat | H- + H -> H2(v,J) + e-, rate coefficient by level at 10-1e4 K | Launay, Le Dourneuf & Zeippen 1991, A&A 252, 842 |
+| hminus_photodetach.dat | H- photodetachment cross-section (transcribed from Cloudy's source, hmiopc) | Doughty, Fraser & McEachran 1966, MNRAS 132, 255 |
 
 Added at H-004 (UV pumping): the last four rows. The reading rule is
 Cloudy's: a line starting with `#` is a comment, and a file's data end at the
 first empty line. That rule is why only v = 0-2 of D- is used: energy_D_minus.dat
 has an empty line before the levels "above the dissociation limit".
+
+Added at H-057 (H- and dissociative attachment, a diagnostic): the last two rows,
+read by source/hminus_mod.f90. hminus_deposit.dat is Cloudy's file, unmodified;
+hminus_photodetach.dat holds the 33 points of Cloudy's hmiopc table with a header.
 
 These are Cloudy's defaults for the five colliders (`h2.cpp`). Cloudy's
 licence (zlib) applies to its distribution:

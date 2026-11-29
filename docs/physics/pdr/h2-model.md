@@ -429,3 +429,30 @@ In each cell the silicate and carbonaceous distributions are mixed in the propor
 - stops when the luminosities of 1–0 S(1), 2–1 S(1), 0–0 S(0) and 0–0 S(1), summed over the grid in the optically thin limit, all change by less than 1% between sweeps ({src}`pdr_mod.f90::h2LevelModel@"lum = 0.d0; pumpTot = 0.d0; solTot = 0.d0"..@"lumOld = lum"`), at most `nSweepMax` sweeps.
 
 Inside the MC iteration `nSweepMax`$=1$: one sweep per iteration, the level model converging together with the rest of the model. On the finished model `nSweepMax`$=12$ ({ref}`sec:convergence`). On `pn150k` ($41^3$, 35 384 cells, 14 ranks) a call took 3736 s before and 1474 s after the optimisations of {devlog}`H-011`; the overlap calculation was about half of the timed work ({devlog}`H-007`).
+
+(sec:hminus)=
+## H$^-$ and dissociative attachment: a measurement
+
+The chemistry has no H$^-$, no H$_2^*$ and no dissociative attachment ({lim}`L-43`), and the level model forms every molecule in the distribution $\phi$ and destroys it by the Solomon process alone ({ref}`sec:balance`). What the H$^-$ chemistry would do level by level is measured on the finished model, not yet applied ({devlog}`H-057`): in the calls with `nSweepMax`$>1$, `solveCell` calls `hmCell` ({src}`hminus_mod.f90::hminus_mod/hmCell`) after its own solution, and `writeH2Lines` writes the result to `output/h2Hminus.out` ({ref}`out-h2Hminus_out`). Nothing of it reaches the populations, the Solomon rate, the chemistry or any other output. `hmRead` reads its two data files once ({src}`hminus_mod.f90::hminus_mod/hmRead`); a missing or malformed file stops the run.
+
+In each cell:
+
+- **Associative detachment**, H$^-$ + H → H$_2(v,J)$ + e$^-$: the rates by level of Launay, Le Dourneuf & Zeippen (1991, A&A 252, 842; `dataPDR/h2/hminus_deposit.dat`), interpolated linearly in $\log k$ and $\log T$ and held at 10 K and $10^4$ K, scaled at each $T$ so that they sum to the measured total of Kreckel et al. (2010, Science 329, 69), 2.19 times Launay's at 300 K and 1.30 times at $10^4$ K.
+- **Dissociative attachment**, e$^-$ + H$_2(v,J)$ → H + H$^-$, its reverse by detailed balance, level by level:
+
+$$
+k_{\mathrm{DA}}(v,J)=k_{\mathrm{AD}}(v,J)\,\frac{4}{g_{vJ}}\left(\frac{m_{\mathrm H}\,m_{\mathrm H^-}}{m_{\mathrm H_2}\,m_e}\right)^{3/2}\exp\!\left[-\frac{\max(\Delta E_{vJ},0)}{kT}\right],\qquad \Delta E_{vJ}=D_0-E_A-E_{vJ},
+$$ (eq:hm-da)
+
+  with $g_{vJ}=(2J+1)(2I+1)$, $D_0$ the dissociation energy of $X$ and $E_A=6082.99$ cm$^{-1}$. 120 of the 302 levels lie above the H + H$^-$ energy, and Launay's rates into them have no threshold even at 10 K, so the exact reverse grows without bound in cold gas. Those levels take the value at the threshold, and the exact reverse (its Boltzmann factor bounded at $e^{50}$, exact above 175 K) is written beside it.
+- **H$^-$ in local balance.** It is formed by radiative attachment and by dissociative attachment. It is destroyed by:
+  - photodetachment on the cell's own field: the cross-section of Doughty, Fraser & McEachran (1966, MNRAS 132, 255) as Cloudy tabulates it (`dataPDR/h2/hminus_photodetach.dat`), summed over the bins like the H$_2$ photoionization of {devlog}`D-358`;
+  - associative detachment;
+  - detachment by H (Janev et al. 1987, as compiled by Glover & Abel 2008, MNRAS 388, 1627);
+  - mutual neutralization with H$^+$ (Stenrup, Larson & Elander 2009, Phys. Rev. A 79, 012713);
+  - associative ionization with H$^+$ (Poulaert et al. 1978, as Glover & Abel 2008);
+  - electron detachment (Barklem & Amarsi 2024, A&A 689, A100);
+  - neutralization with He$^+$ (Peart & Hayton 1994, as Glover & Abel 2008) and with C$^+$, O$^+$ and Mg$^+$ (UMIST RATE22).
+
+  The radiative attachment comes from the same cross-section by detailed balance, tabulated at start-up.
+- **A trial solution of the populations.** The attachment is a sink out of each level. The formation is shared among grains ($\phi$), H$^-$ + H (Launay's spread) and H$_2^+$ + H ($v=4$; $J=0$ and 1 in the ratio 1:3), each weighted by its rate in the cell. The trial is not kept.

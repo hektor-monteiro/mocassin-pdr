@@ -5246,6 +5246,7 @@ module pdr_mod
              & h2LineShieldPrep, h2LineShieldEval, h2CollHeat, h2V, h2J
         use functions_module, only : H2_FORMATION_RATE
         use grid_mod, only : getVolume
+        use hminus_mod, only : hmRead, hmPhotoRate, hmCell, hmNOut       ! H-057
         implicit none
         include 'mpif.h'
 
@@ -5293,6 +5294,10 @@ module pdr_mod
         double precision, allocatable :: hist(:,:,:), thin(:,:), gW(:), gLev(:,:), acc(:), wLev(:)
         real, allocatable             :: colStar(:,:), popTmp(:,:), popSum(:,:), r1Tmp(:,:), r1Sum(:,:)
         double precision :: dens(h2NColl)
+        ! H-057: H- and the attachment on the finished model (hminus_mod)
+        logical :: lgHm
+        double precision :: hmA, hmB, hmG, gPdHm, kH2pHm
+        double precision, allocatable :: hmTmp(:,:), hmSum(:,:)
 
         if (nGrids /= 1 .or. lgPlaneIonization) then
            if (taskid == 0) print*, "! h2LevelModel: one grid and point sources only so far - skipped"
@@ -5321,6 +5326,8 @@ module pdr_mod
            else
               call readH2LevelRates(PREFIX//"/share/mocassin/dataPDR/rates_h2_levels.d")
            end if
+           ! H-057: H- and its reactions with H2 by level (hminus_mod), on every rank
+           call hmRead(trim(h2Dir), taskid == 0)
         end if
 
         nCel = grid(1)%nCells
@@ -5385,6 +5392,25 @@ module pdr_mod
            end if
         end do
         fLWd = draineWindowShare()
+        ! H-057: the network's H + H2+ -> H2 + H+ for the diagnostic on the
+        ! finished model, which runs in the calls with nSweepMax > 1 only
+        hmA = -1.d0; hmB = 0.d0; hmG = 0.d0
+        do iR = 1, pdrNreacMod
+           if (trim(adjustl(pdrProduct(iR,1))) /= "H2" .or. trim(adjustl(pdrProduct(iR,2))) /= "H+") cycle
+           if ((trim(adjustl(pdrReactant(iR,1))) == "H" .and. trim(adjustl(pdrReactant(iR,2))) == "H2+") .or. &
+             & (trim(adjustl(pdrReactant(iR,1))) == "H2+" .and. trim(adjustl(pdrReactant(iR,2))) == "H")) then
+              hmA = pdrAlpha(iR); hmB = pdrBeta(iR); hmG = pdrGamma(iR); exit
+           end if
+        end do
+        lgHm = nSweepMax > 1
+        if (lgHm .and. hmA < 0.d0) then
+           print*, "! h2LevelModel: the network has no H + H2+ -> H2 + H+ (H-057)"; stop
+        end if
+        if (lgHm) then
+           allocate(hmTmp(0:nCel,hmNOut), hmSum(0:nCel,hmNOut))
+           if (.not.allocated(grid(1)%h2Hm)) allocate(grid(1)%h2Hm(0:nCel,hmNOut))
+           grid(1)%h2Hm = 0.d0
+        end if
 
         ! H-020: a warm start resumes the populations the run it continues
         ! wrote (output/h2Pop.bin, h2Lines_mod) when the file describes this
@@ -5457,6 +5483,7 @@ module pdr_mod
            tm(9) = mpi_wtime() - t1
 
            popTmp = 0.; r1Tmp = 0.
+           if (lgHm) hmTmp = 0.d0
            tLoop = mpi_wtime()
            nSolved = 0; nNoGrain = 0; nIter = 0
            tCel = 0.d0
@@ -5498,6 +5525,10 @@ module pdr_mod
            grid(1)%h2Sol = r1Sum(:,1); grid(1)%h2Pump = r1Sum(:,2); grid(1)%h2SolChem = r1Sum(:,3)
            grid(1)%h2Diag = r1Sum(:,4:3+nDg)
            grid(1)%h2Heat = r1Sum(:,4+nDg:nR1)
+           if (lgHm) then
+              call mpi_allreduce(hmTmp, hmSum, (nCel+1)*hmNOut, mpi_double_precision, mpi_sum, mpi_comm_world, ierr)
+              grid(1)%h2Hm = hmSum
+           end if
            i = nSolved; call mpi_allreduce(i, nSolved, 1, mpi_integer, mpi_sum, mpi_comm_world, ierr)
            i = nNoGrain; call mpi_allreduce(i, nNoGrain, 1, mpi_integer, mpi_sum, mpi_comm_world, ierr)
            i = nIter; call mpi_allreduce(i, nIter, 1, mpi_integer, mpi_sum, mpi_comm_world, ierr)
@@ -5572,6 +5603,7 @@ module pdr_mod
              & beta, pops, kdiss, pump, hDis, phi, phi1, phiB, Ncol, dN, cLev, dLev, Ns, N12, hist, thin, &
              & gW, gLev, bLo, bHi, acc, wLev, colStar, popTmp, popSum, r1Tmp, r1Sum, &
              & workOrd, cI, cJ, cK, tCel, tCelSum)
+        if (lgHm) deallocate(hmTmp, hmSum)
 
       contains
 
@@ -5997,6 +6029,17 @@ module pdr_mod
           r1Tmp(cellP,11) = real(sum(pops*hDis)*eVerg)              ! dissociation, per H2 [erg s^-1]
           r1Tmp(cellP,12) = real(h2CollHeat(T, dens, pops))         ! collisions within X, per H2 [erg s^-1]
           r1Tmp(cellP,13) = real(eKin*dble(hPlanck)*dble(c))        ! kinetic, per H2 formed [erg]
+          ! H-057: H- and the attachment on the finished model; nothing here
+          ! reaches the populations, the rates above or the chemistry
+          if (lgHm) then
+             gPdHm = hmPhotoRate(grid(1)%Jste(cellP,:), grid(1)%Jdif(cellP,:), nuArray, lgDebug)
+             kH2pHm = hmA*(T/300.d0)**hmB*exp(-hmG/T)
+             call hmCell(T, nH*grid(1)%pdrAbun(cellP,pdrNelect), nH*grid(1)%pdrAbun(cellP,pdrNHsp), &
+                  & nH*grid(1)%pdrAbun(cellP,NPROTON), dnH2, nH*grid(1)%pdrAbun(cellP,NHEx), &
+                  & nH*(grid(1)%pdrAbun(cellP,NCx) + grid(1)%pdrAbun(cellP,NOx) + grid(1)%pdrAbun(cellP,NMGx)), &
+                  & nH*grid(1)%pdrAbun(cellP,NH2x), kH2pHm, (wSil + wGra)*nH*nH*grid(1)%pdrAbun(cellP,pdrNHsp), &
+                  & gPdHm, pops, dens, eta, beta, phi, hmTmp(cellP,:))
+          end if
           tm(8) = tm(8) + mpi_wtime() - tq
         end subroutine solveCell
 

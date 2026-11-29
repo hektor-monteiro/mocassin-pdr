@@ -1,0 +1,40 @@
+# H- photodetachment cross-section (DEVLOG-H2 H-057), read by hminus_mod's hmRead.
+# Doughty, Fraser & McEachran 1966, MNRAS 132, 255, as Cloudy c25.00 tabulates it in its source
+# (source/opacity_createall.cpp, hmiopc; Cloudy notes good agreement with Wishart 1979, MNRAS 187, 59P).
+# Column 1: photoelectron energy [Ryd], the photon energy less the electron affinity of H.
+# Column 2: cross-section [1e-17 cm^2].
+# hmRead requires 33 points of increasing energy; they are interpolated with a natural cubic spline,
+# as Cloudy does, and the cross-section is zero outside the table.
+0.        0.
+0.001459  0.124
+0.003296  0.398
+0.005256  0.708
+0.007351  1.054
+0.009595  1.437
+0.01201   1.805
+0.01460   2.176
+0.01741   2.518
+0.02044   2.842
+0.02375   3.126
+0.02735   3.377
+0.03129   3.580
+0.03563   3.741
+0.04043   3.851
+0.04576   3.913
+0.05171   3.925
+0.05841   3.887
+0.06601   3.805
+0.07469   3.676
+0.08470   3.511
+0.09638   3.306
+0.1102    3.071
+0.1268    2.810
+0.1470    2.523
+0.1723    2.219
+0.2049    1.898
+0.2483    1.567
+0.3090    1.233
+0.4001    0.912
+0.5520    0.629
+0.8557    0.39
+1.7669    0.19

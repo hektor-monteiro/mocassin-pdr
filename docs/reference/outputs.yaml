@@ -252,6 +252,20 @@
   description: |
     The populations of H₂'s 302 X levels in every cell (binary stream).
 
+- name: h2Hminus.out
+  group: h2
+  writer: 'h2Lines_mod.f90::writeH2Lines@"file=''output/h2Hminus.out''"'
+  when: at the end, with `pdr`
+  build: pdr3d
+  description: |
+    H⁻ in local balance and the H⁻ chemistry of H₂ level by level, per
+    active cell, on the finished model (DEVLOG-H2 H-057): the
+    photodetachment rate, the rate coefficients, H⁻'s destruction by
+    channel and its density, the dissociative attachment per H₂ molecule,
+    the H₂ formed by H⁻ + H, on grains and by H₂⁺ + H, and a trial solution
+    of the populations. A diagnostic: nothing in it reaches the chemistry
+    or the level populations. The header names every column.
+
 - name: lineFluxH2.out
   group: h2
   writer: 'h2Lines_mod.f90::writeH2Lines@"file=''output/lineFluxH2.out''"'
