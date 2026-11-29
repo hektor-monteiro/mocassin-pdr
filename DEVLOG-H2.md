@@ -6653,8 +6653,8 @@ MOCASSIN over Cloudy:
   MOCASSIN's present H2 formation, and the attachment removes less than
   that adds. Prediction 6 expected a fall, so it fails for this cell.
 - **What this shows.** The level-resolved attachment is too weak to close
-  hiipdr's gap. Cloudy's lumped rate is 54x the capped rate here (2.16e-5
-  against 4.0e-7 at 0.99994).
+  hiipdr's gap. Cloudy's lumped attachment is 51x the capped rate here
+  (2.05e-5, 95% of its 2.16e-5 total, against 4.0e-7 at 0.99994).
 
 **Cost (prediction 7):**
 - the final level-model call took 570.3 s against 493.4 s, +16%, below the
