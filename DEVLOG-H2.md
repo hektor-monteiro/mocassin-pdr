@@ -6555,3 +6555,37 @@ and was resolved by a plan revision, approved before the executor resumed:
 
 Reviewed by the main session: the module, the data, the blocks and their
 positions, the yaml entry, common_mod, h2Lines_mod and the Makefile.
+
+### Part 2: the gate (2026-11-28)
+
+The queue (runs/h057/queue.sh, systemd unit h057-queue) started at 22:56.
+- **The smoke pair.** Both runs are hii-41e's input at 21^3, with 2e7
+  packets, 5 iterations and np 14. smoke-A ran R497 (ecd81b8) and smoke-B
+  H057.
+  - Every output file of smoke-B is byte-identical to smoke-A's, but the new
+    h2Hminus.out, summary.out included.
+  - The gate passed at 23:06, and hii-41h started.
+- **Start-up** (prediction 2): every one of hmRead's check values equals the
+  planning value to all printed digits.
+  - Launay data for 296 of 302 levels;
+  - sigma(1.46 eV) = 3.924621e-17;
+  - radiative attachment 1.120777e-16, 8.316437e-16, 3.062204e-15;
+  - Kreckel 3.814362e-9, 1.036723e-9; Launay's sum 1.742829e-9, 7.995786e-10;
+  - Stenrup 1.734321e-7, 4.513517e-8.
+- **The replica** (runs/h057/ana/hm057.py), on smoke-B's 4,661 cells:
+  - columns 7, 8, 10-14 and 17-23 agree with the file within 1e-4 (the
+    file's five digits) in every cell above 30 K;
+  - the cells below 27 K cannot be checked. h2Pop.bin stores the populations
+    in real32, and up to 298 of the 302 underflow to zero there, while the
+    code holds them in double. Their attachment is ~1e-200 s-1.
+  - Found on the way: the file's es12.4 fields write a three-digit exponent
+    without the E (6.7314-216), as Fortran does. A reader has to allow for
+    it, and hm057.py does.
+- **Cost:**
+  - smoke-B ran 1.4x slower throughout, including the iterations without the
+    diagnostic (iteration 2: 49 s against 35 s), which is the machine's known
+    variance;
+  - the final level-model call took 128.6 s against 83.3 s (x1.54), so about
+    +10% once the variance is taken out.
+
+  The best-run pair will give a cleaner number.
