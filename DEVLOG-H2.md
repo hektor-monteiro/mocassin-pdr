@@ -6589,3 +6589,76 @@ The queue (runs/h057/queue.sh, systemd unit h057-queue) started at 22:56.
     +10% once the variance is taken out.
 
   The best-run pair will give a cleaner number.
+
+### Part 3, hiipdr: hii-41h (2026-11-29)
+
+hii-41h ran from 23:06 to 04:30 (rc 0, 5:23:28 per processor, against
+hii-41e's 5:15:30). pn-61h started at 04:30, on 5 ranks, about 23 h.
+Analysis: runs/h057/ana/hm057.py, hm057_hii-41h.json.
+
+**Identity (prediction 1, met).** All 31 of hii-41e's output files are
+byte-identical in hii-41h. summary.out differs only in its 15 "finished at"
+clock lines. h2Hminus.out is the only new file.
+
+**Start-up (prediction 2, met).** The hmRead lines are those of the smoke
+run, equal to the planning values.
+
+**The replica.** It agrees within 1.1e-4 in every column above 1000 K, over
+35,377 cells. The cold cells cannot be checked: their real32 populations
+underflow.
+
+**The attachment per H2 at the sampled cells (prediction 3, met to 1e-4).**
+
+    x(H+)              0.99994   0.99981   0.99915   0.99043
+    capped (col 21)    3.995e-7  2.389e-7  9.435e-8  4.170e-8
+    exact (col 23)     4.749e-7  2.802e-7  1.091e-7  4.672e-8
+    trial (col 27)     3.793e-7  2.227e-7  8.871e-8  4.176e-8
+
+**Against Cloudy at the seven matched cells** (x(H+) 0.99994 to 0.99043):
+
+| Quantity | Measured | Prediction | Result |
+| --- | --- | --- | --- |
+| Photodetachment rate, M/C | 1.31, 1.43, 1.48, 1.45, 1.36, 1.27, 0.94 | 0.7-1.4 | 3 of 7 above, by up to 6% |
+| Photodetachment share | 40-75% | 40-75% | met |
+| H+ share | 22-53% | 25-55% | the two innermost cells below, at 22% and 26% |
+| e- detachment share | at most 1% | at most 1% | met |
+| He+ share | 3-6% | 1-6% | met |
+| n(H-), M/C | 0.75-1.01 | 0.8-1.4 | 3 of 7 below, by up to 7% |
+| Share of H- that makes H2 | 3e-7 to 1e-5 (1.2e-4 at 0.990) | below 1e-3 | met |
+| Trial over current attachment | 0.93-1.00 | 0.4-1.0 | met |
+| H- + H formation over present formation | 0.008-0.13 above 0.999; 1.16 at 0.990 | 0.001-0.05 above 0.999; 0.2-3 at 0.990 | 2 cells above; the 0.990 cell met |
+
+Notes on these:
+- **Photodetachment.** MOCASSIN's rate is 1.27-1.48 times Cloudy's inside
+  r = 3.1 pc, falling to 0.94 at x(H+) 0.990. This is the field at 0.75-25
+  eV, and it is not attributed. Cloudy's shares at the same cells are
+  photodetachment 42-71%, H+ 22-42%, e- 5-12% and He+ 3-5%.
+- **n(H-).** It is lower than Cloudy's by as much as the photodetachment is
+  higher. The e- detachment, 17x below Cloudy's Janev rate, removes only
+  5-12% of Cloudy's loss.
+- **The trial.** The populations hardly feel the sink: the attachment is
+  0.1-1 times the other destruction, and it is spread over many levels.
+
+**The projected stage-B H2** (n' = (F + fRA f_AD) / (D + daG (1 - f_AD))),
+MOCASSIN over Cloudy:
+
+    x(H+)          0.99994  0.99991  0.99981  0.99973  0.99945  0.99915  0.99043
+    now            2.51     2.48     3.22     3.55     4.45     5.44     16.3
+    projected      2.07     1.97     2.36     2.54     3.11     3.81     17.4
+    with trial     2.09     1.99     2.41     2.59     3.19     3.90     17.4
+
+- **In the fully ionized gas**, H2 falls by x0.70-0.82, and the ratio is
+  2.0-3.9 (prediction 6: from 2.5-16 to 1.8-9, met for these cells).
+- **At x(H+) 0.990** it rises by 7%. The H- route there forms 1.16 times
+  MOCASSIN's present H2 formation, and the attachment removes less than
+  that adds. Prediction 6 expected a fall, so it fails for this cell.
+- **What this shows.** The level-resolved attachment is too weak to close
+  hiipdr's gap. Cloudy's lumped rate is 54x the capped rate here (2.16e-5
+  against 4.0e-7 at 0.99994).
+
+**Cost (prediction 7):**
+- the final level-model call took 570.3 s against 493.4 s, +16%, below the
+  predicted +30-90%;
+- the iteration calls without the diagnostic took 276.2 s against 254.6 s
+  (+8%, the machine's variance);
+- the run took +2.5%, within the predicted 1-6%.
