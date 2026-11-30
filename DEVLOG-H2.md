@@ -6932,5 +6932,33 @@ next change that needs them.
 7. **Cost.** hmRead adds under 1 s, and the final level-model call stays
    within 5% of the old binary's.
 
+### Part 1: the code (2026-11-30)
+The code-executor applied the plan as written in 653a103, with no blocker:
+- **Data:** dataPDR/h2/hminus_photodetach.dat has md5 415004db, 35921
+  lines and 1903810 bytes.
+- **The tool's `--check`** gives the planned three lines (35908 points;
+  3.950562e-17; 1.018330e-16, 8.403714e-16, 3.135620e-15).
+- **source/hminus_mod.f90** has 486 lines. No splineNat, y2Pd, xmax or
+  13.605693 remains, and "Doughty" appears only on the history line 17.
+- **Build** (runs/h058/build.log): the four flavours and h2Test, h2Slab and
+  qhTest give rc 0. mocassin.3d.H058 is c5a0a8dd and mocassin.plain.H058 is
+  9cb8081a. Of warn.log's 20 warnings (the MPI argument mismatches of
+  iteration_mod and pdr_mod, as before), none is in hminus_mod.
+- **Docs:** the snapshot changes 16 to 17 in its three profiles only, pytest
+  gives 109 passed, sphinx rc 0, and fortref check reports only
+  fortref.unpushed.
+
+**Review (main session).**
+- The source diff matches E1-E9 and E2b line for line.
+- The tool is byte-identical to the plan's text.
+- The README, notices, h2-model.md and data.md edits are as planned.
+- The executor noted that E2's comment sits two columns right of its
+  neighbours. That is cosmetic, as planned, and left alone.
+
+**A correction to the plan's Part 3 tolerance.** h2Hminus.out prints five
+significant digits (es12.4), so "column 7 within 1e-6 of the replica"
+cannot be checked from the file. The check is to the print, about 5e-5
+relative, and the same holds for columns 9 and 17.
+
 ### Status
-Planning: Part 1 (the code-executor) next.
+Part 2: the smoke queue (smoke-C, pn-smoke-B, pn-smoke-C).
