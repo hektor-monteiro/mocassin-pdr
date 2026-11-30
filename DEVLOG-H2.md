@@ -6960,5 +6960,27 @@ significant digits (es12.4), so "column 7 within 1e-6 of the replica"
 cannot be checked from the file. The check is to the print, about 5e-5
 relative, and the same holds for columns 9 and 17.
 
+### Part 2: the smoke queue, blocker B1 (2026-11-30)
+The queue (runs/h058/queue.sh, unit h058-queue) started at 08:17:28.
+- **smoke-C ended rc 0 at 08:22,** and the hii gate passed: every old output
+  is byte-identical to H-057's smoke-B.
+- **B1: pn-smoke-B ended rc 1 at 08:24.** Every rank stopped in hmRead with
+  "hminus_photodetach.dat holds 34 points, expected 33".
+  - The old binary (mocassin.3d.H057) reads only Doughty's 33 points. Its
+    pdrDataDir is the worktree's dataPDR, which since 653a103 holds
+    McLaughlin's table.
+  - The plan had given the old binary the new data. H-057's smoke-B, the hii
+    reference, ran on 28 Nov before the swap, so it was not affected.
+  - pn-smoke-C (new binary) runs on, and its outputs stand. The first queue's
+    pn gate fails against the incomplete pn-smoke-B, as expected.
+- **Resolution (plan Revision 1, approved).** pn-smoke-B reruns on
+  runs/h058/dataPDR-H057: a copy of the worktree's dataPDR with
+  hminus_photodetach.dat taken from 5c9da64 (md5 69f74962).
+  - `diff -rq` shows only that file.
+  - Only its input.in's pdrDataDir line changes. No output file records the
+    path (on H-057's smoke-B, only run.log does), so the gate is unaffected.
+  - The failed attempt is kept as run-B1.log and output-B1.
+  - It runs as queue2.sh under unit h058-queue2.
+
 ### Status
-Part 2: the smoke queue (smoke-C, pn-smoke-B, pn-smoke-C).
+Part 2: pn-smoke-B again (queue2), then the pn gate.
