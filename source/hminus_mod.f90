@@ -15,6 +15,8 @@
 ! level populations.
 ! H-058: the photodetachment cross-section is McLaughlin et al. 2017's in place
 ! of Doughty, Fraser & McEachran 1966's.
+! H-059: H+ + H2(v,J) -> H2+ + H by level, and the levels H2+ + H forms into,
+! in the same diagnostic.
 !
 ! The processes and their data (dataPDR/h2/README.md):
 !   H- + photon -> H + e-     the cell's own field times the cross-section of
@@ -36,16 +38,21 @@
 !   H- + H+ -> H2+ + e-       Poulaert et al. 1978, as Glover & Abel 2008 (k16)
 !   H- + He+ -> H + He        Peart & Hayton 1994, as Glover & Abel 2008 (k28)
 !   H- + X+ -> H + X          C+, O+, Mg+: UMIST RATE22 (Harada & Herbst 2008)
+!   H+ + H2(v,J) -> H2+ + H   by v (hplus_h2_cx.dat): Savin et al. 2004 for
+!                             v = 0, Janev, Reiter & Samm 2003 for v >= 1;
+!                             the network's thermal coefficient beside it
+!   H + H2+ -> H2(v') + H+    the network's rate, into v' as Krstic's
+!                             H2+(v = 0) cross-sections (Janev et al. 2003)
 ! Each fit is evaluated at T held within the range its source states, or
 ! 10 K - 1e4 K where it states none.
 !===============================================================================
 module hminus_mod
-    use h2_mod, only : h2NX, h2E, h2G, h2Level, h2DissX, h2NColl, h2Solve
+    use h2_mod, only : h2NX, h2E, h2G, h2Level, h2DissX, h2NColl, h2Solve, h2V
     implicit none
     private
 
     integer, parameter :: dp = kind(1.d0)
-    integer, parameter, public :: hmNOut = 29           ! values per cell (output/h2Hminus.out)
+    integer, parameter, public :: hmNOut = 34           ! values per cell (output/h2Hminus.out)
 
     real(dp), parameter :: pi = 3.14159265358979324_dp
     real(dp), parameter :: kB = 1.380649e-16_dp          ! [erg K^-1]
@@ -76,6 +83,11 @@ module hminus_mod
     real(dp) :: tLa(nLa)
     real(dp), allocatable :: lLa(:,:)                    ! (temperature, level)
     logical, allocatable :: lgLa(:)
+    ! H-059: H+ + H2(v) -> H2+ + H, log10 k [cm^3 s^-1] by v at log10 T = tCx
+    ! (an even grid of step dtCx), and the shares of H + H2+ -> H2(v') + H+
+    integer :: nCx = 0, nCxV = 0, nCxB = 0
+    real(dp) :: dtCx = 0._dp
+    real(dp), allocatable :: tCx(:), lCx(:,:), pCx(:,:)      ! (T), (v, T), (v', T)
 
     public :: hmRead, hmPhotoRate, hmCell
 
@@ -91,6 +103,7 @@ contains
       character(len=512) :: line
       integer :: lu, ios, v, J, l, n, i, p
       real(dp) :: e, k7(nLa), s, t, th, x, f, fp
+      real(dp), allocatable :: kCk(:), pCk(:)
 
       massF = ((mHu*mHmU)/(mH2u*mEu))**1.5_dp
       tLa = log10((/10._dp, 30._dp, 100._dp, 300._dp, 1000._dp, 3000._dp, 1.e4_dp/))
@@ -207,6 +220,62 @@ contains
          print*, '! hmRead: hminus_deposit.dat matches no level'; stop
       end if
 
+      ! (4) H-059: H+ + H2(v) -> H2+ + H by v, and the shares of H + H2+ ->
+      ! H2(v') + H+ ('#' lines comments; then nT nV nB, the nT values of
+      ! log10 T on an even grid, nV rows 'v log10 k', nB rows "v' share")
+      open(newunit=lu, file=trim(dir)//'/hplus_h2_cx.dat', status='old', action='read', iostat=ios)
+      if (ios /= 0) then
+         print*, '! hmRead: cannot open ', trim(dir)//'/hplus_h2_cx.dat'; stop
+      end if
+      do
+         read(lu, '(a)', iostat=ios) line
+         if (ios /= 0) then
+            print*, '! hmRead: hplus_h2_cx.dat holds no data'; stop
+         end if
+         line = adjustl(line)
+         if (len_trim(line) > 0 .and. line(1:1) /= '#') exit
+      end do
+      backspace(lu)
+      read(lu, *, iostat=ios) nCx, nCxV, nCxB
+      if (ios /= 0 .or. nCx < 2 .or. nCxB < 5) then
+         print*, '! hmRead: hplus_h2_cx.dat: bad dimensions'; stop
+      end if
+      if (nCxV - 1 < maxval(h2V)) then
+         print*, '! hmRead: hplus_h2_cx.dat stops at v = ', nCxV - 1, ', the levels reach v = ', maxval(h2V); stop
+      end if
+      allocate(tCx(nCx), lCx(0:nCxV-1, nCx), pCx(0:nCxB-1, nCx), kCk(0:nCxV-1), pCk(0:nCxB-1))
+      read(lu, *, iostat=ios) tCx
+      if (ios /= 0) then
+         print*, '! hmRead: hplus_h2_cx.dat: bad temperature row'; stop
+      end if
+      dtCx = (tCx(nCx) - tCx(1))/dble(nCx - 1)
+      do i = 1, nCx
+         if (dtCx <= 0._dp .or. abs(tCx(i) - tCx(1) - dble(i - 1)*dtCx) > 1.e-6_dp) then
+            print*, '! hmRead: hplus_h2_cx.dat: the temperatures are not an even grid'; stop
+         end if
+      end do
+      do v = 0, nCxV - 1
+         read(lu, *, iostat=ios) J, lCx(v, :)
+         if (ios /= 0 .or. J /= v) then
+            print*, '! hmRead: hplus_h2_cx.dat: bad rate row ', v; stop
+         end if
+      end do
+      do v = 0, nCxB - 1
+         read(lu, *, iostat=ios) J, pCx(v, :)
+         if (ios /= 0 .or. J /= v) then
+            print*, '! hmRead: hplus_h2_cx.dat: bad share row ', v; stop
+         end if
+      end do
+      close(lu)
+      if (minval(pCx) < 0._dp) then
+         print*, '! hmRead: hplus_h2_cx.dat: a negative share'; stop
+      end if
+      do i = 1, nCx
+         if (abs(sum(pCx(:, i)) - 1._dp) > 1.e-5_dp) then
+            print*, '! hmRead: hplus_h2_cx.dat: the shares do not sum to 1 at point ', i; stop
+         end if
+      end do
+
       if (lgTalk) then
          print '(a,i4,a,i4,a)', " ! hmRead (H-057): Launay et al. 1991 for ", n, " of the ", h2NX, " X levels"
          print '(a,i6,a,2es13.6,a)', " ! hmRead (H-058): McLaughlin et al. 2017 photodetachment, ", nPd, &
@@ -218,6 +287,11 @@ contains
          print '(a,4es13.6)', " ! hmRead: H- + H -> H2 + e- at 300 K and 1e4 K, Kreckel; Launay's sum [cm3 s-1] ", &
               & kAdTot(300._dp), kAdTot(1.e4_dp), laSum(300._dp), laSum(1.e4_dp)
          print '(a,2es13.6)', " ! hmRead: H- + H+ -> H + H at 300 K and 1e4 K [cm3 s-1] ", kMN(300._dp), kMN(1.e4_dp)
+         call cxRates(1.e4_dp, kCk)
+         call cxShares(1.e4_dp, pCk)
+         print '(a,i3,a,i2,a,3es13.6)', " ! hmRead (H-059): H+ + H2(v) -> H2+ + H for v = 0 -", nCxV - 1, &
+              & ", H2+ + H into v' = 0 -", nCxB - 1, "; at 1e4 K k(v=0), k(v=4) [cm3 s-1] and share into v' = 4 ", &
+              & kCk(0), kCk(4), pCk(4)
       end if
     end subroutine hmRead
 
@@ -406,21 +480,50 @@ contains
       kMet = 7.51e-8_dp*(x/300._dp)**(-0.5_dp)
     end function kMet
 
+    ! H-059: H+ + H2(v) -> H2+ + H [cm^3 s^-1] for v = 0 .. nCxV-1 at T: log k
+    ! linear in log T, held at the table's ends (100 K - 39.8 kK)
+    subroutine cxRates(T, k)
+      real(dp), intent(in) :: T
+      real(dp), intent(out) :: k(0:)
+      real(dp) :: lt, w
+      integer :: i
+      lt = min(max(log10(T), tCx(1)), tCx(nCx))
+      i = min(int((lt - tCx(1))/dtCx) + 1, nCx - 1)
+      w = (lt - tCx(i))/dtCx
+      k(0:nCxV-1) = 10._dp**(lCx(:, i) + w*(lCx(:, i+1) - lCx(:, i)))
+    end subroutine cxRates
+
+    ! H-059: the shares of H + H2+ -> H2(v') + H+ for v' = 0 .. nCxB-1 at T,
+    ! linear in log T, held at the table's ends, renormalised
+    subroutine cxShares(T, p)
+      real(dp), intent(in) :: T
+      real(dp), intent(out) :: p(0:)
+      real(dp) :: lt, w
+      integer :: i
+      lt = min(max(log10(T), tCx(1)), tCx(nCx))
+      i = min(int((lt - tCx(1))/dtCx) + 1, nCx - 1)
+      w = (lt - tCx(i))/dtCx
+      p(0:nCxB-1) = max(pCx(:, i) + w*(pCx(:, i+1) - pCx(:, i)), 0._dp)
+      p(0:nCxB-1) = p(0:nCxB-1)/sum(p(0:nCxB-1))
+    end subroutine cxShares
+
     !---------------------------------------------------------------------------
     ! One cell. Densities [cm^-3]: ne, nH0 (H), nHp (H+), nH2, nHep (He+), nMet
-    ! (C+ + O+ + Mg+), nH2p (H2+); kH2p the network's H + H2+ -> H2 + H+
-    ! [cm^3 s^-1]; fGr the H2 formed on grains [cm^-3 s^-1]; gPd the
-    ! photodetachment rate [s^-1]; pops, dens, eta, beta, phi the cell's
-    ! solution and its inputs (solveCell). out: output/h2Hminus.out's columns
-    ! (h2Lines_mod writes their names). The trial solve is not kept.
+    ! (C+ + O+ + Mg+), nH2p (H2+); kH2p the network's H + H2+ -> H2 + H+ and
+    ! kCxN its H+ + H2 -> H2+ + H [cm^3 s^-1]; fGr the H2 formed on grains
+    ! [cm^-3 s^-1]; gPd the photodetachment rate [s^-1]; pops, dens, eta,
+    ! beta, phi the cell's solution and its inputs (solveCell). out:
+    ! output/h2Hminus.out's columns (h2Lines_mod writes their names). The
+    ! trial solve is not kept.
     !---------------------------------------------------------------------------
-    subroutine hmCell(T, ne, nH0, nHp, nH2, nHep, nMet, nH2p, kH2p, fGr, gPd, pops, dens, eta, beta, phi, out)
-      real(dp), intent(in) :: T, ne, nH0, nHp, nH2, nHep, nMet, nH2p, kH2p, fGr, gPd
+    subroutine hmCell(T, ne, nH0, nHp, nH2, nHep, nMet, nH2p, kH2p, kCxN, fGr, gPd, pops, dens, eta, beta, phi, out)
+      real(dp), intent(in) :: T, ne, nH0, nHp, nH2, nHep, nMet, nH2p, kH2p, kCxN, fGr, gPd
       real(dp), intent(in) :: pops(:), dens(h2NColl), eta(:), beta(:), phi(:)
       real(dp), intent(out) :: out(hmNOut)
-      real(dp) :: kad(h2NX), kda(h2NX), kdx(h2NX), phiT(h2NX), popT(h2NX), kdT(h2NX), sink(h2NX)
+      real(dp) :: kad(h2NX), kda(h2NX), kdx(h2NX), phiT(h2NX), popT(h2NX), kdT(h2NX), sink(h2NX), kcx(h2NX)
       real(dp) :: d(8), kAt, dTot, fRA, fDA, nHm, fAD, daG, daX, rAD, fH2p, wTot, dE
-      integer :: l, l0, l1
+      real(dp) :: kvT(0:nCxV-1), pv(0:nCxB-1), cxL, cx4
+      integer :: l, l0, l1, iv
 
       ! H- + H -> H2(v,J) + e-: Launay's spread over the levels, Kreckel's total
       kAt = kAdTot(T)
@@ -457,19 +560,32 @@ contains
       rAD = kAt*nHm*nH0                      ! H2 formed by H- + H [cm^-3 s^-1]
       fH2p = kH2p*nH2p*nH0                   ! H2 formed by H2+ + H [cm^-3 s^-1]
 
-      ! the trial: the attachment a sink out of every level, the formation
-      ! shared by rate among grains (phi, the cell's own), H- + H (Launay's
-      ! spread) and H2+ + H (v = 4 as Cloudy, after Krstic; J = 0 and 1 in the
-      ! nuclear-spin ratio 1:3)
-      sink = ne*kda
+      ! H-059: H+ + H2(v,J) -> H2+ + H by the level's v, and the shares of
+      ! H + H2+ -> H2(v') + H+
+      call cxRates(T, kvT)
+      do l = 1, h2NX
+         kcx(l) = kvT(h2V(l))
+      end do
+      cxL = nHp*sum(pops*kcx)                ! per H2 [s^-1]
+      cx4 = 0._dp
+      if (cxL > 0._dp) cx4 = nHp*sum(pops*kcx, mask=h2V >= 4)/cxL
+      call cxShares(T, pv)
+
+      ! the trial: the attachment and the charge transfer sinks out of every
+      ! level, the formation shared by rate among grains (phi, the cell's own),
+      ! H- + H (Launay's spread) and H2+ + H (v' in the shares pv, H-059; J = 0
+      ! and 1 in the nuclear-spin ratio 1:3)
+      sink = ne*kda + nHp*kcx
       wTot = fGr + rAD + fH2p
       phiT = phi
       if (wTot > 0._dp) then
          phiT = fGr*phi
          if (kAt > 0._dp) phiT = phiT + rAD*kad/kAt
-         l0 = h2Level(4, 0); l1 = h2Level(4, 1)
-         if (l0 > 0) phiT(l0) = phiT(l0) + 0.25_dp*fH2p
-         if (l1 > 0) phiT(l1) = phiT(l1) + 0.75_dp*fH2p
+         do iv = 0, nCxB - 1
+            l0 = h2Level(iv, 0); l1 = h2Level(iv, 1)
+            if (l0 > 0) phiT(l0) = phiT(l0) + 0.25_dp*pv(iv)*fH2p
+            if (l1 > 0) phiT(l1) = phiT(l1) + 0.75_dp*pv(iv)*fH2p
+         end do
          if (sum(phiT) > 0._dp) then
             phiT = phiT/sum(phiT)
          else
@@ -480,7 +596,8 @@ contains
 
       out = (/ T, ne, nH0, nHp, nH2, gPd, hmRA(T), kAt, d(1), d(2), d(3), d(4), d(5), d(6), d(7), d(8), &
            & fRA, fDA, nHm, fAD, daG, daG*(1._dp - fAD), daX, rAD, fGr, fH2p, &
-           & ne*sum(popT*kda), sum(popT, mask=h2E > 4100._dp), sum(popT*kdT) /)
+           & ne*sum(popT*kda), sum(popT, mask=h2E > 4100._dp), sum(popT*kdT), &
+           & nHp*kCxN, cxL, cx4, nHp*sum(popT*kcx), pv(4) /)
     end subroutine hmCell
 
 end module hminus_mod

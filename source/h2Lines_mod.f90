@@ -25,7 +25,7 @@
 !                           nCells, nLev; int32 v(nLev), J(nLev); real64
 !                           E(nLev) [cm^-1]; then real32 pop(nLev) per cell in
 !                           cell order (h2Cells.out gives each cell's i, j, k)
-!   output/h2Hminus.out     (H-057) per active cell: H- in local balance and
+!   output/h2Hminus.out     (H-057, H-059) per active cell: H- in local balance and
 !                           e- + H2(v,J) <-> H + H-, a diagnostic (hminus_mod)
 !===============================================================================
 module h2Lines_mod
@@ -130,7 +130,7 @@ contains
          if (ios /= 0) then
             print*, "! writeH2Lines: can't open output/h2Hminus.out"; stop
          end if
-         write(64, '(a)') "# h2Hminus.out (DEVLOG-H2 H-057): H- in local balance and e- + H2(v,J) <-> H + H- per "// &
+         write(64, '(a)') "# h2Hminus.out (DEVLOG-H2 H-057, H-059): H- in local balance and e- + H2(v,J) <-> H + H- per "// &
               & "active cell, on the finished model; a diagnostic, nothing here reaches the chemistry or the populations"
          write(64, '(a)') "#  i  j  k   cell | 1 T[K] 2 n(e-) 3 n(H) 4 n(H+) 5 n(H2) [cm-3] | 6 photodetachment [s-1] "// &
               & "7 radiative attachment [cm3 s-1] 8 H- + H -> H2 + e- [cm3 s-1] | per H- [s-1]: 9 photodetachment "// &
@@ -138,14 +138,16 @@ contains
               & "[cm-3 s-1]: 17 radiative attachment 18 dissociative attachment | 19 n(H-) [cm-3] 20 share of H- "// &
               & "that makes H2 | per H2 [s-1]: 21 dissociative attachment 22 net of the H- that returns 23 exact "// &
               & "detailed balance above the H + H- energy | H2 formed [cm-3 s-1]: 24 H- + H 25 grains 26 H2+ + H | "// &
-              & "trial populations, attachment a sink and formation shared: 27 attachment per H2 [s-1] "// &
-              & "28 f(E>4100) 29 Solomon per H2 [s-1]"
+              & "trial populations, attachment and charge transfer sinks and formation shared, H2+ + H by v': "// &
+              & "27 attachment per H2 [s-1] 28 f(E>4100) 29 Solomon per H2 [s-1] | H+ + H2 -> H2+ + H per H2 [s-1]: "// &
+              & "30 the network's 31 by level 32 share of 31 from v >= 4 33 by level, trial | 34 share of "// &
+              & "H + H2+ -> H2 + H+ into v' = 4"
          do i = 1, grid(1)%nx
             do j = 1, grid(1)%ny
                do k = 1, grid(1)%nz
                   cellP = grid(1)%active(i,j,k)
                   if (cellP <= 0) cycle
-                  write(64, '(3i4,i7,29es12.4)') i, j, k, cellP, grid(1)%h2Hm(cellP,:)
+                  write(64, '(3i4,i7,34es12.4)') i, j, k, cellP, grid(1)%h2Hm(cellP,:)
                end do
             end do
          end do

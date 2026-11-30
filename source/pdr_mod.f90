@@ -5296,7 +5296,7 @@ module pdr_mod
         double precision :: dens(h2NColl)
         ! H-057: H- and the attachment on the finished model (hminus_mod)
         logical :: lgHm
-        double precision :: hmA, hmB, hmG, gPdHm, kH2pHm
+        double precision :: hmA, hmB, hmG, gPdHm, kH2pHm, hcA, hcB, hcG, kCxHm
         double precision, allocatable :: hmTmp(:,:), hmSum(:,:)
 
         if (nGrids /= 1 .or. lgPlaneIonization) then
@@ -5402,9 +5402,22 @@ module pdr_mod
               hmA = pdrAlpha(iR); hmB = pdrBeta(iR); hmG = pdrGamma(iR); exit
            end if
         end do
+        ! H-059: the network's H+ + H2 -> H2+ + H, written beside the
+        ! level-resolved one of the diagnostic
+        hcA = -1.d0; hcB = 0.d0; hcG = 0.d0
+        do iR = 1, pdrNreacMod
+           if (trim(adjustl(pdrProduct(iR,1))) /= "H2+" .or. trim(adjustl(pdrProduct(iR,2))) /= "H") cycle
+           if ((trim(adjustl(pdrReactant(iR,1))) == "H+" .and. trim(adjustl(pdrReactant(iR,2))) == "H2") .or. &
+             & (trim(adjustl(pdrReactant(iR,1))) == "H2" .and. trim(adjustl(pdrReactant(iR,2))) == "H+")) then
+              hcA = pdrAlpha(iR); hcB = pdrBeta(iR); hcG = pdrGamma(iR); exit
+           end if
+        end do
         lgHm = nSweepMax > 1
         if (lgHm .and. hmA < 0.d0) then
            print*, "! h2LevelModel: the network has no H + H2+ -> H2 + H+ (H-057)"; stop
+        end if
+        if (lgHm .and. hcA < 0.d0) then
+           print*, "! h2LevelModel: the network has no H+ + H2 -> H2+ + H (H-059)"; stop
         end if
         if (lgHm) then
            allocate(hmTmp(0:nCel,hmNOut), hmSum(0:nCel,hmNOut))
@@ -6034,10 +6047,11 @@ module pdr_mod
           if (lgHm) then
              gPdHm = hmPhotoRate(grid(1)%Jste(cellP,:), grid(1)%Jdif(cellP,:), nuArray, lgDebug)
              kH2pHm = hmA*(T/300.d0)**hmB*exp(-hmG/T)
+             kCxHm = hcA*(T/300.d0)**hcB*exp(-hcG/T)
              call hmCell(T, nH*grid(1)%pdrAbun(cellP,pdrNelect), nH*grid(1)%pdrAbun(cellP,pdrNHsp), &
                   & nH*grid(1)%pdrAbun(cellP,NPROTON), dnH2, nH*grid(1)%pdrAbun(cellP,NHEx), &
                   & nH*(grid(1)%pdrAbun(cellP,NCx) + grid(1)%pdrAbun(cellP,NOx) + grid(1)%pdrAbun(cellP,NMGx)), &
-                  & nH*grid(1)%pdrAbun(cellP,NH2x), kH2pHm, (wSil + wGra)*nH*nH*grid(1)%pdrAbun(cellP,pdrNHsp), &
+                  & nH*grid(1)%pdrAbun(cellP,NH2x), kH2pHm, kCxHm, (wSil + wGra)*nH*nH*grid(1)%pdrAbun(cellP,pdrNHsp), &
                   & gPdHm, pops, dens, eta, beta, phi, hmTmp(cellP,:))
           end if
           tm(8) = tm(8) + mpi_wtime() - tq

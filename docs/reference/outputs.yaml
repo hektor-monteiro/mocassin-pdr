@@ -259,10 +259,11 @@
   build: pdr3d
   description: |
     H⁻ in local balance and the H⁻ chemistry of H₂ level by level, per
-    active cell, on the finished model (DEVLOG-H2 H-057): the
+    active cell, on the finished model (DEVLOG-H2 H-057, H-059): the
     photodetachment rate, the rate coefficients, H⁻'s destruction by
     channel and its density, the dissociative attachment per H₂ molecule,
-    the H₂ formed by H⁻ + H, on grains and by H₂⁺ + H, and a trial solution
+    the H₂ formed by H⁻ + H, on grains and by H₂⁺ + H, the charge transfer
+    H⁺ + H₂ → H₂⁺ + H by level beside the network's, and a trial solution
     of the populations. A diagnostic: nothing in it reaches the chemistry
     or the level populations. The header names every column.
 

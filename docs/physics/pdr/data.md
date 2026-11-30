@@ -1,6 +1,6 @@
 (app:data)=
 # Data files on this path
-The table lists the data files that enter the path from the field to the molecules, with the source of their content. For the H$_2$ files the source is the one the file’s own header gives, completed where the header is not the primary source ({ref}`sec:h2data`); `dataPDR/h2/` holds Cloudy c25.00’s `data/h2/` files unmodified, and `hminus_photodetach.dat`, the H$^-$ photodetachment cross-section of McLaughlin et al. (2017), which only the diagnostic of {devlog}`H-057` reads ({devlog}`H-058`).
+The table lists the data files that enter the path from the field to the molecules, with the source of their content. For the H$_2$ files the source is the one the file’s own header gives, completed where the header is not the primary source ({ref}`sec:h2data`); `dataPDR/h2/` holds Cloudy c25.00’s `data/h2/` files unmodified, and `hminus_photodetach.dat`, the H$^-$ photodetachment cross-section of McLaughlin et al. (2017), which only the diagnostic of {devlog}`H-057` reads ({devlog}`H-058`), and `hplus_h2_cx.dat`, the H$^+$ + H$_2(v)$ charge transfer of the same diagnostic ({devlog}`H-059`).
 
 :::{list-table} Data files on the path from the field to the molecules.
 :name: tab:datafiles
