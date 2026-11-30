@@ -7248,5 +7248,24 @@ Plan approved (the plan file: ~/.claude/plans/iridescent-stirring-pie.md).
 9. **Cost:** within 10% of the final level-model call, apart from the
    machine's variance.
 
+### Part 1: the code (2026-11-30)
+The code-executor applied the plan as written in 62e4a65, with no blocker:
+- **Data:** the tool is byte-identical to the plan's text. Its --check gives
+  the planned four lines, and dataPDR/h2/hplus_h2_cx.dat has md5 9ee1cdc9,
+  34 lines.
+- **Sources:** hminus_mod 603 lines, pdr_mod 6434, h2Lines_mod 210, all as
+  planned.
+- **Build:** the four flavours and h2Test, h2Slab and qhTest give rc 0.
+  mocassin.3d.H059 is 8c37d13d and mocassin.plain.H059 is fbf1a23e.
+  - warn.log has the same 20 MPI-argument warnings as before.
+  - pdr_mod's three move by +13: Q2 and Q2b lie above them, and Q3 lies
+    below.
+  - None is in the new code.
+- **Docs:** goldens +14, snapshot 17 -> 19, pytest 109, sphinx rc 0, and
+  fortref reports only unpushed.
+
+**Review (main session).** The source diff matches F1-F7, Q1-Q3 and the
+h2Lines_mod edits block for block.
+
 ### Status
-Planning: Part 1 (the code-executor) next.
+Part 2: the queue (smoke-D, hii-41i, pn-61i).
