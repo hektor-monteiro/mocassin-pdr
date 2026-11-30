@@ -7267,5 +7267,82 @@ The code-executor applied the plan as written in 62e4a65, with no blocker:
 **Review (main session).** The source diff matches F1-F7, Q1-Q3 and the
 h2Lines_mod edits block for block.
 
+### Part 2-3: smoke-D and hiipdr (2026-11-30)
+The queue (unit h059-queue) started at 09:17:31.
+
+**smoke-D** (09:17-09:22, rc 0).
+- **The gate passed:** every old output is byte-identical to H-058's
+  smoke-C.
+- **h2Hminus.out** (runs/h059/ana/hm059.py):
+  - Columns 1-26 are identical in all 4661 cells; 27-29 change.
+  - The replica gives columns 30, 31, 32 and 34 to the print (5.5e-5,
+    5.5e-5, 5.9e-6, 1.2e-5).
+- **The start-up line** prints 2.907977E-11, 4.851533E-09 and 8.335322E-01,
+  as predicted.
+
+**hii-41i** (09:22-15:01, rc 0).
+- **The gate passed:** every old output is byte-identical to hii-41h.
+- **h2Hminus.out** (hm059_hii.txt/json):
+  - Columns 1-5, 8, 10-16, 18, 21, 23, 25 and 26 are identical in all 35377
+    cells.
+  - The replica of 30, 31, 32 and 34 agrees to 7.5e-5.
+  - At the sampled cells, the new columns are the planning values (col 31
+    1.990e-07, 1.773e-07, 1.233e-07, 1.017e-07, 6.829e-08, 5.414e-08 and
+    2.929e-08).
+- **By x(H+) > 0.9** (258 cells), new over old:
+  - photodetachment (col 6) 1.037-1.101, median 1.046: H-058 on the full
+    model;
+  - radiative attachment (col 7) 1.021-1.024;
+  - n(H-) (col 19) 0.946-1.009.
+
+  New columns:
+  - col 31/col 30: 23.7-245, median 66;
+  - v >= 4 share: 0.81-0.96;
+  - share into v' = 4: 0.81-0.83.
+- **The trial.** The charge transfer on the trial populations over the
+  current one (col 33/col 31) is 0.962-0.996. The new sink hardly moves the
+  populations: those of v >= 4 are set by pumping and cascade, not by
+  H+ + H2.
+  - The trial attachment (col 27) is 1.005-1.109 times H-057's trial. It is
+    higher because H2+ + H now feeds v' = 5-7 as well, and the levels lost
+    to charge transfer are few.
+- **Against Cloudy at the sampled cells:**
+  - photodetachment 1.33-1.58x (H-057: 0.94-1.48x; the swap adds 4-10%),
+    0.98x at x(H+) 0.990;
+  - n(H-) 0.72-0.86x and 1.02x.
+- **The projected stage-B H2 over Cloudy's,** H-057 -> H-059:
+
+| x(H+) | now | H-057 | H-059, current populations | H-059, trial |
+| --- | --- | --- | --- | --- |
+| 0.99994 | 2.51 | 2.07 | 1.90 | 1.92 |
+| 0.99991 | 2.48 | 1.97 | 1.78 | 1.79 |
+| 0.99981 | 3.22 | 2.36 | 2.06 | 2.09 |
+| 0.99973 | 3.55 | 2.54 | 2.18 | 2.21 |
+| 0.99945 | 4.45 | 3.11 | 2.61 | 2.63 |
+| 0.99915 | 5.44 | 3.81 | 3.14 | 3.15 |
+| 0.99043 | 16.31 | 17.47 | 13.01 | 12.58 |
+
+f_back is 0 everywhere here, because H2+ recombines with electrons before it
+meets H.
+
+**Scored (hiipdr):**
+- **As predicted:**
+  1. the build;
+  2. the start-up values;
+  3. identity;
+  4. the new columns at the sampled cells, to the print;
+  6. the projection on the current populations (1.78-3.14x and 13.0x
+     against 1.8-3.1x and 13.0x);
+  7. the trial projection, which lies at the current one;
+  8. photodetachment 1.037-1.101 against 1.02-1.10. Its top is 0.1% above
+     the range.
+- **Partly missed:**
+  - 5. col 33/col 31 is inside 0.1-1.0, but at its top. The trial attachment
+    rises 1-11% where a fall was predicted.
+  - 8. n(H-)'s 0.946 is just below the predicted 0.95-1.03.
+- **Cost.** The last level-model call is in run.log. Compared with
+  hii-41h's, which ran two days earlier, only the machine's variance would
+  show.
+
 ### Status
-Part 2: the queue (smoke-D, hii-41i, pn-61i).
+Part 2: pn-61i running (started 15:01).
