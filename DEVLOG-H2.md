@@ -66,7 +66,7 @@ DEVLOG.md and arrives here by merge.
 | H-055 | **Production's D-495 to D-497 merged in (the user: "merge recomb-chianti into production and The h2 worktree, update best model pages and documentation").** Merge 3f47264 of production c6e4818 (which merged recomb-chianti ecd81b8), with no conflict; the branch again differs from production only in DEVLOG-H2.md. One source change alters what a run computes. D-497: every stage's total recombination coefficient comes from CHIANTI 10.1's fits (Badnell RR and DR for most ions), through recomb_mod (readRecombData, recombAlpha) and data/recombination_chianti10.1.dat. radRecFit, dielectronic, the oxygen DR fallback (L-66, closed) and frontLines' V&F copy are gone. Through the chemistry's linked recombination (D-358), C+ + e- is Badnell's low-T DR: neutral C rises x2.5 behind the fronts. The level model's inputs (C and C+ colliders, e-) move with it. Production's A/B: hiipdr [S IV] 3.18 -> 1.11 of Cloudy; pn150k [C I] 609/370 0.46 -> 1.17; H2 lines -1.6 to +1.0%. Build check: four flavours, PREFIX=~/.local/mocassin_h2, then h2Test, h2Slab and qhTest, all rc 0 (runs/h055). The data file is installed into this prefix (md5 580275ea). pytest 109, sphinx rc 0, fortref only unpushed | Done | 2026-11-28 |
 | H-056 | **Production's D-497 documentation and Part 4 record merged in (the user: "merge production into h2-model again so it gets the docs and the DEVLOG").** Merge 50d4673 of production 2b38d29, with no conflict; the branch again differs from production only in DEVLOG-H2.md. The four commits (9a889a9, 12a8b71, f22bfe0, 2b38d29) change no source, Makefile, data, dataPDR or tools file, so nothing a run computes moves and no rebuild is needed. They bring the docs benchmarks on hii-41e, pn-61e and the Lexington D-497 runs, two number corrections, and DEVLOG D-497's Part 4. Docs: pytest 109 passed, sphinx rc 0, fortref check only fortref.unpushed. Nothing pushed. | Done | 2026-11-28 |
 | H-057 | **The ionized-zone H2 excess on the D-497 runs, and the way back into H-021's plan (the user: "lets go back to work on H2 excess in the ionized zone").** Measured on production's best runs hii-41e and pn-61e (h2-model's code is production's since H-055), with copies of D-495's scripts (runs/h057/ana). Radial medians, MOCASSIN over Cloudy: H2/nH 3.5-16x in hiipdr's ionized gas and 50x in its last bin before the front (D-495: 3.5-16x, 54x); 12-30x in pn150k's, 72x in its innermost bin and 137-147x at the front (D-495: 14-30x, 76x, 153-161x). D-497's recombination data moved it by at most 15%. Budgets at the same sampled cells: Cloudy destroys H2 12-49x (hii) and 20-62x (pn) faster per molecule, 95-99% of it by e- + H2* -> H + H-. MOCASSIN forms 0.20-0.34x and 0.37-0.42x of Cloudy's H2. The formation ratio times the destruction ratio reproduces the H2 ratio within 4%. D-495's attribution stands. In pn150k's transition zone (x(H+) 0.034) Cloudy makes 93% of its H2 by H + H- -> H2* + e-, and MOCASSIN makes 81% of its own by H + H2+ into ground H2; neither route exists in the other code. So H-021 steps 1-3 (H- in local balance, formation into levels, attachment out of them by detailed balance) are needed together. **Plan approved (stage A, measure only; the user chose stage A first, current literature, reruns of hii-41e and pn-61e).** New module hminus_mod, called by the level model's solveCell in the calls on the finished model only. It computes H- in local balance on the cell's own field, e- + H2(v,J) <-> H + H- level by level and a trial population solve, and writes output/h2Hminus.out. Nothing feeds back, so every other output must stay byte-identical. Data: photodetachment from Doughty, Fraser & McEachran 1966, Cloudy's table (McLaughlin et al. 2017 could not be obtained), and radiative attachment from it by detailed balance. Launay et al. 1991 by level, scaled to the measured total of Kreckel et al. 2010 (2.19x Launay's at 300 K, 1.30x at 1e4 K). Stenrup et al. 2009 for H- + H+; Barklem & Amarsi 2024 for electron detachment, 17-19x below the Janev fit Cloudy uses; Glover & Abel 2008 k15/k16/k28; UMIST for the metal ions. Levels above the H + H- energy (120 of 302) take the threshold value, and the exact reverse is written beside it (capped/exact 0.84-0.93 in the ionized gas). Predicted, among others: identity of every old output; the attachment per H2 at the sampled cells fixed in advance (hiipdr 4.0e-7..4.2e-8, pn150k 2.6e-6..7.0e-7 s-1); projected stage-B ionized-gas H2 1.8-9x Cloudy's (hiipdr) and 2-4x (pn150k). **Measured (hii-41h, pn-61h; every old output byte-identical, the attachment columns as predicted):** n(H-) within 25% of Cloudy's; photodetachment 0.94-1.48x (hii) and 1.26-2.37x (pn) Cloudy's, not attributed. The projected stage-B ionized-gas H2 is 2.0-3.9x Cloudy's in hiipdr and 3.6-9.4x in pn150k (6.5-12.7x with the trial populations); pn150k's prediction is missed. The level-resolved attachment is a fiftieth of Cloudy's lumped rate, and the H- route adds formation. In the transition zone the H- route adds more H2 than it removes (pn150k x(H+) 0.034: 1.5x -> 5.6x Cloudy's). The diagnostic costs +5-16% of the final level-model call and +0.8-2.5% of the run. Stage B is the user's decision | Measured | 2026-11-30 |
-| H-058 | **McLaughlin et al. 2017's H- photodetachment cross-section, obtained (the user sent the paper and pointed at the authors' database: "Attached is the McLaughlin et al. 2017 paper").** The archived database page (web.archive.org, 2016-05-15) predates the paper and holds no H- data; the journal's supplementary data (iopscience.iop.org/article/10.1088/1361-6455/aa6c1f/data) is reachable from this machine and gives both tables: h-pdcross_final (35909 points, 0.7543 eV - 100 keV, Mb; md5 3777ec3c) and h-rarate_final (radiative attachment, 20 K - 1e8 K; md5 47a3bcb6), kept in runs/h058/src. One stray point (a second 1000 eV line after 1090 eV, a copy of the first) breaks the order and is the only defect. Against Doughty 1966 (H-057's table): within 0.3-5% at 0.8-8 eV, 1.5-1.8x at 12-15 eV (the n = 2 resonances, 199 Mb peak at 10.93 eV), 0.73x at 24 eV, and nonzero above Doughty's 24.8 eV end. Detailed balance on its nodes gives the authors' attachment rates within 2.2% (20 K) to 2.6% (1e5 K). On MOCASSIN's bins, averaged per bin, the photodetachment rate of a 40 kK blackbody rises 11-12% and of a 150 kK one 22-32%; point values would hit or miss the narrow resonances (bin 350 of pn150k: 6.4 Mb at its centre, 13.9 Mb averaged). The swap is being planned | Planning | 2026-11-30 |
+| H-058 | **McLaughlin et al. 2017's H- photodetachment cross-section, obtained (the user sent the paper and pointed at the authors' database: "Attached is the McLaughlin et al. 2017 paper").** The archived database page (web.archive.org, 2016-05-15) predates the paper and holds no H- data; the journal's supplementary data (iopscience.iop.org/article/10.1088/1361-6455/aa6c1f/data) is reachable from this machine and gives both tables: h-pdcross_final (35909 points, 0.7543 eV - 100 keV, Mb; md5 3777ec3c) and h-rarate_final (radiative attachment, 20 K - 1e8 K; md5 47a3bcb6), kept in runs/h058/src. One stray point (a second 1000 eV line after 1090 eV, a copy of the first) breaks the order and is the only defect. Against Doughty 1966 (H-057's table): within 0.3-5% at 0.8-8 eV, 1.5-1.8x at 12-15 eV (the n = 2 resonances, 199 Mb peak at 10.93 eV), 0.73x at 24 eV, and nonzero above Doughty's 24.8 eV end. Detailed balance on its nodes gives the authors' attachment rates within 2.2% (20 K) to 2.6% (1e5 K). On MOCASSIN's bins, averaged per bin, the photodetachment rate of a 40 kK blackbody rises 11-12% and of a 150 kK one 22-32%; point values would hit or miss the narrow resonances (bin 350 of pn150k: 6.4 Mb at its centre, 13.9 Mb averaged). **Plan approved.** hminus_mod reads a table of any length (photon energy in eV, sigma in Mb). Sigma is linear between the points, the photodetachment sum takes sigma averaged over each frequency bin (pdInt, pdLocate), and the Milne integral is taken by trapezoids on the table's points; splineNat goes. The electron affinity is put in MOCASSIN's Rydberg unit (hcRyd is 109739.48 cm-1, not R_inf: a 2e-5 mix inherited from H-057, 0.17% of the attachment at 100 K). The new tools/h058_hminus_mclaughlin.py writes dataPDR/h2/hminus_photodetach.dat (md5 415004db, 35921 lines) from the supplementary file, and README, notices and docs follow. Measured by seeded 21^3 smoke pairs (hii-41e's input against H-057's smoke-B; pn-61e's input, old and new binary), with no full reruns. Predicted: every old output byte-identical, and in h2Hminus.out only the sigma-dependent columns move. Start-up values: sigma(1.46 eV) 3.950562e-17; attachment 1.018330e-16, 8.403714e-16, 3.135620e-15 at 1e2, 1e3, 1e4 K. Photodetachment new/old 1.08-1.14 (hii) and 1.15-1.35 (pn) in the ionized gas; attachment 1.013-1.035 at 5-15 kK; n(H-) 0.88-0.99 | Planning | 2026-11-30 |
 
 ---
 
@@ -6856,6 +6856,81 @@ authors' database site in the Web Archive (snapshot of 2016-05-15).
   hiipdr, 1.26-2.37x pn150k) are field differences. After the swap, those
   ratios carry the cross-section's +10-30% as well.
 
+### Plan and predictions (2026-11-30)
+Plan approved (the plan file: ~/.claude/plans/iridescent-stirring-pie.md).
+
+**The code (hminus_mod only; pdr_mod's calls do not change):**
+- **hmRead reads a table of any length:** photon energy [eV] and sigma
+  [Mb], counted, then read. It stops if:
+  - the table has fewer than two points;
+  - an energy does not increase;
+  - the first point is at or below the electron affinity;
+  - a sigma is negative.
+- **sigma is linear between the points and zero outside them.** cPd holds
+  its running integral, so pdInt integrates it exactly between any two
+  energies.
+- **hmPhotoRate takes sigma averaged over each bin.** A bin's edges are the
+  midpoints to its neighbours, and the end bins mirror theirs, which gives
+  widFlx's widths. The sum is otherwise D-358's: J per bin times sigma over
+  h nu.
+- **The Milne integral** is taken by trapezoids on the table's own points,
+  in photon energy. A point 600 kT above the threshold ends the sum.
+- splineNat is removed; pdInt and pdLocate are added (16 -> 17 units).
+- **The electron affinity in MOCASSIN's Rydberg.** eaRyd was eaWN/R_inf,
+  but MOCASSIN's energies are in hcRyd = 2.1799153e-11 erg, which is
+  109739.48 cm-1. That placed the threshold at 0.754209 eV instead of
+  0.754195 eV. H-057 had the same mix. The new definition is
+  eaWN*hP*cL/hcRyd, and it moves the attachment by 0.17% at 100 K and
+  0.002% at 1e4 K.
+
+**The data.** tools/h058_hminus_mclaughlin.py writes
+dataPDR/h2/hminus_photodetach.dat from JPBaa6c1fSuppdata1.dat. The output
+is our header, the published header, then the published lines without the
+repeated 1000 eV point: 35921 lines, 1903810 bytes, md5
+415004db9b180dd88806f9b777e3fe51. Its --check replicates hmRead. Both the
+md5 and the --check values were obtained in planning by running the tool's
+text from the plan.
+
+**Redistribution** follows the precedent of González-Lezana 2026 and
+Visser 2009: published tables, with attribution. A new THIRD_PARTY_NOTICES
+row and dataPDR/h2/README.md give the source and the command.
+
+**The measurement.** Seeded 21^3 smoke pairs, all at np 14:
+- smoke-C (hii-41e's input, the new binary) against H-057's smoke-B;
+- pn-smoke-B and pn-smoke-C (pn-61e's input at 21^3, 2e7 packets,
+  5 iterations), with the old and the new binary.
+
+No full reruns: hii-41 and pn-61 take 5.4 h and 22.4 h, and rerun with the
+next change that needs them.
+
+**Predictions:**
+1. **Build.** The four flavours and h2Test, h2Slab and qhTest give rc 0.
+   There is no warning in hminus_mod, and the snapshot goes from 16 to 17 in
+   three lines.
+2. **Start-up:**
+   - McLaughlin, 35908 points, 0.7543 eV to 1e5 eV;
+   - sigma(1.46 eV) = 3.950562e-17 (Doughty: 3.924621e-17);
+   - radiative attachment 1.018330e-16, 8.403714e-16 and 3.135620e-15 at
+     1e2, 1e3 and 1e4 K (Doughty: 1.120777e-16, 8.316437e-16,
+     3.062204e-15);
+   - the Launay, Kreckel and Stenrup values as in H-057.
+3. **Identity.** Every old output is byte-identical in both pairs, and
+   summary.out differs only in its clock lines.
+   - In h2Hminus.out, columns 1-5, 8, 10-16, 18, 21, 23, 25 and 26 are
+     identical.
+   - Columns 6, 7, 9, 17, 19, 20, 22, 24 and 27-29 change.
+   - Column 7 equals the replica's alpha(T) within 1e-6 relative.
+4. **Photodetachment, new over old:**
+   - smoke-C: 1.08-1.14 at x(H+) > 0.9 and 1.00-1.11 at x(H+) < 0.1;
+   - pn-smoke: 1.15-1.35 and 1.00-1.22.
+5. **Radiative attachment, new over old:** 1.013-1.035 at 5-15 kK (1.024
+   at 1e4 K), 0.909 at 100 K and 1.010 at 1e3 K. These come from replicas
+   of both algorithms; the old replica reproduces H-057's start-up values
+   to all printed digits.
+6. **n(H-), new over old,** in the ionized gas: 0.92-0.99 (smoke-C) and
+   0.88-0.99 (pn-smoke).
+7. **Cost.** hmRead adds under 1 s, and the final level-model call stays
+   within 5% of the old binary's.
+
 ### Status
-Planning: the swap is a change to hminus_mod's reader, its rate sum and its
-Milne integral, and to the data file. It is planned in plan mode.
+Planning: Part 1 (the code-executor) next.
