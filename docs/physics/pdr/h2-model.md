@@ -446,7 +446,7 @@ $$ (eq:hm-da)
 
   with $g_{vJ}=(2J+1)(2I+1)$, $D_0$ the dissociation energy of $X$ and $E_A=6082.99$ cm$^{-1}$. 120 of the 302 levels lie above the H + H$^-$ energy, and Launay's rates into them have no threshold even at 10 K, so the exact reverse grows without bound in cold gas. Those levels take the value at the threshold, and the exact reverse (its Boltzmann factor bounded at $e^{50}$, exact above 175 K) is written beside it.
 - **H$^-$ in local balance.** It is formed by radiative attachment and by dissociative attachment. It is destroyed by:
-  - photodetachment on the cell's own field: the cross-section of Doughty, Fraser & McEachran (1966, MNRAS 132, 255) as Cloudy tabulates it (`dataPDR/h2/hminus_photodetach.dat`), summed over the bins like the H$_2$ photoionization of {devlog}`D-358`;
+  - photodetachment on the cell's own field: the cross-section of McLaughlin et al. (2017, J. Phys. B 50, 114001; `dataPDR/h2/hminus_photodetach.dat`, {devlog}`H-058`), linear between its 35 908 points and averaged over each frequency bin, since its resonances near 11 eV are far narrower than a bin, then summed over the bins like the H$_2$ photoionization of {devlog}`D-358`;
   - associative detachment;
   - detachment by H (Janev et al. 1987, as compiled by Glover & Abel 2008, MNRAS 388, 1627);
   - mutual neutralization with H$^+$ (Stenrup, Larson & Elander 2009, Phys. Rev. A 79, 012713);

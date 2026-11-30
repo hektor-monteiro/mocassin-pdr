@@ -13,12 +13,14 @@
 ! (pdr_mod's h2LevelModel, the calls with nSweepMax > 1) and h2Lines_mod
 ! writes it to output/h2Hminus.out; nothing here reaches the chemistry or the
 ! level populations.
+! H-058: the photodetachment cross-section is McLaughlin et al. 2017's in place
+! of Doughty, Fraser & McEachran 1966's.
 !
 ! The processes and their data (dataPDR/h2/README.md):
 !   H- + photon -> H + e-     the cell's own field times the cross-section of
-!                             Doughty, Fraser & McEachran 1966
-!                             (hminus_photodetach.dat), a natural cubic spline
-!                             in the photoelectron energy, as Cloudy's hmiopc
+!                             McLaughlin et al. 2017 (hminus_photodetach.dat),
+!                             linear between its points and averaged over each
+!                             frequency bin (its resonances are far narrower)
 !   H + e- -> H- + photon     the same cross-section by detailed balance
 !                             (Milne), tabulated in T at start-up
 !   H- + H -> H2(v,J) + e-    Launay, Le Dourneuf & Zeippen 1991 by level
@@ -53,17 +55,19 @@ module hminus_mod
     real(dp), parameter :: amu = 1.66053906660e-24_dp    ! [g]
     real(dp), parameter :: hcK = 1.4387769_dp            ! hc/k [cm K]
     real(dp), parameter :: hcRyd = 2.1799153e-11_dp      ! h c Ryd [erg], update_mod's value
+    real(dp), parameter :: eVerg = 1.602176634e-12_dp      ! [erg]
     real(dp), parameter :: eaWN = 6082.99_dp             ! electron affinity of H [cm^-1]
-    real(dp), parameter :: eaRyd = eaWN/109737.31568_dp  ! [Ryd]
+    real(dp), parameter :: eaRyd = eaWN*hP*cL/hcRyd      ! [Ryd], in hcRyd as nuArray (H-058)
     ! masses [u]: H, H-, H2, the proton, the electron
     real(dp), parameter :: mHu = 1.007825_dp, mHmU = 1.008374_dp, mH2u = 2.015650_dp
     real(dp), parameter :: mPu = 1.007276_dp, mEu = 5.48579909e-4_dp
     real(dp) :: massF                                    ! (m_H m_H- / (m_H2 m_e))^1.5
 
-    ! the photodetachment cross-section: photoelectron energy [Ryd], sigma
-    ! [cm^2] and the spline's second derivatives
-    integer, parameter :: nPd = 33
-    real(dp) :: ePd(nPd), sPd(nPd), y2Pd(nPd)
+    ! the photodetachment cross-section (McLaughlin et al. 2017): photon energy
+    ! [Ryd], sigma [cm^2] (linear between the points) and its integral from the
+    ! first point [cm^2 Ryd]
+    integer :: nPd = 0
+    real(dp), allocatable :: ePd(:), sPd(:), cPd(:)
     ! radiative attachment: log10 alpha [cm^3 s^-1] at log10 T = 1, 1.05, .., 5
     integer, parameter :: nRa = 81
     real(dp) :: lRa(nRa)
@@ -86,16 +90,31 @@ contains
       logical, intent(in) :: lgTalk
       character(len=512) :: line
       integer :: lu, ios, v, J, l, n, i, p
-      real(dp) :: e, k7(nLa), s, t, th, xmax, dx, x, f
+      real(dp) :: e, k7(nLa), s, t, th, x, f, fp
 
       massF = ((mHu*mHmU)/(mH2u*mEu))**1.5_dp
       tLa = log10((/10._dp, 30._dp, 100._dp, 300._dp, 1000._dp, 3000._dp, 1.e4_dp/))
 
-      ! (1) the photodetachment cross-section
+      ! (1) the photodetachment cross-section: photon energy [eV] and sigma
+      ! [Mb] per line, '#' lines comments; the points are counted, then read
       open(newunit=lu, file=trim(dir)//'/hminus_photodetach.dat', status='old', action='read', iostat=ios)
       if (ios /= 0) then
          print*, '! hmRead: cannot open ', trim(dir)//'/hminus_photodetach.dat'; stop
       end if
+      n = 0
+      do
+         read(lu, '(a)', iostat=ios) line
+         if (ios /= 0) exit
+         line = adjustl(line)
+         if (len_trim(line) == 0 .or. line(1:1) == '#') cycle
+         n = n + 1
+      end do
+      if (n < 2) then
+         print*, '! hmRead: hminus_photodetach.dat holds ', n, ' points'; stop
+      end if
+      nPd = n
+      allocate(ePd(nPd), sPd(nPd), cPd(nPd))
+      rewind(lu)
       n = 0
       do
          read(lu, '(a)', iostat=ios) line
@@ -111,32 +130,40 @@ contains
       end do
       close(lu)
       if (n /= nPd) then
-         print*, '! hmRead: hminus_photodetach.dat holds ', n, ' points, expected ', nPd; stop
+         print*, '! hmRead: hminus_photodetach.dat changed while it was read'; stop
       end if
+      ePd = ePd*eVerg/hcRyd
+      sPd = sPd*1.e-18_dp
+      if (ePd(1) <= eaRyd) then
+         print*, '! hmRead: hminus_photodetach.dat starts at or below the electron affinity'; stop
+      end if
+      if (minval(sPd) < 0._dp) then
+         print*, '! hmRead: hminus_photodetach.dat has a negative cross-section'; stop
+      end if
+      cPd(1) = 0._dp
       do i = 2, nPd
          if (ePd(i) <= ePd(i-1)) then
             print*, '! hmRead: hminus_photodetach.dat: energies do not increase at point ', i; stop
          end if
+         cPd(i) = cPd(i-1) + 0.5_dp*(sPd(i) + sPd(i-1))*(ePd(i) - ePd(i-1))
       end do
-      sPd = sPd*1.e-17_dp
-      call splineNat(ePd, sPd, y2Pd)
 
       ! (2) radiative attachment from it by detailed balance:
       ! alpha = (1/4) (h^2/(2 pi m_e k T))^1.5 (8 pi/c^2) int sigma nu^2
-      ! exp(-(h nu - E_A)/kT) d nu, in x = (photoelectron energy)/kT
+      ! exp(-(h nu - E_A)/kT) d nu, by trapezoids on the table's points (photon
+      ! energy in Ryd); a point 600 kT above the threshold ends the sum
       do i = 1, nRa
          t = 10._dp**(1._dp + 0.05_dp*dble(i - 1))
          th = kB*t/hcRyd                                  ! kT [Ryd]
-         xmax = min(ePd(nPd)/th, 60._dp)
-         dx = xmax/4000._dp
-         s = 0._dp
-         do p = 0, 4000
-            x = dble(p)*dx
-            f = sigPd(th*x)*(th*x + eaRyd)**2*exp(-x)
-            if (p == 0 .or. p == 4000) f = 0.5_dp*f
-            s = s + f
+         s = 0._dp; fp = 0._dp
+         do p = 1, nPd
+            x = (ePd(p) - eaRyd)/th
+            f = 0._dp
+            if (x < 600._dp) f = sPd(p)*ePd(p)**2*exp(-x)
+            if (p > 1) s = s + 0.5_dp*(f + fp)*(ePd(p) - ePd(p-1))
+            fp = f
+            if (x >= 600._dp) exit
          end do
-         s = s*dx*th
          lRa(i) = log10(max(0.25_dp*(hP*hP/(2._dp*pi*mE*kB*t))**1.5_dp*(8._dp*pi/cL**2)*(hcRyd/hP)**3*s, &
               & 1.e-300_dp))
       end do
@@ -182,8 +209,10 @@ contains
 
       if (lgTalk) then
          print '(a,i4,a,i4,a)', " ! hmRead (H-057): Launay et al. 1991 for ", n, " of the ", h2NX, " X levels"
+         print '(a,i6,a,2es13.6,a)', " ! hmRead (H-058): McLaughlin et al. 2017 photodetachment, ", nPd, &
+              & " points at ", ePd(1)*hcRyd/eVerg, ePd(nPd)*hcRyd/eVerg, " eV"
          print '(a,es13.6)', " ! hmRead: H- photodetachment cross-section at 1.46 eV [cm2] ", &
-              & sigPd(1.46_dp/13.605693_dp - eaRyd)
+              & sigPd(1.46_dp*eVerg/hcRyd)
          print '(a,3es13.6)', " ! hmRead: radiative attachment at 1e2, 1e3, 1e4 K [cm3 s-1] ", &
               & hmRA(1.e2_dp), hmRA(1.e3_dp), hmRA(1.e4_dp)
          print '(a,4es13.6)', " ! hmRead: H- + H -> H2 + e- at 300 K and 1e4 K, Kreckel; Launay's sum [cm3 s-1] ", &
@@ -192,36 +221,34 @@ contains
       end if
     end subroutine hmRead
 
-    ! natural cubic spline: the second derivatives y2 of y(x) (Numerical
-    ! Recipes' spline with both end derivatives free, as Cloudy calls it)
-    subroutine splineNat(x, y, y2)
-      real(dp), intent(in) :: x(:), y(:)
-      real(dp), intent(out) :: y2(:)
-      real(dp) :: u(size(x)), sig, p
-      integer :: i, n
-      n = size(x)
-      y2(1) = 0._dp; u(1) = 0._dp
-      do i = 2, n - 1
-         sig = (x(i) - x(i-1))/(x(i+1) - x(i-1))
-         p = sig*y2(i-1) + 2._dp
-         y2(i) = (sig - 1._dp)/p
-         u(i) = (6._dp*((y(i+1) - y(i))/(x(i+1) - x(i)) - (y(i) - y(i-1))/(x(i) - x(i-1)))/(x(i+1) - x(i-1)) &
-              & - sig*u(i-1))/p
-      end do
-      y2(n) = 0._dp
-      do i = n - 1, 1, -1
-         y2(i) = y2(i)*y2(i+1) + u(i)
-      end do
-    end subroutine splineNat
-
-    ! the photodetachment cross-section [cm^2] at photoelectron energy e
-    ! [Ryd]; zero outside the table, and never negative
+    ! the photodetachment cross-section [cm^2] at photon energy e [Ryd]:
+    ! linear between the table's points, zero outside them
     real(dp) function sigPd(e)
       real(dp), intent(in) :: e
-      integer :: lo, hi, m
-      real(dp) :: h, a, b
+      integer :: lo
       sigPd = 0._dp
-      if (e <= ePd(1) .or. e >= ePd(nPd)) return
+      if (e < ePd(1) .or. e > ePd(nPd)) return
+      lo = pdLocate(e)
+      sigPd = sPd(lo) + (sPd(lo+1) - sPd(lo))*(e - ePd(lo))/(ePd(lo+1) - ePd(lo))
+    end function sigPd
+
+    ! the integral of sigma [cm^2 Ryd] from the table's first point to e
+    ! [Ryd], exact for the linear table; e is held within the table
+    real(dp) function pdInt(e)
+      real(dp), intent(in) :: e
+      real(dp) :: x, d
+      integer :: lo
+      x = min(max(e, ePd(1)), ePd(nPd))
+      lo = pdLocate(x)
+      d = x - ePd(lo)
+      pdInt = cPd(lo) + sPd(lo)*d + 0.5_dp*(sPd(lo+1) - sPd(lo))/(ePd(lo+1) - ePd(lo))*d*d
+    end function pdInt
+
+    ! the table interval of e: ePd(lo) <= e < ePd(lo+1), and lo = nPd - 1 at
+    ! the last point; e within the table
+    integer function pdLocate(e)
+      real(dp), intent(in) :: e
+      integer :: lo, hi, m
       lo = 1; hi = nPd
       do while (hi - lo > 1)
          m = (hi + lo)/2
@@ -231,24 +258,33 @@ contains
             lo = m
          end if
       end do
-      h = ePd(hi) - ePd(lo)
-      a = (ePd(hi) - e)/h; b = (e - ePd(lo))/h
-      sigPd = a*sPd(lo) + b*sPd(hi) + ((a**3 - a)*y2Pd(lo) + (b**3 - b)*y2Pd(hi))*h*h/6._dp
-      sigPd = max(sigPd, 0._dp)
-    end function sigPd
+      pdLocate = lo
+    end function pdLocate
 
     ! the photodetachment rate [s^-1] on a cell's field: J per bin over the
-    ! photon energy, the sum ionBalance takes for H2's photoionization (D-358)
+    ! photon energy, the sum ionBalance takes for H2's photoionization (D-358),
+    ! with sigma averaged over each bin. A bin's edges are the midpoints to its
+    ! neighbours, and the end bins mirror theirs, so its width is widFlx's.
     real(dp) function hmPhotoRate(js, jd, nu, lgDbg)
       real, intent(in) :: js(:), jd(:), nu(:)
       logical, intent(in) :: lgDbg
-      real(dp) :: e, sg
-      integer :: i
+      real(dp) :: lo, hi, sg
+      integer :: i, n
       hmPhotoRate = 0._dp
-      do i = 1, size(nu)
-         e = dble(nu(i)) - eaRyd
-         if (e <= 0._dp .or. e >= ePd(nPd)) cycle
-         sg = sigPd(e)
+      n = size(nu)
+      do i = 1, n
+         if (i > 1) then
+            lo = 0.5_dp*(dble(nu(i-1)) + dble(nu(i)))
+         else
+            lo = dble(nu(1)) - 0.5_dp*(dble(nu(2)) - dble(nu(1)))
+         end if
+         if (i < n) then
+            hi = 0.5_dp*(dble(nu(i)) + dble(nu(i+1)))
+         else
+            hi = dble(nu(n)) + 0.5_dp*(dble(nu(n)) - dble(nu(n-1)))
+         end if
+         if (hi <= lo .or. hi <= ePd(1) .or. lo >= ePd(nPd)) cycle
+         sg = (pdInt(hi) - pdInt(lo))/(hi - lo)
          if (js(i) > 0.) hmPhotoRate = hmPhotoRate + dble(js(i))*sg/(hcRyd*dble(nu(i)))
          if (lgDbg .and. jd(i) > 0.) hmPhotoRate = hmPhotoRate + dble(jd(i))*sg/(hcRyd*dble(nu(i)))
       end do
