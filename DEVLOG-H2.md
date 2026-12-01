@@ -7577,5 +7577,32 @@ files in memory during planning:
    5%.
 8. **Cost:** each level-model call +0-10%, the run +0-5%.
 
+### Part 1: the code (2026-12-01)
+The code-executor applied the 35 EDIT blocks and the other steps in f734f37:
+- **Line counts:** hminus_mod 633, pdr_mod 6508, common_mod 1703,
+  h2Lines_mod 211, odes 204, rates_reduced.d 334, tool 275.
+- **rates_h2_levels.d:** md5 0e68891e, 180 lines, and the diff is only the
+  six lines. --check: H+ H2 H2+ H by level for 302 of 302.
+- **Build:** the four flavours and three tests give rc 0. mocassin.3d.H060
+  is e7dbbe6e and mocassin.plain.H060 c7e54780. The same 20 MPI warnings,
+  none in the new code.
+- **Docs:** goldens 5262-6184, 6188-6197 and 6131-6182; snapshot 19 -> 22;
+  pytest 109.
+
+**Docs blocker, fixed by a follow-up commit (main session, docs only).**
+The strict sphinx build failed on limitation 18 of path-limitations.md.
+- It quoted the old `call h2Solve(...phi...)` line (fortref.text), and its
+  prose still said the solve had no sink.
+- The plan had missed this item.
+- The item is rewritten: the formation flux is tied to Solomon plus the
+  attachment and charge-transfer sinks, and cosmic rays and ion-molecule
+  destruction remain outside it.
+
+After that, sphinx gives rc 0 and fortref reports only unpushed.
+
+**Review (main session):** the network rows, the ODE terms, the structure
+search, the chemistry hook, the allocation, the r1Sum slices and the new
+solve are as planned.
+
 ### Status
-Planning: Part 1 (the code-executor) next.
+Part 2: smoke-E (queue1).
