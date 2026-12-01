@@ -7475,7 +7475,30 @@ H-059's projections:
 The transition-zone change is a divergence to report: Cloudy's lumped
 attachment from H2* is 50x the level-resolved rate.
 
+### The design decision (2026-12-01)
+- **How the level model reaches the chemistry now:**
+  - the Solomon rate;
+  - the grain formation (network row 328, H + H -> H2 on grains);
+  - D-492's applyH2LevelRates, which sets a network row's coefficient per
+    cell to the population-weighted mean of per-level coefficients
+    (rates_h2_levels.d; types fit and red).
+
+  D-395 added a reaction (332) by appending it to rates_reduced.d and
+  writing its terms into the generated odes_reduced.c.
+- **The two designs the user was offered:**
+  1. **effective network rows,** with H- in local balance in hminus_mod;
+  2. **H- as a new network species** with about ten reactions, which changes
+     the species count, the outputs, warm starts and charge balance.
+
+  The user chose the first: "Effective rows, H- in hminus_mod".
+- **What it means.** hminus_mod owns H-, and the network reads rates from
+  it, as with D-492 and D-358. Two rows are appended:
+  - the attachment net of the H- that returns (H2 + e- -> 2H + e-);
+  - the H- + H formation (H + H + e- -> H2 + e-).
+
+  Their per-cell coefficients come from the level model, one iteration
+  lagged. H+ + H2(v) goes through D-492's per-level coefficient of row 154.
+  The level model's real solve takes H-059's trial ingredients.
+
 ### Status
-Planning: how the level model already hands values to the chemistry (the
-Solomon rate, the grain formation, D-492's coefficients by level), and where
-H- formation, the attachment and the charge transfer enter.
+Planning: the level model's real solve and the chemistry driver.
