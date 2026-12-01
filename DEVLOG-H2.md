@@ -7604,5 +7604,40 @@ After that, sphinx gives rc 0 and fortref reports only unpushed.
 search, the chemistry hook, the allocation, the r1Sum slices and the new
 solve are as planned.
 
+### Part 2-3: smoke-E, smoke-F (2026-12-01)
+**smoke-E** (hii 21^3, 5 iterations, 15:04-15:08, rc 0), against H-059's
+smoke-D (runs/h060/ana/hm060.py, hm060_smoke.json).
+- **initPDR** differs only in the reaction count (332 -> 334) and the new line
+  "the H- route's rows ... 333 334".
+- **[D220]** is 0.0000 with 0 cells off.
+- **Columns:** col 27 = col 21 and col 33 = col 31 exactly.
+- **"balance not reached":** 14, as in smoke-D.
+- **n(H2) new/old by x(H+):** > 0.9 0.57-0.81 (median 0.61); 0.1-0.9
+  0.79-3.83; 0.01-0.1 1.81-5.88; < 0.01 0.996-1.077 (median 1.000).
+- **The network's rows over the level model's values** (333/n(H2) col 22,
+  334/col 17 col 20, 154/n(H2) col 31):
+  - ionized cells: 1.002-1.004, 0.93-1.001, 1.003-1.005;
+  - x(H+) 0.6: 1.08, 0.54;
+  - neutral cells: 0.51-2.6, 0.01-3.1, 0.5-2.1.
+
+  The plan's 10% check failed there.
+
+**Revision 1 (approved).** The hypothesis was lag. The chemistry runs on the
+previous call's coefficients, built on the densities before that, while
+hmCell writes on the final call. With only two PDR iterations, the PDR's
+densities still move. The test was **smoke-F**, smoke-E's input with
+maxIterateMC 10 (15:38-15:47, rc 0).
+- **The rows' ratios:**
+  - ionized cells: 0.9999-1.0001, 0.996-1.002, 0.9998-1.0001;
+  - x(H+) 0.39: 1.0003, 1.0008, 0.9993;
+  - neutral cells: 0.92-1.05, 0.71-1.05, 0.92-1.03.
+- **The median |ratio - 1| at x(H+) < 0.6,** smoke-E -> smoke-F: 0.449 ->
+  0.021 (333), 0.298 -> 0.027 (334), 0.374 -> 0.017 (154). That is more than
+  tenfold. The ionized cells are within 0.4%.
+
+**Lag confirmed. The pass criterion (a threefold fall, ionized cells within
+2%) is met.** Row 334's two deepest cells (0.82, 0.71) carry n_e, which moves
+most there.
+
 ### Status
-Part 2: smoke-E (queue1).
+Part 2: hii-41j and pn-61j (queue2).
