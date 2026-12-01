@@ -20,6 +20,8 @@ Changed here, as recorded in `source/pdr/UPSTREAM.md`:
   with the coefficient Cloudy's `mole_co_umisthack.dat` attributes to Janev et al. 1987;
 - `rates_reduced.d`: reactions 94 and 95, C⁺ + OH, at the quantum statistical rate of Dagdigian 2019
   (J. Chem. Phys. 151, 054306), fitted and split 0.80/0.20 (DEVLOG D-489);
+- `rates_reduced.d`: reactions 333, H₂ + e⁻ → H + H⁻, and 334, H⁻ + H → H₂ + e⁻, appended
+  with coefficient 0: the level model's H⁻ route, set per cell in the 3D build (DEVLOG-H2 H-060);
 - `species_reduced.d`: the H₂⁺ and CH₅⁺ entries (lines 4 and 6) exchanged so that the
   species order matches the generated `odes_reduced.c` (DEVLOG D-357).
 
@@ -37,8 +39,8 @@ marked in the files.
 
 ## Reactions of H₂ by level (`rates_h2_levels.d`)
 
-Rate coefficients of five reactions of H₂ for each rovibrational level of X, read by the 3D build only (DEVLOG D-492;
-the docs, "Reactions of H₂ by level"). The file's header gives the format. Its 150 lines cover:
+Rate coefficients of six reactions of H₂ for each rovibrational level of X, read by the 3D build only (DEVLOG D-492;
+the docs, "Reactions of H₂ by level"). The file's header gives the format. Its 151 lines cover:
 
 - **C⁺ + H₂ → CH⁺ + H, every level.** Per-level totals of the statistical quantum state-to-state coefficients of
   González-Lezana et al. 2026 (Phys. Chem. Chem. Phys. 28, 4065). The tables are those of the supplementary
@@ -55,6 +57,8 @@ the docs, "Reactions of H₂ by level"). The file's header gives the format. Its
 - **OH + H₂ → H₂O + H, v ≥ 1.** The H₂(v = 1) coefficient of Agúndez et al. 2010 (ApJ 713, 662, Table 1).
 - **C + H₂ → CH + H and CH + H₂ → CH₂ + H, v ≥ 1.** No data: the network row's own coefficient, with its threshold
   lowered by the level energy (lines of type `red`).
+- **H⁺ + H₂ → H₂⁺ + H, every level** (type `cx`, DEVLOG-H2 H-060): by v from `h2/hplus_h2_cx.dat` (Savin et al.
+  2004 for v = 0; Janev, Reiter & Samm 2003 for v ≥ 1), which hminus_mod reads.
 
 Levels and reactions with no line keep the network's coefficient. The file is written by
 `tools/d492_h2_level_rates.py` and must not be edited by hand. The supplement is not distributed here; to
@@ -64,7 +68,7 @@ regenerate the file:
     LC_ALL=C python -I tools/d492_h2_level_rates.py CP-028-D5CP04254B-s001.pdf --check
 
 The tool needs numpy and `pdftotext` (poppler). The PDF used has md5 `ddf691392d1bd61c2c837f0b8ddb0d8d`, and the
-file written from it has md5 `bf73fa6b784c180a3df7ccacb37c46be`. Cite González-Lezana et al. 2026,
+file written from it has md5 `0e68891ebb89e738ae3e13ef263d2cf5`. Cite González-Lezana et al. 2026,
 Veselinova et al. 2021 and Agúndez et al. 2010.
 
 ## CO shielding functions (`co_shield_visser2009.d`)

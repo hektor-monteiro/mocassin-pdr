@@ -118,6 +118,12 @@ Files are under `source/`; links resolve against the commit the site was built f
 * - their data and rate coefficients
   - `hmRead`
   - {src}`hminus_mod.f90::hminus_mod/hmRead`
+* - each level's H$^-$ route and H$^+$ + H$_2$ coefficients ({devlog}`H-060`)
+  - `hmLevels`
+  - {src}`hminus_mod.f90::hminus_mod/hmLevels`
+* - H$^-$ in local balance
+  - `hmBalance`
+  - {src}`hminus_mod.f90::hminus_mod/hmBalance`
 * - $X$ levels, $A$ values, collision tables
   - `h2ReadX`
   - {src}`h2_mod.f90::h2ReadX`

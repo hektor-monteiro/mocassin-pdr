@@ -17,6 +17,14 @@
 ! of Doughty, Fraser & McEachran 1966's.
 ! H-059: H+ + H2(v,J) -> H2+ + H by level, and the levels H2+ + H forms into,
 ! in the same diagnostic.
+! H-060: handed to the model. hmLevels gives the level model each level's
+! attachment, H- + H and H+ + H2 coefficients and the levels H- + H and
+! H2+ + H form into, and hmBalance gives H- in local balance; the level model's
+! own solution takes the sinks and the formation (pdr_mod's solveCell), and the
+! chemistry takes the attachment net of the H- that returns and the H- + H
+! formation through two rows (H2 + e- -> H + H-, H- + H -> H2 + e-) and
+! H+ + H2 by level through row 154 (applyH2LevelRates). hmCell writes all of it
+! on the finished model.
 !
 ! The processes and their data (dataPDR/h2/README.md):
 !   H- + photon -> H + e-     the cell's own field times the cross-section of
@@ -47,7 +55,7 @@
 ! 10 K - 1e4 K where it states none.
 !===============================================================================
 module hminus_mod
-    use h2_mod, only : h2NX, h2E, h2G, h2Level, h2DissX, h2NColl, h2Solve, h2V
+    use h2_mod, only : h2NX, h2E, h2G, h2Level, h2DissX, h2V
     implicit none
     private
 
@@ -89,7 +97,7 @@ module hminus_mod
     real(dp) :: dtCx = 0._dp
     real(dp), allocatable :: tCx(:), lCx(:,:), pCx(:,:)      ! (T), (v, T), (v', T)
 
-    public :: hmRead, hmPhotoRate, hmCell
+    public :: hmRead, hmPhotoRate, hmCell, hmLevels, hmBalance, hmCxLevels, hmRA
 
 contains
 
@@ -507,97 +515,119 @@ contains
       p(0:nCxB-1) = p(0:nCxB-1)/sum(p(0:nCxB-1))
     end subroutine cxShares
 
-    !---------------------------------------------------------------------------
-    ! One cell. Densities [cm^-3]: ne, nH0 (H), nHp (H+), nH2, nHep (He+), nMet
-    ! (C+ + O+ + Mg+), nH2p (H2+); kH2p the network's H + H2+ -> H2 + H+ and
-    ! kCxN its H+ + H2 -> H2+ + H [cm^3 s^-1]; fGr the H2 formed on grains
-    ! [cm^-3 s^-1]; gPd the photodetachment rate [s^-1]; pops, dens, eta,
-    ! beta, phi the cell's solution and its inputs (solveCell). out:
-    ! output/h2Hminus.out's columns (h2Lines_mod writes their names). The
-    ! trial solve is not kept.
-    !---------------------------------------------------------------------------
-    subroutine hmCell(T, ne, nH0, nHp, nH2, nHep, nMet, nH2p, kH2p, kCxN, fGr, gPd, pops, dens, eta, beta, phi, out)
-      real(dp), intent(in) :: T, ne, nH0, nHp, nH2, nHep, nMet, nH2p, kH2p, kCxN, fGr, gPd
-      real(dp), intent(in) :: pops(:), dens(h2NColl), eta(:), beta(:), phi(:)
-      real(dp), intent(out) :: out(hmNOut)
-      real(dp) :: kad(h2NX), kda(h2NX), kdx(h2NX), phiT(h2NX), popT(h2NX), kdT(h2NX), sink(h2NX), kcx(h2NX)
-      real(dp) :: d(8), kAt, dTot, fRA, fDA, nHm, fAD, daG, daX, rAD, fH2p, wTot, dE
-      real(dp) :: kvT(0:nCxV-1), pv(0:nCxB-1), cxL, cx4
-      integer :: l, l0, l1, iv
+    ! H-060: H+ + H2(v,J) -> H2+ + H [cm^3 s^-1] out of each level at T, by
+    ! the level's v (applyH2LevelRates and hmLevels)
+    subroutine hmCxLevels(T, k)
+      real(dp), intent(in) :: T
+      real(dp), intent(out) :: k(:)
+      real(dp) :: kvT(0:nCxV-1)
+      integer :: l
+      call cxRates(T, kvT)
+      do l = 1, h2NX
+         k(l) = kvT(h2V(l))
+      end do
+    end subroutine hmCxLevels
 
-      ! H- + H -> H2(v,J) + e-: Launay's spread over the levels, Kreckel's total
+    ! H-060: each level's coefficients at T [cm^3 s^-1]: kad, H- + H into the
+    ! level (Launay's spread, Kreckel's total kAt); kda, e- + H2 out of it by
+    ! detailed balance, a level above the H + H- energy at the value at that
+    ! energy; kcx, H+ + H2 out of it; and the distributions, each summing to 1,
+    ! of the molecules H- + H (phiAD) and H2+ + H (phiH2p: v' in the shares of
+    ! hplus_h2_cx.dat, J = 0 and 1 in the nuclear-spin ratio 1:3) form
+    subroutine hmLevels(T, kad, kda, kcx, phiAD, phiH2p, kAt)
+      real(dp), intent(in) :: T
+      real(dp), intent(out) :: kad(:), kda(:), kcx(:), phiAD(:), phiH2p(:), kAt
+      real(dp) :: pv(0:nCxB-1), dE
+      integer :: l, l0, l1, iv
       kAt = kAdTot(T)
       call laLevels(T, kad)
       if (sum(kad) > 0._dp) kad = kad*kAt/sum(kad)
-      ! the reverse by detailed balance; a level above the H + H- energy takes
-      ! the value at that energy (kda), and kdx is the exact reverse, its
-      ! Boltzmann factor bounded at e^50 (exact above 175 K)
       do l = 1, h2NX
          dE = (h2DissX - eaWN - h2E(l))*hcK/T
          kda(l) = kad(l)*4._dp/h2G(l)*massF*exp(-max(dE, 0._dp))
+      end do
+      call hmCxLevels(T, kcx)
+      phiAD = 0._dp
+      if (kAt > 0._dp) phiAD = kad/kAt
+      call cxShares(T, pv)
+      phiH2p = 0._dp
+      do iv = 0, nCxB - 1
+         l0 = h2Level(iv, 0); l1 = h2Level(iv, 1)
+         if (l0 > 0) phiH2p(l0) = phiH2p(l0) + 0.25_dp*pv(iv)
+         if (l1 > 0) phiH2p(l1) = phiH2p(l1) + 0.75_dp*pv(iv)
+      end do
+      if (sum(phiH2p) > 0._dp) phiH2p = phiH2p/sum(phiH2p)
+    end subroutine hmLevels
+
+    ! H-060: H- in local balance. Densities [cm^-3]: ne, nH0 (H), nHp (H+),
+    ! nHep (He+), nMet (C+ + O+ + Mg+); gPd the photodetachment rate [s^-1];
+    ! fDA the H- that dissociative attachment forms [cm^-3 s^-1]. Out: H-'s
+    ! destruction per H- by channel d [s^-1] (photodetachment; H -> H2;
+    ! H -> 2H; H+ -> 2H; H+ -> H2+; e-; He+; C+, O+, Mg+), the H- radiative
+    ! attachment forms fRA [cm^-3 s^-1], n(H-) [cm^-3] and the share fAD of H-
+    ! that makes H2
+    subroutine hmBalance(T, ne, nH0, nHp, nHep, nMet, gPd, fDA, d, fRA, nHm, fAD)
+      real(dp), intent(in) :: T, ne, nH0, nHp, nHep, nMet, gPd, fDA
+      real(dp), intent(out) :: d(8), fRA, nHm, fAD
+      real(dp) :: dTot
+      d(1) = gPd
+      d(2) = nH0*kAdTot(T)
+      d(3) = nH0*kCD(T)
+      d(4) = nHp*kMN(T)
+      d(5) = nHp*kAI(T)
+      d(6) = ne*kED(T)
+      d(7) = nHep*kHe(T)
+      d(8) = nMet*kMet(T)
+      dTot = sum(d)
+      fRA = ne*nH0*hmRA(T)
+      nHm = 0._dp; fAD = 0._dp
+      if (dTot > 0._dp) then
+         nHm = (fRA + fDA)/dTot
+         fAD = d(2)/dTot
+      end if
+    end subroutine hmBalance
+
+    !---------------------------------------------------------------------------
+    ! One cell, on the finished model. Densities [cm^-3]: ne, nH0 (H), nHp
+    ! (H+), nH2, nHep (He+), nMet (C+ + O+ + Mg+), nH2p (H2+); kH2p the
+    ! network's H + H2+ -> H2 + H+ and kCxN its thermal H+ + H2 -> H2+ + H
+    ! [cm^3 s^-1]; fGr the H2 formed on grains [cm^-3 s^-1]; gPd the
+    ! photodetachment rate [s^-1]; pops and kdiss the cell's solution and its
+    ! Solomon rate out of each level (solveCell), which since H-060 carry the
+    ! sinks and the formation themselves. out: output/h2Hminus.out's columns
+    ! (h2Lines_mod writes their names).
+    !---------------------------------------------------------------------------
+    subroutine hmCell(T, ne, nH0, nHp, nH2, nHep, nMet, nH2p, kH2p, kCxN, fGr, gPd, pops, kdiss, out)
+      real(dp), intent(in) :: T, ne, nH0, nHp, nH2, nHep, nMet, nH2p, kH2p, kCxN, fGr, gPd
+      real(dp), intent(in) :: pops(:), kdiss(:)
+      real(dp), intent(out) :: out(hmNOut)
+      real(dp) :: kad(h2NX), kda(h2NX), kdx(h2NX), kcx(h2NX), phiAD(h2NX), phiH2p(h2NX)
+      real(dp) :: d(8), kAt, fRA, fDA, nHm, fAD, daG, daX, rAD, fH2p, dE, cxL, cx4
+      real(dp) :: pv(0:nCxB-1)
+      integer :: l
+
+      call hmLevels(T, kad, kda, kcx, phiAD, phiH2p, kAt)
+      ! the exact reverse beside kda, its Boltzmann factor bounded at e^50
+      ! (exact above 175 K)
+      do l = 1, h2NX
+         dE = (h2DissX - eaWN - h2E(l))*hcK/T
          kdx(l) = kda(l)*exp(min(max(-dE, 0._dp), 50._dp))
       end do
       daG = ne*sum(pops*kda)                 ! attachment per H2 [s^-1]
       daX = ne*sum(pops*kdx)
-
-      ! H- in local balance
-      d(1) = gPd                             ! photodetachment
-      d(2) = nH0*kAt                         ! H- + H -> H2 + e-
-      d(3) = nH0*kCD(T)                      ! H- + H -> 2H + e-
-      d(4) = nHp*kMN(T)                      ! H- + H+ -> H + H
-      d(5) = nHp*kAI(T)                      ! H- + H+ -> H2+ + e-
-      d(6) = ne*kED(T)                       ! H- + e- -> H + 2e-
-      d(7) = nHep*kHe(T)                     ! H- + He+ -> H + He
-      d(8) = nMet*kMet(T)                    ! H- + C+, O+, Mg+
-      dTot = sum(d)
-      fRA = ne*nH0*hmRA(T)                   ! H + e- -> H- + photon [cm^-3 s^-1]
-      fDA = nH2*daG                          ! e- + H2 -> H + H-
-      nHm = 0._dp; fAD = 0._dp
-      if (dTot > 0._dp) then
-         nHm = (fRA + fDA)/dTot
-         fAD = d(2)/dTot                     ! the share of H- that makes H2
-      end if
+      fDA = nH2*daG                          ! e- + H2 -> H + H- [cm^-3 s^-1]
+      call hmBalance(T, ne, nH0, nHp, nHep, nMet, gPd, fDA, d, fRA, nHm, fAD)
       rAD = kAt*nHm*nH0                      ! H2 formed by H- + H [cm^-3 s^-1]
       fH2p = kH2p*nH2p*nH0                   ! H2 formed by H2+ + H [cm^-3 s^-1]
-
-      ! H-059: H+ + H2(v,J) -> H2+ + H by the level's v, and the shares of
-      ! H + H2+ -> H2(v') + H+
-      call cxRates(T, kvT)
-      do l = 1, h2NX
-         kcx(l) = kvT(h2V(l))
-      end do
-      cxL = nHp*sum(pops*kcx)                ! per H2 [s^-1]
+      cxL = nHp*sum(pops*kcx)                ! H+ + H2 by level, per H2 [s^-1]
       cx4 = 0._dp
       if (cxL > 0._dp) cx4 = nHp*sum(pops*kcx, mask=h2V >= 4)/cxL
       call cxShares(T, pv)
 
-      ! the trial: the attachment and the charge transfer sinks out of every
-      ! level, the formation shared by rate among grains (phi, the cell's own),
-      ! H- + H (Launay's spread) and H2+ + H (v' in the shares pv, H-059; J = 0
-      ! and 1 in the nuclear-spin ratio 1:3)
-      sink = ne*kda + nHp*kcx
-      wTot = fGr + rAD + fH2p
-      phiT = phi
-      if (wTot > 0._dp) then
-         phiT = fGr*phi
-         if (kAt > 0._dp) phiT = phiT + rAD*kad/kAt
-         do iv = 0, nCxB - 1
-            l0 = h2Level(iv, 0); l1 = h2Level(iv, 1)
-            if (l0 > 0) phiT(l0) = phiT(l0) + 0.25_dp*pv(iv)*fH2p
-            if (l1 > 0) phiT(l1) = phiT(l1) + 0.75_dp*pv(iv)*fH2p
-         end do
-         if (sum(phiT) > 0._dp) then
-            phiT = phiT/sum(phiT)
-         else
-            phiT = phi
-         end if
-      end if
-      call h2Solve(T, dens, eta, phiT, popT, kdiss=kdT, sink=sink, beta=beta)
-
       out = (/ T, ne, nH0, nHp, nH2, gPd, hmRA(T), kAt, d(1), d(2), d(3), d(4), d(5), d(6), d(7), d(8), &
            & fRA, fDA, nHm, fAD, daG, daG*(1._dp - fAD), daX, rAD, fGr, fH2p, &
-           & ne*sum(popT*kda), sum(popT, mask=h2E > 4100._dp), sum(popT*kdT), &
-           & nHp*kCxN, cxL, cx4, nHp*sum(popT*kcx), pv(4) /)
+           & daG, sum(pops, mask=h2E > 4100._dp), sum(pops*kdiss), &
+           & nHp*kCxN, cxL, cx4, cxL, pv(4) /)
     end subroutine hmCell
 
 end module hminus_mod

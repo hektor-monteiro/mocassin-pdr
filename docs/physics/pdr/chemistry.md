@@ -6,7 +6,7 @@ The network is 3D-PDR’s REDUCED network (files `dataPDR/species_reduced.d` and
 
 H, H$_2$, H$^+$, H$_2^+$, H$_3^+$, He, He$^+$, C, C$^+$, CH, CH$^+$, CH$_2$, CH$_2^+$, CH$_3$, CH$_3^+$, CH$_4$, CH$_4^+$, CH$_5^+$, O, O$^+$, OH, OH$^+$, H$_2$O, H$_2$O$^+$, H$_3$O$^+$, O$_2$, O$_2^+$, CO, CO$^+$, HCO$^+$, Mg, Mg$^+$, e$^-$,
 
-and 332 reactions: 3D-PDR’s 331 plus reaction 332, $e^-+\mathrm{H_2^+}\to e^-+\mathrm H+\mathrm H^+$ ($2\times10^{-7}e^{-30720/T}$ cm$^3$ s$^{-1}$), appended in this project because the network had no electron-impact dissociation of H$_2^+$, Cloudy’s main H$_2^+$ sink in ionised gas (`pdr/UPSTREAM.md`, {devlog}`D-395`); the Arrhenius form is the one of Cloudy’s `mole_co_umisthack.dat`, which attributes it to {cite:t}`Janev1987`. Reactions 94 and 95, C$^+$ + OH $\to$ CO$^+$ + H and $\to$ CO + H$^+$, carry the quantum statistical rate of {cite:t}`Dagdigian2019` in place of 3D-PDR’s $7.7\times10^{-10}$ cm$^3$ s$^{-1}$ each: the total $2.65\times10^{-9}(T/300)^{-0.221}e^{-4.94/T}$ cm$^3$ s$^{-1}$, fitted to his table for 10–1000 K within 5%, split 0.80/0.20 between the two channels as he finds (`pdr/UPSTREAM.md`, {devlog}`D-489`). Of the 332, 28 are photoreactions, 8 cosmic-ray and 15 cosmic-ray-induced photoreactions ({ref}`sec:photorates`), and three carry the grain marker `#`: grain formation of H$_2$ (328) and the grain-assisted recombinations of He$^+$ and C$^+$ (330, 331). These two have no term in the generated right-hand side, so their coefficients are computed but unused and 330 reactions act in the solve. The other 278 are two-body reactions: ion–molecule, neutral–neutral and charge-transfer reactions, dissociative and radiative recombination, radiative association and collisional dissociation. The ODE right-hand side is generated C code selected at compile time ({src}`pdr/odes_reduced.c`, flag `-DREDUCED`); the keyword `pdrNetwork` only validates that the requested network is the compiled one.
+and 334 reactions: 3D-PDR’s 331 plus three appended in this project. Reaction 332, $e^-+\mathrm{H_2^+}\to e^-+\mathrm H+\mathrm H^+$ ($2\times10^{-7}e^{-30720/T}$ cm$^3$ s$^{-1}$), appended because the network had no electron-impact dissociation of H$_2^+$, Cloudy’s main H$_2^+$ sink in ionised gas (`pdr/UPSTREAM.md`, {devlog}`D-395`); the Arrhenius form is the one of Cloudy’s `mole_co_umisthack.dat`, which attributes it to {cite:t}`Janev1987`. Reactions 94 and 95, C$^+$ + OH $\to$ CO$^+$ + H and $\to$ CO + H$^+$, carry the quantum statistical rate of {cite:t}`Dagdigian2019` in place of 3D-PDR’s $7.7\times10^{-10}$ cm$^3$ s$^{-1}$ each: the total $2.65\times10^{-9}(T/300)^{-0.221}e^{-4.94/T}$ cm$^3$ s$^{-1}$, fitted to his table for 10–1000 K within 5%, split 0.80/0.20 between the two channels as he finds (`pdr/UPSTREAM.md`, {devlog}`D-489`). Reactions 333 and 334 carry the level model's H$^-$ route, whose H$^-$ the network does not hold: H$_2$ + e$^-$ → H + H$^-$ and H$^-$ + H → H$_2$ + e$^-$, 0 in the file and set in each cell in the 3D build ({ref}`sec:hminus`, `pdr/UPSTREAM.md`, {devlog}`H-060`); in the right-hand side the first removes H$_2$ and gives two H, and the second forms H$_2$ from two H. Of the 334, 28 are photoreactions, 8 cosmic-ray and 15 cosmic-ray-induced photoreactions ({ref}`sec:photorates`), and three carry the grain marker `#`: grain formation of H$_2$ (328) and the grain-assisted recombinations of He$^+$ and C$^+$ (330, 331). These two have no term in the generated right-hand side, so their coefficients are computed but unused and 332 reactions act in the solve. The other 278 (besides 333 and 334) are two-body reactions: ion–molecule, neutral–neutral and charge-transfer reactions, dissociative and radiative recombination, radiative association and collisional dissociation. The ODE right-hand side is generated C code selected at compile time ({src}`pdr/odes_reduced.c`, flag `-DREDUCED`); the keyword `pdrNetwork` only validates that the requested network is the compiled one.
 
 Two-body coefficients follow the modified Arrhenius form 
 
@@ -25,7 +25,7 @@ $$ (eq:odes)
 
 (sec:h2levels)=
 ## Reactions of H$_2$ by level
-In the 3D build, five reactions of H$_2$ take a coefficient for each rovibrational level $l$ of $X$. The cell's coefficient is their mean over the level model's populations $n_l$ ({ref}`sec:h2model`):
+In the 3D build, six reactions of H$_2$ take a coefficient for each rovibrational level $l$ of $X$. The cell's coefficient is their mean over the level model's populations $n_l$ ({ref}`sec:h2model`):
 
 $$
 k(T) = \frac{\sum_l n_l\,k_l(T)}{\sum_l n_l},
@@ -33,7 +33,7 @@ $$ (eq:klevels)
 
 with $k_l$ the level's own coefficient where the data give one, and the network's thermal coefficient otherwise ({src}`pdr_mod.f90::applyH2LevelRates`, {devlog}`D-492`). In each PDR iteration the level model first solves the populations on that iteration's field ({src}`iteration_mod.f90::iterateMC@"call h2LevelModel(grid(1:nGrids), 1)"`). Each cell's chemistry then takes two things from those same populations: its H$_2$ photodissociation rate and these five coefficients ({src}`pdr_mod.f90::pdrStep@"call applyH2LevelRates"`). $T$ is the temperature at which the network's other coefficients are evaluated: the gas temperature, held within `pdrTmin`–`pdrTmax` ({ref}`kw-pdrTmin`, {ref}`kw-pdrTmax`). The level energies $E_l$ are those of `dataPDR/h2/energy_X.dat`. The 1D build has no level populations, so it keeps the network's coefficients for all five reactions.
 
-:::{list-table} The five reactions taken by level, and their data.
+:::{list-table} The six reactions taken by level, and their data.
 :name: tab:h2levels
 :header-rows: 1
 :widths: 20 12 40 28
@@ -62,6 +62,10 @@ with $k_l$ the level's own coefficient where the data give one, and the network'
   - $v\ge1$ (270)
   - $1.52\times10^{-11}(T/300)^{1.33}e^{-902/T}$ cm$^3$ s$^{-1}$ at every $v\ge1$: the H$_2$($v=1$) coefficient of {cite:t}`Agundez2010` (Table 1, 250–2000 K)
   - $v=0$: the network's coefficient
+* - H$^+$ + H$_2$ → H$_2^+$ + H (154)
+  - all 302
+  - by $v$: the quantal rate of Savin et al. (2004) for $v=0$ and the Maxwellian average of the cross-sections of Janev, Reiter & Samm (2003) for $v\ge1$, from `dataPDR/h2/hplus_h2_cx.dat` ({ref}`sec:hminus`, {devlog}`H-060`); lines of type `cx`
+  - none: the table covers $v\le14$
 :::
 
 **C$^+$ + H$_2$.**

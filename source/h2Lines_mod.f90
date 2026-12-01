@@ -131,16 +131,17 @@ contains
             print*, "! writeH2Lines: can't open output/h2Hminus.out"; stop
          end if
          write(64, '(a)') "# h2Hminus.out (DEVLOG-H2 H-057, H-059): H- in local balance and e- + H2(v,J) <-> H + H- per "// &
-              & "active cell, on the finished model; a diagnostic, nothing here reaches the chemistry or the populations"
+              & "active cell, on the finished model; since H-060 the populations and the chemistry carry what it shows"
          write(64, '(a)') "#  i  j  k   cell | 1 T[K] 2 n(e-) 3 n(H) 4 n(H+) 5 n(H2) [cm-3] | 6 photodetachment [s-1] "// &
               & "7 radiative attachment [cm3 s-1] 8 H- + H -> H2 + e- [cm3 s-1] | per H- [s-1]: 9 photodetachment "// &
               & "10 H (-> H2) 11 H (-> 2H) 12 H+ (-> 2H) 13 H+ (-> H2+) 14 e- 15 He+ 16 C+ O+ Mg+ | H- formed "// &
               & "[cm-3 s-1]: 17 radiative attachment 18 dissociative attachment | 19 n(H-) [cm-3] 20 share of H- "// &
               & "that makes H2 | per H2 [s-1]: 21 dissociative attachment 22 net of the H- that returns 23 exact "// &
               & "detailed balance above the H + H- energy | H2 formed [cm-3 s-1]: 24 H- + H 25 grains 26 H2+ + H | "// &
-              & "trial populations, attachment and charge transfer sinks and formation shared, H2+ + H by v': "// &
-              & "27 attachment per H2 [s-1] 28 f(E>4100) 29 Solomon per H2 [s-1] | H+ + H2 -> H2+ + H per H2 [s-1]: "// &
-              & "30 the network's 31 by level 32 share of 31 from v >= 4 33 by level, trial | 34 share of "// &
+              & "the level model's own populations, which carry the attachment and charge transfer sinks and "// &
+              & "the formation by H- + H and H2+ + H (H-060): 27 attachment per H2 [s-1] (= 21) 28 f(E>4100) "// &
+              & "29 Solomon per H2 [s-1] | H+ + H2 -> H2+ + H per H2 [s-1]: 30 the network's thermal row "// &
+              & "31 by level 32 share of 31 from v >= 4 33 (= 31) | 34 share of "// &
               & "H + H2+ -> H2 + H+ into v' = 4"
          do i = 1, grid(1)%nx
             do j = 1, grid(1)%ny

@@ -162,6 +162,8 @@ def build(pdf):
            '#   fit: k = alpha (T/300)^beta exp(-gamma/T) [cm3 s-1]; when gamma < 0, T below Tmin is taken as Tmin',
            '#   red: the network row\'s own alpha, beta, gamma, with gamma lowered by the level\'s energy E:',
            '#        k = alpha (T/300)^beta exp(-max(0, gamma - E/k_B)/T); the four numbers on the line are not used',
+           '#   cx:  H+ + H2(v) -> H2+ + H by the level\'s v from dataPDR/h2/hplus_h2_cx.dat, which hminus_mod reads',
+           '#        (DEVLOG-H2 H-059, H-060); the four numbers on the line are not used',
            '# A level takes the first line, in this order, whose reaction and (v, J) ranges contain it; a level that',
            '# no line contains keeps the network\'s own coefficient. The pair (reactants, products) must match',
            '# exactly one row of the network.',
@@ -204,7 +206,11 @@ def build(pdf):
             '#',
             '# OH + H2 -> H2O + H: v >= 1 at the H2(v=1) coefficient of Agundez et al. 2010, Table 1 (Zellner &',
             '#   Steinert 1981; Truong 1995; 250-2000 K); v = 0 keeps the network\'s thermal coefficient.',
-            line('OH', 'H2', 'H2O', 'H', 1, 99, 0, 99, 'fit', 1.52e-11, 1.33, 902., 250., 'Agundez2010')]
+            line('OH', 'H2', 'H2O', 'H', 1, 99, 0, 99, 'fit', 1.52e-11, 1.33, 902., 250., 'Agundez2010'),
+            '#',
+            '# H+ + H2 -> H2+ + H: every level by its v, Savin et al. 2004 (v = 0) and Janev, Reiter & Samm 2003',
+            '#   (v >= 1), as tabulated in dataPDR/h2/hplus_h2_cx.dat (tools/h059_hplus_h2_cx.py).',
+            line('H+', 'H2', 'H2+', 'H', 0, 99, 0, 99, 'cx', 0., 0., 0., 0., 'Savin2004_Janev2003')]
     return out, tot, nrow
 
 

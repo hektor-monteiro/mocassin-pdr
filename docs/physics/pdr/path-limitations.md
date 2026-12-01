@@ -16,7 +16,7 @@ This section lists the limitations that bear on the path from the field to the m
 
 6.  **No cross-pumping and no overlap in trapping** ({devlog}`H-006`): a photon absorbed in another line’s wing is lost rather than pumping that line, and the escape of each line ignores the others.
 
-7.  **Electrons are not colliders** of the H$_2$ levels, and the level model has no destruction other than Solomon ({src}`h2_mod.f90` header); this matters in the partly ionised gas, where H$_2$ is already 14–230 times Cloudy’s for chemical reasons ({lim}`L-43`).
+7.  **Electrons are not colliders** of the H$_2$ levels, and the level model destroys H$_2$ by the Solomon process, the dissociative attachment and the charge transfer with H$^+$ only ({ref}`sec:hminus`); this matters in the partly ionised gas, where H$_2$ is already 14–230 times Cloudy’s for chemical reasons ({lim}`L-43`).
 
 8.  **C I photoionisation without H$_2$-line shielding** (DEVLOG audit list, D-330s): MOCASSIN’s rate replaces `CIPDRATE`, and MOCASSIN does not transport LW lines, so the rate is overestimated behind the H/H$_2$ transition; estimated at a few tens of per cent at $A_{V}\sim3$, with the opposite sign to the deep C$^+$ deficit ({lim}`L-3`).
 

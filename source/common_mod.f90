@@ -646,6 +646,10 @@ module common_mod
         ! H-057: H- and the attachment on the finished model, per cell
         ! (hminus_mod's hmCell; the columns of output/h2Hminus.out)
         double precision, allocatable :: h2Hm(:,:)
+        ! H-060: the chemistry's two rows of the H- route per cell, from the
+        ! level model: the attachment net of the H- that returns [cm^3 s^-1]
+        ! and the H- + H formation from radiative attachment per H [s^-1]
+        real, allocatable         :: h2HmK(:,:)
         ! H-012: 3D-PDR's own H2 terms as CALC_HEATING evaluates them in
         ! pdrStep - formation (1.5 eV each), photodissociation (0.4 eV each),
         ! FUV pumping (9 x 2.2 eV per dissociation, critical density) -
