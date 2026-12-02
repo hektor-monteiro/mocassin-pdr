@@ -1,11 +1,11 @@
 {
  "manifest": {
-  "path": "/home/hmonteiro/software/mocassin_recomb/runs/d497/pn-61e",
-  "inputs": "docs/bench/inputs/pn-61e",
+  "path": "/home/hmonteiro/software/mocassin_h2/runs/h060/pn-61j",
+  "inputs": "docs/bench/inputs/pn-61j",
   "fixture": "benchmarks/pdr/pn150k/input",
-  "version": "d466-fieldaverage-reverted-72-gb00df24-dirty",
-  "binary_md5": "5ff55957319a57a6bbb9698cb3c7b713",
-  "build": "make PREFIX=$HOME/.local/mocassin_recomb PDR=1 PDRGEOM=3D all",
+  "version": "d466-fieldaverage-reverted-138-g8c288fc-dirty",
+  "binary_md5": "e7dbbe6e8cdd43cc00bd0afd9d4b1573",
+  "build": "make PREFIX=$HOME/.local/mocassin_h2 PDR=1 PDRGEOM=3D all",
   "launch": "mpirun --mca osc ^ucx -np 5 ./mocassin.new",
   "ranks": 5,
   "seed": 1001,
@@ -13,20 +13,20 @@
   "nphotons": 864000000,
   "max_iterations": 18,
   "iterations": 18,
-  "run_time": "22:13:42",
-  "date": "2026-11-28",
-  "release": "production code (source of ecd81b8, merged as c6e4818: the recombination coefficients of CHIANTI 10.1, DEVLOG D-497)",
-  "built_from": "ecd81b8",
-  "built_from_check": "git diff --quiet ecd81b8 HEAD -- source Makefile dataPDR data: rc 0 (2026-11-28); 4daf7b6..ecd81b8 adds source/recomb_mod.f90 and data/recombination_chianti10.1.dat, and calcAlpha (update_mod.f90), readData and frontLines take the coefficients from them",
+  "run_time": "22:23:44",
+  "date": "2026-12-02",
+  "release": "production code (source of f734f37, merged as 3393086: the level model's H- route handed to the chemistry, DEVLOG D-498, DEVLOG-H2 H-057 to H-060)",
+  "built_from": "f734f37",
+  "built_from_check": "git diff --quiet f734f37 HEAD -- source Makefile dataPDR data: rc 0 (2026-12-02); ecd81b8..f734f37 adds source/hminus_mod.f90 and dataPDR/h2/{hminus_photodetach,hminus_deposit,hplus_h2_cx}.dat, rows 333 and 334 in dataPDR/rates_reduced.d and odes_reduced.c and the cx line of dataPDR/rates_h2_levels.d, and pdr_mod's level model takes the H- route and H+ + H2(v) and hands them to the chemistry",
   "model_label": "MOCASSIN-PDR, 61^3",
-  "devlog": "D-497"
+  "devlog": "D-498"
  },
  "measured": {
-  "version": "d466-fieldaverage-reverted-72-gb00df24-dirty",
+  "version": "d466-fieldaverage-reverted-138-g8c288fc-dirty",
   "seed": 1001,
   "ranks": 5,
   "iterations": 18,
-  "run_time": "22:13:42"
+  "run_time": "22:23:44"
  },
  "build_log_version": null,
  "mismatch": {},
@@ -34,152 +34,154 @@
  "trail": [
   {
    "it": 1,
-   "finished_at": "21:57:38",
+   "finished_at": "21:41:29",
    "cells_converged_pct": 0.0,
    "worst_change_pct": null,
    "worst_quantity": null
   },
   {
    "it": 2,
-   "finished_at": "22:46:47",
+   "finished_at": "22:30:40",
    "cells_converged_pct": 0.0,
    "worst_change_pct": null,
    "worst_quantity": null
   },
   {
    "it": 3,
-   "finished_at": "23:28:54",
+   "finished_at": "23:12:46",
    "cells_converged_pct": 17.219,
    "worst_change_pct": null,
    "worst_quantity": null
   },
   {
    "it": 4,
-   "finished_at": "00:32:19",
+   "finished_at": "00:16:19",
    "cells_converged_pct": 0.322281,
-   "worst_change_pct": 544.242,
+   "worst_change_pct": 544.231,
    "worst_quantity": "n(H0)"
   },
   {
    "it": 5,
-   "finished_at": "01:50:27",
-   "cells_converged_pct": 1.18511,
+   "finished_at": "01:35:47",
+   "cells_converged_pct": 0.755399,
    "worst_change_pct": 281.432,
    "worst_quantity": "He2+"
   },
   {
    "it": 6,
-   "finished_at": "03:10:19",
-   "cells_converged_pct": 0.839806,
+   "finished_at": "02:56:36",
+   "cells_converged_pct": 0.851742,
    "worst_change_pct": 146.31,
    "worst_quantity": "He2+"
   },
   {
    "it": 7,
-   "finished_at": "04:28:52",
-   "cells_converged_pct": 47.0973,
-   "worst_change_pct": 1113.93,
+   "finished_at": "04:15:49",
+   "cells_converged_pct": 47.0581,
+   "worst_change_pct": 1115.47,
    "worst_quantity": null
   },
   {
    "it": 8,
-   "finished_at": "05:46:44",
-   "cells_converged_pct": 72.4944,
-   "worst_change_pct": 86.267,
+   "finished_at": "05:34:11",
+   "cells_converged_pct": 72.6837,
+   "worst_change_pct": 87.74,
    "worst_quantity": "T(H0)"
   },
   {
    "it": 9,
-   "finished_at": "07:04:07",
-   "cells_converged_pct": 92.4622,
-   "worst_change_pct": 34.143,
+   "finished_at": "06:51:52",
+   "cells_converged_pct": 92.6165,
+   "worst_change_pct": 34.981,
    "worst_quantity": "T(H0)"
   },
   {
    "it": 10,
-   "finished_at": "08:21:07",
-   "cells_converged_pct": 97.357,
-   "worst_change_pct": 18.919,
+   "finished_at": "08:09:18",
+   "cells_converged_pct": 97.4772,
+   "worst_change_pct": 18.92,
    "worst_quantity": "He2+"
   },
   {
    "it": 11,
-   "finished_at": "09:37:58",
-   "cells_converged_pct": 98.6972,
-   "worst_change_pct": 11.245,
+   "finished_at": "09:26:28",
+   "cells_converged_pct": 98.9718,
+   "worst_change_pct": 11.246,
    "worst_quantity": "He2+"
   },
   {
    "it": 12,
-   "finished_at": "10:54:39",
-   "cells_converged_pct": 99.2813,
-   "worst_change_pct": 6.572,
+   "finished_at": "10:43:46",
+   "cells_converged_pct": 99.2847,
+   "worst_change_pct": 6.571,
    "worst_quantity": "He2+"
   },
   {
    "it": 13,
-   "finished_at": "12:11:25",
-   "cells_converged_pct": 99.3077,
-   "worst_change_pct": 3.776,
+   "finished_at": "12:01:12",
+   "cells_converged_pct": 99.2864,
+   "worst_change_pct": 3.775,
    "worst_quantity": "He2+"
   },
   {
    "it": 14,
-   "finished_at": "13:28:00",
-   "cells_converged_pct": 99.3196,
+   "finished_at": "13:18:18",
+   "cells_converged_pct": 99.2923,
    "worst_change_pct": 2.156,
    "worst_quantity": "He2+"
   },
   {
    "it": 15,
-   "finished_at": "14:44:39",
-   "cells_converged_pct": 99.3597,
+   "finished_at": "14:35:38",
+   "cells_converged_pct": 99.3384,
    "worst_change_pct": 1.231,
    "worst_quantity": "He2+"
   },
   {
    "it": 16,
-   "finished_at": "16:01:27",
-   "cells_converged_pct": 99.3921,
-   "worst_change_pct": 0.877,
+   "finished_at": "15:53:16",
+   "cells_converged_pct": 99.4006,
+   "worst_change_pct": 0.875,
    "worst_quantity": "He+"
   },
   {
    "it": 17,
-   "finished_at": "17:18:04",
-   "cells_converged_pct": 99.4236,
-   "worst_change_pct": 0.701,
+   "finished_at": "17:10:25",
+   "cells_converged_pct": 99.4211,
+   "worst_change_pct": 0.7,
    "worst_quantity": "He+"
   },
   {
    "it": 18,
-   "finished_at": "18:34:40",
-   "cells_converged_pct": 99.3682,
+   "finished_at": "18:27:45",
+   "cells_converged_pct": 99.3836,
    "worst_change_pct": 0.54,
    "worst_quantity": "He+"
   }
  ],
  "verdict": [
   "NOT CONVERGED after  18 iterations: He+ changed   0.540% over the last window (limit  0.00%)",
-  "converged cells  99.37% (minConvergence  90.00%, reported only - D-392)"
+  "converged cells  99.38% (minConvergence  90.00%, reported only - D-392)"
  ],
  "cells": {
   "active": 117289,
-  "flagged": 11,
+  "flagged": 13,
   "flagged_av": [
    0.160061,
-   0.160161,
    0.160429,
    0.161335,
    0.161567,
-   0.16207,
-   0.235024,
+   0.162436,
+   0.220023,
    0.237289,
+   0.238467,
+   0.323673,
    0.457525,
-   0.494478,
-   0.505196
+   0.495301,
+   0.505196,
+   0.507092
   ],
-  "used": 117278,
+  "used": 117276,
   "av_min": 0.00566903,
   "av_max": 0.674615,
   "a_front": 0.139617,
@@ -189,11 +191,11 @@
  "h2_model": true,
  "product": "pn150k",
  "title": "150 kK planetary nebula (pn150k)",
- "run": "pn-61e",
- "release": "production code (source of ecd81b8, merged as c6e4818: the recombination coefficients of CHIANTI 10.1, DEVLOG D-497)",
+ "run": "pn-61j",
+ "release": "production code (source of f734f37, merged as 3393086: the level model's H- route handed to the chemistry, DEVLOG D-498, DEVLOG-H2 H-057 to H-060)",
  "release_commit": "53c17eb",
- "built_from": "ecd81b8",
- "built_from_check": "git diff --quiet ecd81b8 HEAD -- source Makefile dataPDR data: rc 0 (2026-11-28); 4daf7b6..ecd81b8 adds source/recomb_mod.f90 and data/recombination_chianti10.1.dat, and calcAlpha (update_mod.f90), readData and frontLines take the coefficients from them",
+ "built_from": "f734f37",
+ "built_from_check": "git diff --quiet f734f37 HEAD -- source Makefile dataPDR data: rc 0 (2026-12-02); ecd81b8..f734f37 adds source/hminus_mod.f90 and dataPDR/h2/{hminus_photodetach,hminus_deposit,hplus_h2_cx}.dat, rows 333 and 334 in dataPDR/rates_reduced.d and odes_reduced.c and the cx line of dataPDR/rates_h2_levels.d, and pdr_mod's level model takes the H- route and H+ + H2(v) and hands them to the chemistry",
  "cloudy": {
   "code": "Cloudy c25.00, static sphere",
   "prefix": "_d458/cl-pn/150k",

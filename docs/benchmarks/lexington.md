@@ -83,7 +83,9 @@ differ by more than 5% (33 rows, among them three misprints: PN150 C III] 0.174 
 - **Build.** The plain build (`make mocassin`), as for every earlier Lexington run, of the source of
   commit `ecd81b8` ({devlog}`D-497`, merged into production as `c6e4818`), built on the branch
   `recomb-chianti` with its own install prefix (binary md5 `5b3b5256`). Production's own build of the
-  merge reproduces HII40 byte for byte, apart from the clock times in `summary.out`.
+  merge reproduces HII40 byte for byte, apart from the clock times in `summary.out`, and so does its
+  build after the level model's H⁻ route was merged (`3393086`, {devlog}`D-498`), which changes only
+  the PDR builds.
 - **Convergence.** Each run stops when the model-integrated quantities change by less than 2% over
   three iterations ({devlog}`D-391`). The fixtures used to stop at 10 iterations (HII20 at 20); under
   that test HII40, PN150 and PN75 then ended unconverged (the last three iterations still moved S⁺

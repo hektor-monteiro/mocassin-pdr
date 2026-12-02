@@ -13,9 +13,9 @@ model is matched on the stellar spectrum and luminosity, the abundances, the gra
 material and size range, $A_V/N_{\mathrm H}$ and $\zeta$, with 1 km s⁻¹ turbulence, and is a static
 sphere ({devlog}`D-458`).
 
-The fixture is `benchmarks/pdr/hiipdr`. The run shown is `hii-41e`, the best so far
-({devlog}`D-497`): the production code on the finest grid run, with $6.83\times10^8$ packets
-per iteration, C⁺ + OH from {cite:t}`Dagdigian2019`, the reactions of H₂ by level ({ref}`sec:h2levels`), the CO shielding of {cite:t}`Visser2009` ({ref}`sec:co`) and the recombination coefficients of CHIANTI 10.1 ({ref}`sec:moc-ion-radrec`). That is as many packet tracks per cell as 64 times the default gives on the
+The fixture is `benchmarks/pdr/hiipdr`. The run shown is `hii-41j`, the best so far
+({devlog}`D-498`): the production code on the finest grid run, with $6.83\times10^8$ packets
+per iteration, C⁺ + OH from {cite:t}`Dagdigian2019`, the reactions of H₂ by level ({ref}`sec:h2levels`), the CO shielding of {cite:t}`Visser2009` ({ref}`sec:co`), the recombination coefficients of CHIANTI 10.1 ({ref}`sec:moc-ion-radrec`) and the level model's H⁻ route ({ref}`sec:hminus`). That is as many packet tracks per cell as 64 times the default gives on the
 fixture's own $31^3$ grid, where the carbon turn has converged in the packet count
 ({devlog}`D-476`, {devlog}`D-478`). {doc}`index` gives its settings and provenance, and
 {ref}`sec:bench-since` what each step from the release run changed.
@@ -44,6 +44,15 @@ radius. Hβ is 0.87 of Cloudy's.
   times; C II] 2326 Å is 1.00 times. With MOCASSIN's older recombination fits they were 1.16–1.25
   and 1.26–1.37 times, and C II] 1.10: the coefficients of CHIANTI 10.1 recombine O²⁺ and C²⁺
   0.84 and 0.80 times as fast at $10^4$ K ({devlog}`D-497`). $T_e$ agrees within ±5%.
+- **H₂ in the ionised gas is above Cloudy's** ({lim}`L-43`).
+  - At the sampled cells of {devlog}`H-057` it is 1.8–3.2 times Cloudy's where $x(\mathrm H^+)$ is
+    0.9991–0.9999, and 12.5 times at 0.990.
+  - It was 2.5–5.4 and 16.3 times before the level model took the H⁻ route and the charge transfer
+    with H⁺ level by level ({devlog}`D-498`, {ref}`sec:hminus`).
+  - Around the ionisation front ($A_V$ 0.39–0.49) H₂, OH and CO rose up to twofold, because H⁻ + H
+    now forms H₂ there.
+  - What remains goes with Cloudy's lumped attachment from H₂*, which is 50 times the level-resolved
+    rate; that attribution is untested.
 - **The line table does not yet include the H II region's forbidden lines.**
 
 The PDR is where the two codes differ:
@@ -99,11 +108,12 @@ The PDR is where the two codes differ:
   - Nearer the surface CO is made by C⁺ + OH. MOCASSIN takes its rate from {cite:t}`Dagdigian2019`,
     which doubled CO there ({devlog}`D-489`); Cloudy's rate is faster still ({devlog}`D-483`,
     {devlog}`D-484`).
-  - Vibrationally excited H₂ adds to it: with five reactions of H₂ taken level by level from the
-    level model ({ref}`sec:h2levels`), CO rose a further 1.3 times at $A_V$ 0.5–1.1, CH 1.6 times
-    and CH⁺ 2–3 times ({devlog}`D-492`). CH⁺ is now 1.2–2 times Cloudy's and CH 0.14–0.16 of it at
-    $A_V$ 0.6–0.7: Cloudy's H₂* reacts at the rates of 1985 and makes CH from C with $v=1$, which
-    the reaction's endothermicity forbids.
+  - Vibrationally excited H₂ adds to it: with the reactions of H₂ taken level by level from the
+    level model ({ref}`sec:h2levels`; five of them at the time), CO rose a further 1.3 times at
+    $A_V$ 0.5–1.1, CH 1.6 times and CH⁺ 2–3 times ({devlog}`D-492`). At that entry's sampled cells
+    CH⁺ became 1.2–2 times Cloudy's and CH 0.14–0.16 of it at $A_V$ 0.6–0.7; in this run's $A_V$
+    bins CH is 0.32–0.33 of Cloudy's there. Cloudy's H₂* reacts at the rates of 1985 and makes CH
+    from C with $v=1$, which the reaction's endothermicity forbids.
   - Deeper in, the two codes photodissociate CO differently ({devlog}`D-483`). Cloudy scales the
     rate by its whole 6–13.6 eV field and has no H₂ shielding of CO. MOCASSIN uses its own field in
     the 11.2–13.6 eV band that breaks CO, with the CO, H₂ and H shielding of {cite:t}`Visser2009`
@@ -111,7 +121,7 @@ The PDR is where the two codes differ:
     {cite:t}`vanDishoeckBlack1988` and raised CO 1.1–1.24 times at $A_V$ 0.5–2.6 and the CO lines
     10–17% ({devlog}`D-494`). That is a divergence, not a defect.
 - **H₂ lines.** Of Cloudy's 40 strongest H₂ lines:
-  - the ortho lines (odd $J$) are 0.72–0.82 of Cloudy's;
+  - the ortho lines (odd $J$) are 0.73–0.82 of Cloudy's;
   - the para lines are 0.99–1.13.
 
   The split by spin is the damping width of the pumping lines: run with Cloudy's width,
