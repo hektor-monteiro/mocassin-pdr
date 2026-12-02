@@ -112,7 +112,7 @@ Files are under `source/`; links resolve against the commit the site was built f
 * - 1D-build stub
   - `h2LevelModel`
   - {src}`pdr_mod.f90::h2LevelModel [1d]`
-* - H$^-$ and the attachment by level, measured ({devlog}`H-057`)
+* - `output/h2Hminus.out` on the finished model: H$^-$, the attachment and the charge transfer by level ({devlog}`H-057`, {devlog}`H-060`)
   - `hmCell`
   - {src}`hminus_mod.f90::hminus_mod/hmCell`
 * - their data and rate coefficients

@@ -26,8 +26,8 @@ Cloudy's: a line starting with `#` is a comment, and a file's data end at the
 first empty line. That rule is why only v = 0-2 of D- is used: energy_D_minus.dat
 has an empty line before the levels "above the dissociation limit".
 
-Added at H-057 (H- and dissociative attachment, a diagnostic): the two hminus rows,
-read by source/hminus_mod.f90. hminus_deposit.dat is Cloudy's file, unmodified.
+Added at H-057 (H- and dissociative attachment, a diagnostic until H-060 handed them
+to the level model and the chemistry): the two hminus rows, read by source/hminus_mod.f90. hminus_deposit.dat is Cloudy's file, unmodified.
 hminus_photodetach.dat is not Cloudy's. Since H-058 it holds the recommended
 cross-section of McLaughlin et al. 2017; until then it held the 33 points of
 Cloudy's hmiopc table (Doughty, Fraser & McEachran 1966). It is written from the
@@ -41,7 +41,8 @@ published but for one repeated 1000 eV point:
 
 The file's md5 is 415004db9b180dd88806f9b777e3fe51. Cite McLaughlin et al. 2017.
 
-Added at H-059 (the same diagnostic): hplus_h2_cx.dat, read by source/hminus_mod.f90.
+Added at H-059 (the same diagnostic; since H-060 the level model and the network's row 154
+use it): hplus_h2_cx.dat, read by source/hminus_mod.f90.
 It is written by `LC_ALL=C python -I tools/h059_hplus_h2_cx.py > dataPDR/h2/hplus_h2_cx.dat`
 from the tables the tool transcribes (Savin et al. 2004, Table 1; Janev et al. 2003,
 Table 31 with eqs. 144-147, and Table 44); `--check` prints the start-up values. md5

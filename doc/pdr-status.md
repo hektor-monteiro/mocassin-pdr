@@ -32,8 +32,9 @@ cooling. C I, C II and O I are MOCASSIN's own atoms, with the chemistry's
 collision partners and escape probabilities (D-363). Since
 `pdr-coupling-v2.0` (D-429) the 3D build also solves H2's rovibrational levels
 in every cell with gas (`source/h2_mod.f90`). They set the chemistry's H2
-photodissociation rate and the H2 heating every PDR iteration, and give the
-H2 line spectrum.
+photodissociation rate, the coefficients of six H2 reactions by level (D-492)
+and of the H- route's two rows (`source/hminus_mod.f90`, D-498), and the H2
+heating every PDR iteration, and give the H2 line spectrum.
 
 Four build flavours, all required to compile before any change lands:
 `PDR=1 PDRGEOM=3D` (ray-traced columns and the H2 level model, the default),
@@ -165,6 +166,7 @@ aesthetics. Resolved items are in section 4.
 | L-94 | He I re-emits its 19.8 eV line for every recombination and has no 584 A line | Medium | D-449 |
 | L-99 | The resonance lines (Lya among them) are not transferred: a local escape probability decides their destruction by dust, and nothing scatters them | Medium | D-376, D-457, D-462, D-464 |
 | L-19 | MOCASSIN's field in the PDR is 1.14-1.28x Cloudy's, in the optical and the dust infrared; against Cloudy's static sphere the FUV and the grains agree | Low | D-307, D-353, D-376, D-458, D-460 |
+| L-100 | CO is excited by H2 alone: its coolant data have no electron, H, He or H+ collisions (future implementation) | Medium | D-499, H-060 |
 | L-8 | Stochastic heating is opt-in, and PAHs and ices take the graphite and silicate enthalpies | Low | D-305, D-306, D-462 |
 | L-11 | The 1D slabs and `ifront` have not been rerun (out of scope) | Low | D-338 |
 | L-12 | `thermBudget.out`'s cooling columns are bookkeeping, and its PDR heating lags an iteration | Low | D-304, D-421 |
@@ -1021,6 +1023,25 @@ The destroyed energy would then enter `Jste` where a grain absorbs it, and
 `resLineHeating`, `qhResD` and the escape-probability machinery would no
 longer be needed. The heavy-ion lines would scatter on C+, C3+, N4+, Mg+ and
 Si3+ in the same way. Not started; recorded for a future implementation.
+
+**L-100. CO is excited by H2 alone** (D-499; DEVLOG-H2 H-060). Future
+implementation. The chemistry's CO coolant (`dataPDR/12co.dat`, LAMDA) has
+two collision partners, p-H2 and o-H2 (Yang et al. 2010). Electrons, H, He
+and H+ have no table, so they excite nothing.
+  - **Where it matters.** The transition zone and the atomic PDR, where H
+    atoms and electrons far outnumber H2. In pn150k's transition zone
+    (x(H+) 0.01-0.1), n(H2)/n(e-) is about 3e-5, and since the H- route of
+    D-498 that zone holds CO.
+  - **What it changes there.** Its high-J CO lines (J_up >= 15, 2.4e-9 of
+    the CO luminosity) follow n(CO) n(H2) cell by cell.
+  - **Cloudy c25.00 has no electron rates for CO either,** but it adds H
+    atoms at 1.4 times the o-H2 rate.
+  - **Not measured:** how much the missing partners would add to CO's
+    excitation, cooling and lines. The CO lines compared with Cloudy
+    (J_up <= 7) are expected to come from H2-dominated molecular gas.
+  - **For the implementation:** rate tables for CO + e-, H, He and H+ in the
+    coolant file, in 3D-PDR's format. The densities are MOCASSIN's, as for
+    C I, C II and O I (D-363).
 
 ### Low - bookkeeping, tools and build
 

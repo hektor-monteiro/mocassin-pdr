@@ -498,6 +498,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-496 | **Why MOCASSIN's recombination data are not Cloudy's (the user: "before we start planning, I want to understand why Recombination data does not match cloudy since we had adopted their data as a base"). A discussion; nothing changed.** The Badnell RR and DR adoption (Cloudy c25.00's fits, with V&F/SvS and A&P as fallbacks, the oxygen DR substitution removed, MOCASSIN_RR/MOCASSIN_DR=legacy toggles) was made in the sibling repository mocassin_HM_2026 on 2026-09-17 (a840cb6, bff735a), and its code was never ported here: git log -S badnell over source/ is empty on every branch. Only the two data files arrived, through the 2026-09-18 `make install` from the sibling that D-330 found and synced into data/ (3306509), read by no code. D-286 ported the same day's Case A commit (dd3006c) and noted that the Badnell print 'is not in this branch'. D-434/D-435 removed the files as unread, with Badnell's copyright line stripped and no grant to redistribute (fd234a5). They are still in ~/.local/share/mocassin/data, unread. So this repository computes with Verner & Ferland 1996 / Shull & van Steenberg 1982 RR and Nussbaumer & Storey 1983 + Aldrovandi & Pequignot 1973 DR, as upstream MOCASSIN. Found on the way: calcAlpha (update_mod.f90:4140) gives every stage with no DR data oxygen's DR at the same stage. Chlorine (in pn150k) has neither N&S nor A&P entries, so all its stages get oxygen's. A port takes that out too, as the sibling's did when Badnell is loaded | Discussed | 2026-11-26 |
 | D-497 | **Recombination coefficients from CHIANTI 10.1 (Badnell RR and DR) in place of MOCASSIN's legacy fits: the licence check, the plan and predictions (the user: "check the licence issue. The code should be implemented with a dedicated plan here to avoid breaking current version. Rerun all benchmarks when the implementation is done").** Licence: Badnell's own site states no licence or redistribution terms, only '(C) N. R. Badnell', so D-435's reason stands for Cloudy's copies. CHIANTI 10.1 'is distributed freely', the footing of the 123 CHIANTI files already in data/, and its .rrparams/.drparams carry Badnell's fits. Against Cloudy's Badnell files, RR agrees within 5% at 1e2-1e5 K for all 372 shared ions and DR for 329 of 342; of the 13 that differ, the only one in a fixture at nebular T is Si+ -> Si0 (2.4x at 1e4 K). CHIANTI also covers Cl+, Ar+, Ar++ and K-Zn low stages with older fits. All 465 recombining ions of H-Zn have RR; DR is missing only for the 30 bare nuclei. The user chose CHIANTI 10.1 and a feature branch, recomb-chianti, in the worktree ~/software/mocassin_recomb with its own prefix, merged only after the benchmarks and the user's go-ahead. New/old at 1e4 K: He I 0.90 (Badnell's 4.37e-13 against the case-A total ~4.3e-13), S III 6.5, S IV 16, Ar III 9.2, Ar IV 11, S II 2.9, O II 0.84, N II 0.69, Mg II 0.79, Ne III 0.55; C I 2.2-2.8 at 30-100 K, which raises neutral C 0.33-0.42 dex behind both fronts through the chemistry's linked recombination (offline re-solve). Design: recomb_mod (readRecombData, recombAlpha) reads data/recombination_chianti10.1.dat, written by tools/d497_recomb_chianti.py (md5 580275ea...). calcAlpha takes every stage's coefficient from it; radRecFit, dielectronic, the oxygen fallback (L-66) and frontLines' V&F copy go. All benchmarks (Lexington x4, dust 1D x6, hiipdr, pn150k) are run as exact A/Bs against R494. Corrections: D-495's outer-shell defect is L-64 and D-496's oxygen fallback is L-66, both registered at D-444 Merged into production (c6e4818) and h2-model (3f47264, H-055) on the user's request; the docs (Lexington included), the Best Model pages and the long pages (v38) moved to the D-497 runs. | Merged; docs and pages on the D-497 runs | 2026-11-28 |
 | D-498 | **h2-model's H-056 to H-060 merged into production: the level model's H- route handed to the chemistry (the user: "merge h2-model into production, follow with the benchmark and best-model pages. log CO excitation as something for future implementation. Update the docs so that they are consistent with the current state of the code").** What merges (DEVLOG-H2 H-057 to H-060): hminus_mod holds H- in local balance (McLaughlin et al. 2017 photodetachment), and the level model's own solution takes the dissociative attachment and H+ + H2(v) -> H2+ + H by level as sinks and forms H2 by grains, H- + H and H2+ + H into levels; the chemistry takes rows 333 (H2 + e- -> H + H-) and 334 (H- + H -> H2 + e-), set per cell, and row 154 by level. Benchmarks rerun on h2-model (hii-41j, pn-61j; binary H060 e7dbbe6e from f734f37, no source change after it): ionized-gas H2 1.8-3.2x Cloudy's in hiipdr (was 2.5-5.4x) and 5.1-7.4x in pn150k (7.6-22x); pn150k's transition zone 5.2x (1.5x); every lineFlux.out line within 0.11%. Steps: the merge; the four flavours (runs/_d466/build.sh R498p); a production check (smoke-F's input on R498p against h2-model's smoke-F, and Lexington HII40 on the plain build against R497p's), predicted byte-identical but for summary.out's clock lines; the docs benchmarks on hii-41j and pn-61j; a docs audit against the merged code; CO excitation by electrons logged for future work (D-499); Best Model pages and long pages v39; h2-model takes the merge (H-061). Nothing is pushed | In progress | 2026-12-02 |
+| D-499 | **CO's excitation by electrons and atoms, logged for future implementation (the user: "log CO excitation as something for future implementation").** CO's level populations (the chemistry's coolant, dataPDR/12co.dat from LAMDA) have two collision partners, p-H2 and o-H2 (Yang et al. 2010); there is no e-, H, He or H+. Measured on pn-61j (DEVLOG-H2 H-060): at x(H+) 0.01-0.1, where the high-J CO lines (J_up >= 15) are made, n(H2)/n(e-) is 7.7e-6 to 7.4e-5 (median 2.9e-5), and the emissivity follows n(CO) n(H2) cell by cell within 0.3%. Cloudy c25 has no electron collisions for CO either (its LAMDA co@neufeld.dat has p- and o-H2 only, and species2.cpp adds no electron rate for molecules), but it adds H atoms at 1.4 times the o-H2 rates, He when total-H2 rates exist, and protons at 1e-13 g_lo. Not measured: how much electrons and atoms would add to CO's excitation and cooling. Open as L-100 in doc/pdr-status.md | Future | 2026-12-02 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
 | D-112 | H2 self-shielding is bistable; the seed is a model input, not a numerical artifact | Accepted | 2026-09-03 |
@@ -54860,3 +54861,49 @@ h2-model at 01936ae carries H-056 to H-060 (DEVLOG-H2), measured there:
 8. **h2-model takes the merge** (`git merge pdr-photoionization` in ~/software/mocassin_h2), recorded as H-061.
 
 Nothing is pushed; that go-ahead is the user's.
+
+## D-499 - CO's excitation by electrons and atoms: future implementation (2026-12-02)
+
+The user (2026-12-02): "log CO excitation as something for future implementation". Recorded here and as
+limitation L-100; nothing is changed.
+
+### What the code does
+CO's level populations, the CO cooling and the CO lines come from the chemistry's coolant solve (3D-PDR's
+escape-probability levels; `lineFluxMol.out`, `pdrLineEm.out`). They use `dataPDR/12co.dat` (LAMDA), which has
+41 levels and two collision partners:
+- p-H2 (Yang et al. 2010);
+- o-H2 (Yang et al. 2010).
+
+The coolant code numbers the partners as 3D-PDR does: H2, p-H2, o-H2, e-, H, He, H+. A partner without a table in
+the file contributes nothing. So CO is excited by H2 alone, wherever it is.
+
+### Where it shows (DEVLOG-H2 H-060, pn-61j)
+- **The transition zone (x(H+) 0.01-0.1)** holds CO since the H- route forms H2 there: CO and H2 rose 3.5x each.
+- **Its high-J CO lines** (J_up >= 15) rose 2.9-12x. They carry 2.4e-9 of pn150k's CO luminosity.
+- **The excitation is H2's alone:** cell by cell, the emissivity ratio equals n(CO) times n(H2) within 0.3%.
+- **n(H2)/n(e-) in those cells** is 7.7e-6 to 7.4e-5 (median 2.9e-5).
+- **The same holds in the atomic PDR:** there too H atoms outnumber H2, and they are not colliders of CO.
+
+### Cloudy c25.00 (read-only, for comparison)
+- **Its CO file** (data/lamda/co@neufeld.dat) has p- and o-H2 only: Yang et al. 2010, extrapolated by Neufeld.
+- **For molecules, species2.cpp fills missing partners:**
+  - H atoms at 1.4 times the o-H2 rate (or the p-H2 or total-H2 rate);
+  - He at 0.7 times the total-H2 rate, when that exists (not for CO);
+  - protons at 1e-13 g_lo.
+
+  It adds no electron rate for molecules; its g-bar fallback for electrons is for non-molecular species only.
+- **So Cloudy excites CO by H atoms but not by electrons,** and MOCASSIN by neither.
+
+### Not known
+- How much electrons, H, He and H+ would add to CO's excitation, cooling and lines, in the transition zone and in
+  the atomic PDR. The CO lines that the benchmark pages compare (J_up <= 7) come from the molecular gas, where H2
+  dominates the colliders; that is expected, not measured.
+- Which data would serve: CO + e-, CO + H and CO + He rate coefficients at the temperatures of the transition zone
+  (3.6-8 kK in pn150k). The source is to be chosen and checked when this is planned.
+
+### For the implementation
+- Each new partner needs a rate table in the coolant file, in 3D-PDR's format and partner numbering.
+- The 3D-PDR coolant code already reads tables for e-, H, He and H+ when a file has them.
+- The densities of those partners are MOCASSIN's (n_e, n(H0), n(He0), n(H+)), as for C I, C II and O I (D-363).
+
+Status: future work (L-100).

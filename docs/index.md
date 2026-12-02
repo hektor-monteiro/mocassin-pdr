@@ -69,7 +69,7 @@ keyword moves a quantity from one code to the other.
 | Molecular abundances: the REDUCED network, 33 species, steady state | 3D-PDR, solved with CVODE |
 | Columns for self-shielding | the source-ward ray for the direct beam, and twelve HEALPix directions through the scattering sites for the diffuse field (3D build); a 1D slab otherwise |
 | H₂ formation on grains | {cite:t}`CazauxTielens2002`, at MOCASSIN's dust temperatures |
-| H₂ level populations, photodissociation rate and heating | the H₂ level model (3D build) |
+| H₂ level populations, photodissociation rate and heating, the rates of six H₂ reactions by level, and H⁻ in local balance with its two reactions | the H₂ level model (3D build) |
 | CO cooling and line emission | the chemistry's level populations, with escape probabilities along the rays |
 | C I, C II and O I lines and cooling | MOCASSIN's own atoms, with the chemistry's colliders and escape probabilities |
 

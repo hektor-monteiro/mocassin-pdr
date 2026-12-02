@@ -5,7 +5,9 @@
 Monte Carlo radiation field, dust and ionisation structure computed by MOCASSIN drive the chemistry, so
 that one model follows the gas from the H II region through the PDR into the molecular gas. The H2
 level model solves the rovibrational populations of H2 in every cell from that same field. It sets the
-H2 photodissociation rate and the H2 heating the model runs on, and gives the H2 line spectrum. It is
+H2 photodissociation rate and the H2 heating the model runs on, the rates of the reactions of H2 it
+resolves level by level, and the H- route of H2's formation and destruction, and gives the H2 line
+spectrum. It is
 not the official MOCASSIN; see [Licence and credits](#licence-and-credits).
 
 **MOCASSIN** is a fully 3D or 2D photoionisation and dust radiative transfer code which employs a Monte Carlo approach to the transfer of radiation through media of arbitrary geometry and density distribution. It was originally developed by Barbara Ercolano (https://mocassin.nebulousresearch.org/publications) for the modelling of photoionised regions like HII regions and planetary nebulae and has since expanded and been applied to a variety of astrophysical problems, including modelling clumpy dusty supernova envelopes, star forming galaxies, protoplanetary disks and inner shell fluorescence emission in the photospheres of stars and disk atmospheres.
@@ -32,6 +34,15 @@ standalone 3D-PDR on the models in `benchmarks/pdr/`.
 
 Recent changes that move results:
 
+  - **The H- route of H2 (D-498; DEVLOG-H2 H-057 to H-060).** In the 3D build the level model holds H-
+    in local balance on each cell's own field (photodetachment of McLaughlin et al. 2017). Its own
+    solution takes the dissociative attachment, e- + H2(v,J) -> H + H-, and the charge transfer
+    H+ + H2(v,J) -> H2+ + H level by level as sinks, and forms H2 by grains, H- + H and H2+ + H into
+    levels. The chemistry takes the H- route through two network rows set in each cell (H2 + e- -> H +
+    H- and H- + H -> H2 + e-) and H+ + H2 -> H2+ + H by level. The ionised gas's H2 falls to 1.8-3.2
+    times Cloudy's in hiipdr (it was 2.5-5.4) and 5.1-7.4 times in pn150k (7.6-22), and pn150k's
+    transition zone gains H2 (5.2 times Cloudy's at x(H+) 0.034, 1.5 before). Every line of
+    lineFlux.out moves by less than 0.11%.
   - **The H2 level model (D-429, v2.0).** In the 3D build, H2's photodissociation rate and heating come
     from its level populations, not from the network's single-line rate and 3D-PDR's fits. Results of
     every 3D PDR model differ from v1.x accordingly, and the model now gives the H2 line spectrum. See
@@ -67,7 +78,7 @@ keyword moves a quantity from one code to the other.
 | Molecular abundances: the REDUCED network, 33 species, steady state | 3D-PDR, solved with CVODE |
 | Columns for self-shielding | 3D-PDR's rays, 12 HEALPix directions per cell (`PDRGEOM=3D`), or a 1D slab |
 | H2 formation on grains | Cazaux & Tielens (2002, 2004), at MOCASSIN's dust temperature |
-| H2 level populations, H2 photodissociation rate, H2 heating | the H2 level model (3D build), on MOCASSIN's field and T_e and the chemistry's densities |
+| H2 level populations, H2 photodissociation rate, H2 heating, the rates of six H2 reactions by level, and H- in local balance with its two reactions | the H2 level model (3D build), on MOCASSIN's field and T_e and the chemistry's densities |
 | CO cooling and line emission | the chemistry's level populations, with escape probabilities along the rays |
 | C I, C II and O I lines and cooling | MOCASSIN's own atoms, with the chemistry's collision rates (H, H+, He, ortho/para-H2) and escape probabilities (D-363) |
 
@@ -82,7 +93,8 @@ Each Monte Carlo iteration runs these steps:
    balance. The thermal balance uses the chemistry's heating and cooling from the last iteration.
 3. From iteration `pdrStartIter` on, in the 3D build, solve the H2 levels in every cell with gas: one
    sweep, starting from the last populations, on this iteration's field. This gives the chemistry its
-   H2 photodissociation rate and the thermal balance its H2 heating.
+   H2 photodissociation rate, the coefficients of the H2 reactions it takes level by level and of the
+   H- route's two rows, and the thermal balance its H2 heating.
 4. Run the chemistry in every active cell on MOCASSIN's field, T_e, electron density and dust
    temperature. It returns the abundances and its heating and cooling.
 5. Solve the ionisation balance again, after the chemistry (D-404).
@@ -118,10 +130,18 @@ In each cell it solves:
 Every PDR iteration, it hands the rest of the model:
 
   - **the chemistry's H2 photodissociation rate**, in place of the network's single-line rate (H-012);
+  - **the coefficients of six reactions of H2**, each the mean over the populations of its levels' own
+    coefficients (D-492, H-060): C+ + H2 -> CH+ + H, O + H2 -> OH + H, C + H2 -> CH + H,
+    CH + H2 -> CH2 + H, OH + H2 -> H2O + H and H+ + H2 -> H2+ + H;
+  - **the H- route** (D-498, H-060): H- is held in local balance (`source/hminus_mod.f90`), the
+    populations carry the dissociative attachment and the charge transfer with H+ as sinks and the
+    formation by grains, H- + H and H2+ + H, and the chemistry takes H2 + e- -> H + H- and
+    H- + H -> H2 + e- through two rows set in each cell. H-'s own effect on the electrons is left out;
   - **three heating terms for the thermal balance**, in place of 3D-PDR's (H-013): formation,
     dissociation, and collisional exchange within X. The last of these is also H2's line cooling.
 
-On the finished model it writes `lineFluxH2.out`, `h2Cells.out` and `h2Pop.bin` (see
+On the finished model it writes `lineFluxH2.out`, `h2Cells.out`, `h2LevelRates.out`, `h2Hminus.out`
+and `h2Pop.bin` (see
 [Input and output files](#input-and-output-files)). `mocassinWarm` resumes the populations from
 `h2Pop.bin` (H-020).
 
@@ -342,6 +362,8 @@ PDR runs also write:
 | `lineFluxH2.out` | 3D build: the H2 lines above 10⁻⁶ of the strongest, integrated over the grid as optically thin and without dust extinction, in erg/s and relative to Hβ. |
 | `h2Cells.out` | 3D build, per cell: n(H2), T_e, the levels' Solomon rate beside the chemistry's own, the pumping rate, ortho/para, the fraction above 4100 cm⁻¹, the H2 heating terms, and the columns. |
 | `h2Pop.bin` | 3D build: the level populations of every cell (binary; the man page gives the layout). It is the checkpoint `mocassinWarm` resumes from. |
+| `h2LevelRates.out` | 3D build, for the cells of `pdrReacRates.out`: the six reactions of H2 taken level by level, each level's coefficient and the cell's mean (D-492). |
+| `h2Hminus.out` | 3D build, per cell: H- in local balance, its destruction by channel, the dissociative attachment and the charge transfer with H+ per H2, and the H2 formed by grains, H- + H and H2+ + H (H-057 to H-060). |
 
 `thermBudget.out` is written by the last temperature solve, which comes before the last chemistry step.
 So its PDR heating column is one iteration older than `pdrGrid.out`. In a cell that is still changing,
