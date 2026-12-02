@@ -139,7 +139,7 @@ aesthetics. Resolved items are in section 4.
 | L-3 | The deep carbon turn is shallow at the production packet count, and CO is not converged | High | D-333, D-408 |
 | L-26 | The deep chemistry is Monte Carlo noise-limited per cell; past A_V 2 carbon is drawn in one of two states | High | D-351, D-365, D-405, D-408, D-411, D-469, D-476 |
 | L-37 | Unresolved ionization-front cells dominate the [O I] lines | High | D-362, D-365, D-379, D-381, D-382, D-474 |
-| L-43 | Transition-zone H2 is 14-230 times Cloudy's | High | D-387, D-389, D-395, H-002, H-021, H-023 |
+| L-43 | Transition-zone H2 is 14-230 times Cloudy's (h2-model since H-060: 1.8-12.5x in the ionized gas, 5.2x at pn150k's x(H+) 0.034) | High | D-387, D-389, D-395, H-002, H-021, H-023, H-057 to H-060 |
 | L-46 | The network has no chlorine, 25-50% of Cloudy's H2 sink in pn150k's shielded gas | High | D-399, D-400, D-401 |
 | L-55 | Molecular cells whose held PDR heating swings; their H2 rotational lines are not converged | High | H-043, D-421, D-468 |
 | L-4 | The diffuse field's formal solution recovers 52-130% of the Monte Carlo's, unexplained | Medium | D-348 |
@@ -481,6 +481,36 @@ rate choices (H2+ dissociative recombination above 300 K; H+ + H2).
 this zone's H2 from the chemistry. Whether the zone adds collisional H2
 emission, as Aleman & Gruenwald find, turns on that abundance (DEVLOG-H2 H-002,
 open).
+
+**On h2-model since 2026-12-02 (DEVLOG-H2 H-057 to H-060):** the level model
+carries H- in local balance, the dissociative attachment by level, H+ + H2(v,J)
+-> H2+ + H by level, and the levels into which H- + H and H2+ + H form, and
+hands them to the chemistry (the H- route's rows 333 and 334, row 154 by level).
+
+- **Measured on the benchmarks**, against Cloudy at the same x(H+):
+  - **hiipdr's ionized gas:** H2 falls to 1.8-3.2x Cloudy's, and to 12.5x at
+    x(H+) 0.990. It was 2.5-5.4x and 16.3x.
+  - **pn150k's ionized gas:** H2 falls to 5.1-7.4x Cloudy's (it was 7.6-22x).
+
+  The new-over-old ratios equal H-059's trial projections within 0.01.
+- **The transition zone's H2 rises.** pn150k's x(H+) 0.034 goes from 1.5x to
+  5.2x Cloudy's. There H- + H, which makes 93% of Cloudy's H2 (H-057), now
+  forms H2 here too.
+- **What remains of the excess goes with the attachment.** The level-resolved
+  rate is a fiftieth of Cloudy's lumped attachment from H2*. That attribution
+  is untested: the test would be Cloudy with a level-resolved attachment.
+  Reported, not tuned.
+- **Lines:**
+  - every line of lineFlux.out moves under 0.11%;
+  - H2 1-0 S(1) +0.3% (hiipdr) and +1.6% (pn150k), total H2 lines +0.2% and
+    +0.8%;
+  - CO up to J_up 12 within 1.2%.
+- **Weak lines from pn150k's warm transition zone rise most:**
+  - CO from J_up 15 rises 2.9-12x, and is 2.4e-9 of its CO luminosity.
+  - High-J H2 lines rise up to 1.9x.
+  - Their emissivity follows n(CO) n(H2): 12co.dat's only collision partners
+    are p- and o-H2, where electrons outnumber H2 3e4 times. CO excitation by
+    electrons is missing, and its size is not measured.
 
 **L-46. The network has no chlorine, a quarter to a half of Cloudy's H2 sink
 in pn150k's shielded gas** (D-399; DEVLOG-H2 H-026). In Cloudy's model of the
