@@ -7639,5 +7639,65 @@ maxIterateMC 10 (15:38-15:47, rc 0).
 2%) is met.** Row 334's two deepest cells (0.82, 0.71) carry n_e, which moves
 most there.
 
+### Part 3, hiipdr: hii-41j (2026-12-01)
+hii-41j ran 15:48-21:03 (rc 0), against hii-41i (H-059's binary, same
+input). Analysis: runs/h060/ana/hm060.py (hm060_hii.txt/json) and
+h2lines060.py.
+- **initPDR:** only the reaction count (334) and the H- route's line (333,
+  334) are new.
+- **[D220]:** 0.0000, 0 cells off.
+- **Col 27 = col 21 and col 33 = col 31** exactly.
+- **The network's rows against the level model's values,** at the 16
+  sampled cells:
+  - **333:** 0.970-1.011.
+  - **154:** 0.970-1.006.
+  - **334:** ionized cells 0.992-1.000; x(H+) 0.0018: 0.888; deep PDR
+    1.00, 0.96, 1.14 and 2.67.
+
+  Prediction 7 (within 5%) holds for 333 and 154. It is missed for row 334
+  in three cells outside the ionized gas. Row 334 carries n_e, which still
+  moves between iterations there; it is H-060's smoke-F lag, and the H-
+  route is negligible in that gas.
+- **n(H2) new/old by x(H+):**
+  - > 0.9: 0.576-1.294 (median 0.607);
+  - 0.1-0.9: 1.32-2.54 (median 1.98);
+  - 0.01-0.1: 1.10-3.30 (median 2.70);
+  - < 0.01: median 1.000 (p10 1.000, p90 1.001; 0.81-1.18 in front cells).
+- **Against Cloudy, at H-057's sampled cells:**
+
+| x(H+) | H2 M/C before (hii-41i) | after (hii-41j) | new/old | H-059 trial projection |
+| --- | --- | --- | --- | --- |
+| 0.99994 | 2.51 | 1.92 | 0.76 | 0.76 |
+| 0.99991 | 2.48 | 1.80 | 0.73 | 0.72 |
+| 0.99981 | 3.22 | 2.09 | 0.65 | 0.65 |
+| 0.99973 | 3.55 | 2.21 | 0.62 | 0.62 |
+| 0.99945 | 4.45 | 2.63 | 0.59 | 0.59 |
+| 0.99915 | 5.44 | 3.15 | 0.58 | 0.58 |
+| 0.99043 | 16.31 | 12.48 | 0.77 | 0.77 |
+
+  The H- columns are unchanged against Cloudy: photodetachment 1.33-1.58x,
+  n(H-) 0.72-1.02x.
+- **Lines, new/old:**
+  - lineFlux.out (ionic and recombination): 0.9999-1.0002;
+  - lineFluxMol.out (CO, C, C+, O): 0.996-1.019;
+  - lineFluxH2.out:
+    - 1-0 S(1) 1.0033, 1-0 S(0) 1.0007, 2-1 S(1) 1.0033, 0-0 S(1) 1.0002;
+    - median 1.004, range 0.9998-1.23 (the highest are weak high-v lines);
+    - two new lines pass the file's 1e-6 cut.
+- **Cost:** the final level-model call takes 496.9 s against 537.0 s; the
+  run 5:14:38 against 5:39:35 (the machine's variance).
+
+**Scored (hiipdr):**
+1. **Build:** as predicted.
+2. **smoke-E:** passed after Revision 1.
+3. **Ionized-gas H2:** as predicted. The ratios equal H-059's trial
+   projections to 0.01 at every sampled cell; 1.80-3.15x Cloudy and 12.5x at
+   0.990, against the predicted 1.8-3.2x and 12.6x.
+5. **The PDR:** within 1% in the bulk.
+6. **Lines:** within every predicted range.
+7. **Rows 333 and 154** within 5%. Row 334 is outside it in three deep
+   cells.
+8. **Cost:** no increase beyond the variance.
+
 ### Status
-Part 2: hii-41j and pn-61j (queue2).
+Part 2: pn-61j running (started 21:03).
