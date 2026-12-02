@@ -193,6 +193,11 @@ module pdr_mod
     ! Found by structure at initPDRnetwork, as D-163 finds the linked channels.
     integer :: iCr358(5) = 0, iPh358(5) = 0, iRec358(5,4) = 0, nRec358(5) = 0
     integer :: iH2cr358 = 0
+    ! H-060: the network's two rows of the H- route, whose H- it does not hold
+    ! (hminus_mod does): H2 + e- -> H + H- (iHmDA) and H- + H -> H2 + e-
+    ! (iHmAD), found by structure at initPDRnetwork; the level model sets their
+    ! coefficients per cell (grid%h2HmK)
+    integer :: iHmDA = 0, iHmAD = 0
     character(len=2), parameter :: lnk358(5) = (/ 'H ', 'He', 'C ', 'O ', 'Mg' /)
     ! D-402 (was D-358, H and O only): the solver's own X+/X against
     ! MOCASSIN's stage 2 over stage 1, per iteration, for every linked
@@ -807,6 +812,12 @@ module pdr_mod
                 & any(adjustl(pdrProduct(iR,:)) == 'H2+') .and. &
                 & any(adjustl(pdrProduct(iR,:)) == 'e-')) iH2cr358 = iR
         end do
+        do iR = 1, pdrNreacMod
+           if (any(adjustl(pdrReactant(iR,:)) == 'H2') .and. any(adjustl(pdrReactant(iR,:)) == 'e-') .and. &
+                & any(adjustl(pdrProduct(iR,:)) == 'H-')) iHmDA = iR
+           if (any(adjustl(pdrReactant(iR,:)) == 'H-') .and. any(adjustl(pdrReactant(iR,:)) == 'H') .and. &
+                & any(adjustl(pdrProduct(iR,:)) == 'H2')) iHmAD = iR
+        end do
         if (taskid == 0) then
            print*, "! initPDR: MOCASSIN's ionization and recombination rates enter the solve (D-358):"
            do iLnk = 1, 5
@@ -815,6 +826,7 @@ module pdr_mod
                    & iPh358(iLnk), "  recombination", iRec358(iLnk,1:4)
            end do
            print '(a,i4)', " !   H2 -> H2+ slot", iH2cr358
+           print '(a,2i5)', " ! initPDR: the H- route's rows H2 + e- -> H + H- and H- + H -> H2 + e- (H-060)", iHmDA, iHmAD
         end if
 
         ! D-402: the network's charge transfer of each linked element with
@@ -3755,6 +3767,14 @@ module pdr_mod
         ! populations of each level's own coefficient (applyH2LevelRates)
         hlrSet = .false.
         if (allocated(grid%h2Pop)) call applyH2LevelRates(grid%h2Pop(cellP,:), Tg)
+        ! H-060: the H- route's two rows at the level model's coefficients for
+        ! this cell (hminus_mod): the attachment net of the H- that returns to
+        ! H2 [cm^3 s^-1] and the H- + H formation from radiative attachment
+        ! per H atom [s^-1]
+        if (allocated(grid%h2HmK)) then
+           if (iHmDA > 0) pdrRate(iHmDA) = dble(max(grid%h2HmK(cellP,1), 0.))
+           if (iHmAD > 0) pdrRate(iHmAD) = dble(max(grid%h2HmK(cellP,2), 0.))
+        end if
 #endif
         ! D-403: charge transfer of the linked elements with hydrogen at the
         ! one coefficient ionBalance used for this cell (pdrCtCoef, at the
@@ -5246,6 +5266,7 @@ module pdr_mod
              & h2LineShieldPrep, h2LineShieldEval, h2CollHeat, h2V, h2J
         use functions_module, only : H2_FORMATION_RATE
         use grid_mod, only : getVolume
+        use hminus_mod, only : hmRead, hmPhotoRate, hmCell, hmNOut, hmLevels, hmBalance, hmRA   ! H-057, H-060
         implicit none
         include 'mpif.h'
 
@@ -5254,7 +5275,7 @@ module pdr_mod
 
         ! per-cell results: 1-3 the rates (h2Sol, h2Pump, h2SolChem), then
         ! nDg diagnostics (h2Diag), then the three heating terms (h2Heat)
-        integer, parameter          :: nGrp = 4, nHb = 150, nDg = 7, nR1 = 3 + nDg + 3
+        integer, parameter          :: nGrp = 4, nHb = 150, nDg = 7, nR1 = 3 + nDg + 3 + 2
         double precision, parameter :: eVerg = 1.602176634d-12   ! [erg]
         double precision, parameter :: rydWN = 109737.31568d0
         double precision, parameter :: mH2g = 2.01588d0*1.66053907d-24
@@ -5293,6 +5314,13 @@ module pdr_mod
         double precision, allocatable :: hist(:,:,:), thin(:,:), gW(:), gLev(:,:), acc(:), wLev(:)
         real, allocatable             :: colStar(:,:), popTmp(:,:), popSum(:,:), r1Tmp(:,:), r1Sum(:,:)
         double precision :: dens(h2NColl)
+        ! H-057: H- and the attachment on the finished model (hminus_mod)
+        logical :: lgHm
+        double precision :: hmA, hmB, hmG, gPdHm, kH2pHm, hcA, hcB, hcG, kCxHm
+        double precision, allocatable :: hmTmp(:,:), hmSum(:,:)
+        ! H-060: the H- route and H+ + H2(v) in the level model's own solution
+        double precision, allocatable :: hmKad(:), hmKda(:), hmKcx(:), hmPhiAD(:), hmPhiH2p(:), hmSink(:), phiMix(:)
+        double precision :: hmD(8), hmKAt, hmNe, hmNH0, hmNHp, hmFRA, hmNHm, hmFAD, hmRAD, hmFH2p, hmFGr, hmDaG, hmWTot
 
         if (nGrids /= 1 .or. lgPlaneIonization) then
            if (taskid == 0) print*, "! h2LevelModel: one grid and point sources only so far - skipped"
@@ -5321,6 +5349,8 @@ module pdr_mod
            else
               call readH2LevelRates(PREFIX//"/share/mocassin/dataPDR/rates_h2_levels.d")
            end if
+           ! H-057: H- and its reactions with H2 by level (hminus_mod), on every rank
+           call hmRead(trim(h2Dir), taskid == 0)
         end if
 
         nCel = grid(1)%nCells
@@ -5332,7 +5362,8 @@ module pdr_mod
              & N12(h2NX,12), hist(nHb,h2NX,nGrp), thin(h2NX,nGrp), gW(nGrp), gLev(h2NX,nGrp), &
              & bLo(h2NX,nGrp), bHi(h2NX,nGrp), acc(h2NX), wLev(h2NX), &
              & colStar(h2NX,0:nCel), popTmp(0:nCel,h2NX), popSum(0:nCel,h2NX), r1Tmp(0:nCel,nR1), &
-             & r1Sum(0:nCel,nR1), stat=err)
+             & r1Sum(0:nCel,nR1), hmKad(h2NX), hmKda(h2NX), hmKcx(h2NX), hmPhiAD(h2NX), hmPhiH2p(h2NX), &
+             & hmSink(h2NX), phiMix(h2NX), stat=err)
         if (err /= 0) then
            print*, "! h2LevelModel: can'ln allocate"; stop
         end if
@@ -5348,6 +5379,9 @@ module pdr_mod
            grid(1)%h2Heat = 0.
         end if
         if (.not.allocated(grid(1)%h2Diag)) allocate(grid(1)%h2Diag(0:nCel,nDg))
+        if (.not.allocated(grid(1)%h2HmK)) then
+           allocate(grid(1)%h2HmK(0:nCel,2)); grid(1)%h2HmK = 0.
+        end if
         ! the last call's Solomon rates, which the chemistry has used since
         ! (stage B): kept to say how far this call moves them
         allocate(solPrev(0:nCel))
@@ -5385,6 +5419,41 @@ module pdr_mod
            end if
         end do
         fLWd = draineWindowShare()
+        ! H-057, H-060: the network's H + H2+ -> H2 + H+, whose molecules the
+        ! level model's solution forms in the levels of hplus_h2_cx.dat's shares
+        hmA = -1.d0; hmB = 0.d0; hmG = 0.d0
+        do iR = 1, pdrNreacMod
+           if (trim(adjustl(pdrProduct(iR,1))) /= "H2" .or. trim(adjustl(pdrProduct(iR,2))) /= "H+") cycle
+           if ((trim(adjustl(pdrReactant(iR,1))) == "H" .and. trim(adjustl(pdrReactant(iR,2))) == "H2+") .or. &
+             & (trim(adjustl(pdrReactant(iR,1))) == "H2+" .and. trim(adjustl(pdrReactant(iR,2))) == "H")) then
+              hmA = pdrAlpha(iR); hmB = pdrBeta(iR); hmG = pdrGamma(iR); exit
+           end if
+        end do
+        ! H-059: the network's H+ + H2 -> H2+ + H, written beside the
+        ! level-resolved one of the diagnostic
+        hcA = -1.d0; hcB = 0.d0; hcG = 0.d0
+        do iR = 1, pdrNreacMod
+           if (trim(adjustl(pdrProduct(iR,1))) /= "H2+" .or. trim(adjustl(pdrProduct(iR,2))) /= "H") cycle
+           if ((trim(adjustl(pdrReactant(iR,1))) == "H+" .and. trim(adjustl(pdrReactant(iR,2))) == "H2") .or. &
+             & (trim(adjustl(pdrReactant(iR,1))) == "H2" .and. trim(adjustl(pdrReactant(iR,2))) == "H+")) then
+              hcA = pdrAlpha(iR); hcB = pdrBeta(iR); hcG = pdrGamma(iR); exit
+           end if
+        end do
+        lgHm = nSweepMax > 1
+        if (hmA < 0.d0) then
+           print*, "! h2LevelModel: the network has no H + H2+ -> H2 + H+ (H-057)"; stop
+        end if
+        if (lgHm .and. hcA < 0.d0) then
+           print*, "! h2LevelModel: the network has no H+ + H2 -> H2+ + H (H-059)"; stop
+        end if
+        if (iHmDA <= 0 .or. iHmAD <= 0) then
+           print*, "! h2LevelModel: the network lacks the H- route's rows (H-060)", iHmDA, iHmAD; stop
+        end if
+        if (lgHm) then
+           allocate(hmTmp(0:nCel,hmNOut), hmSum(0:nCel,hmNOut))
+           if (.not.allocated(grid(1)%h2Hm)) allocate(grid(1)%h2Hm(0:nCel,hmNOut))
+           grid(1)%h2Hm = 0.d0
+        end if
 
         ! H-020: a warm start resumes the populations the run it continues
         ! wrote (output/h2Pop.bin, h2Lines_mod) when the file describes this
@@ -5457,6 +5526,7 @@ module pdr_mod
            tm(9) = mpi_wtime() - t1
 
            popTmp = 0.; r1Tmp = 0.
+           if (lgHm) hmTmp = 0.d0
            tLoop = mpi_wtime()
            nSolved = 0; nNoGrain = 0; nIter = 0
            tCel = 0.d0
@@ -5497,7 +5567,12 @@ module pdr_mod
            grid(1)%h2Pop = popSum
            grid(1)%h2Sol = r1Sum(:,1); grid(1)%h2Pump = r1Sum(:,2); grid(1)%h2SolChem = r1Sum(:,3)
            grid(1)%h2Diag = r1Sum(:,4:3+nDg)
-           grid(1)%h2Heat = r1Sum(:,4+nDg:nR1)
+           grid(1)%h2Heat = r1Sum(:,4+nDg:6+nDg)
+           grid(1)%h2HmK = r1Sum(:,7+nDg:8+nDg)
+           if (lgHm) then
+              call mpi_allreduce(hmTmp, hmSum, (nCel+1)*hmNOut, mpi_double_precision, mpi_sum, mpi_comm_world, ierr)
+              grid(1)%h2Hm = hmSum
+           end if
            i = nSolved; call mpi_allreduce(i, nSolved, 1, mpi_integer, mpi_sum, mpi_comm_world, ierr)
            i = nNoGrain; call mpi_allreduce(i, nNoGrain, 1, mpi_integer, mpi_sum, mpi_comm_world, ierr)
            i = nIter; call mpi_allreduce(i, nIter, 1, mpi_integer, mpi_sum, mpi_comm_world, ierr)
@@ -5572,6 +5647,8 @@ module pdr_mod
              & beta, pops, kdiss, pump, hDis, phi, phi1, phiB, Ncol, dN, cLev, dLev, Ns, N12, hist, thin, &
              & gW, gLev, bLo, bHi, acc, wLev, colStar, popTmp, popSum, r1Tmp, r1Sum, &
              & workOrd, cI, cJ, cK, tCel, tCelSum)
+        if (lgHm) deallocate(hmTmp, hmSum)
+        deallocate(hmKad, hmKda, hmKcx, hmPhiAD, hmPhiH2p, hmSink, phiMix)
 
       contains
 
@@ -5922,6 +5999,21 @@ module pdr_mod
              phi = phi/sum(phi)
           end if
 
+          ! ---- H-060: the H- route and H+ + H2(v) (hminus_mod) at this cell's
+          ! T, field and the chemistry's last densities: each level's
+          ! coefficients, the photodetachment, the formation by grains (phi,
+          ! above) and by H2+ + H, and the attachment and the charge transfer
+          ! as sinks out of every level
+          hmNe = nH*grid(1)%pdrAbun(cellP,pdrNelect)
+          hmNH0 = nH*grid(1)%pdrAbun(cellP,pdrNHsp)
+          hmNHp = nH*grid(1)%pdrAbun(cellP,NPROTON)
+          call hmLevels(T, hmKad, hmKda, hmKcx, hmPhiAD, hmPhiH2p, hmKAt)
+          gPdHm = hmPhotoRate(grid(1)%Jste(cellP,:), grid(1)%Jdif(cellP,:), nuArray, lgDebug)
+          kH2pHm = hmA*(T/300.d0)**hmB*exp(-hmG/T)
+          hmFGr = (wSil + wGra)*nH*hmNH0
+          hmFH2p = kH2pHm*nH*grid(1)%pdrAbun(cellP,NH2x)*hmNH0
+          hmSink = hmNe*hmKda + hmNHp*hmKcx
+
           tm(7) = tm(7) + mpi_wtime() - tq
           ! ---- solve; the colliding ortho and para H2 and the cell's own
           ! column are the solution's
@@ -5948,7 +6040,20 @@ module pdr_mod
              else
                 eta = etaDir*shDir + etaDif*shDif
              end if
-             call h2Solve(T, dens, eta, phi, pops, kdiss, pump, beta=beta, heatDis=hDis)
+             ! H-060: H- in local balance on these populations, and the
+             ! molecules formed shared by rate among grains, H- + H and H2+ + H
+             hmDaG = hmNe*sum(pops*hmKda)
+             call hmBalance(T, hmNe, hmNH0, hmNHp, nH*grid(1)%pdrAbun(cellP,NHEx), &
+                  & nH*(grid(1)%pdrAbun(cellP,NCx) + grid(1)%pdrAbun(cellP,NOx) + grid(1)%pdrAbun(cellP,NMGx)), &
+                  & gPdHm, dnH2*hmDaG, hmD, hmFRA, hmNHm, hmFAD)
+             hmRAD = hmKAt*hmNHm*hmNH0
+             hmWTot = hmFGr + hmRAD + hmFH2p
+             if (hmWTot > 0.d0) then
+                phiMix = (hmFGr*phi + hmRAD*hmPhiAD + hmFH2p*hmPhiH2p)/hmWTot
+             else
+                phiMix = phi
+             end if
+             call h2Solve(T, dens, eta, phiMix, pops, kdiss, pump, sink=hmSink, beta=beta, heatDis=hDis)
              tm(5) = tm(5) + mpi_wtime() - tq
              foNew = sum(pops, mask=h2Ortho)
              nIter = nIter + 1
@@ -5962,6 +6067,16 @@ module pdr_mod
 
           tq = mpi_wtime()
           popTmp(cellP,:) = real(pops)
+          ! H-060: H- on the populations kept, and the chemistry's two rows of
+          ! the H- route: the attachment net of the H- that returns to H2
+          ! [cm^3 s^-1], and the H- + H formation from radiative attachment per
+          ! H atom [s^-1]
+          hmDaG = hmNe*sum(pops*hmKda)
+          call hmBalance(T, hmNe, hmNH0, hmNHp, nH*grid(1)%pdrAbun(cellP,NHEx), &
+               & nH*(grid(1)%pdrAbun(cellP,NCx) + grid(1)%pdrAbun(cellP,NOx) + grid(1)%pdrAbun(cellP,NMGx)), &
+               & gPdHm, dnH2*hmDaG, hmD, hmFRA, hmNHm, hmFAD)
+          r1Tmp(cellP,7+nDg) = real(sum(pops*hmKda)*(1.d0 - hmFAD))
+          r1Tmp(cellP,8+nDg) = real(hmRA(T)*hmNe*hmFAD)
           r1Tmp(cellP,1) = real(sum(pops*kdiss))
           r1Tmp(cellP,2) = real(sum(pops*pump))
 
@@ -5997,6 +6112,14 @@ module pdr_mod
           r1Tmp(cellP,11) = real(sum(pops*hDis)*eVerg)              ! dissociation, per H2 [erg s^-1]
           r1Tmp(cellP,12) = real(h2CollHeat(T, dens, pops))         ! collisions within X, per H2 [erg s^-1]
           r1Tmp(cellP,13) = real(eKin*dble(hPlanck)*dble(c))        ! kinetic, per H2 formed [erg]
+          ! H-057: the diagnostic on the finished model (output/h2Hminus.out),
+          ! on the solution above, which since H-060 carries the H- route
+          if (lgHm) then
+             kCxHm = hcA*(T/300.d0)**hcB*exp(-hcG/T)
+             call hmCell(T, hmNe, hmNH0, hmNHp, dnH2, nH*grid(1)%pdrAbun(cellP,NHEx), &
+                  & nH*(grid(1)%pdrAbun(cellP,NCx) + grid(1)%pdrAbun(cellP,NOx) + grid(1)%pdrAbun(cellP,NMGx)), &
+                  & nH*grid(1)%pdrAbun(cellP,NH2x), kH2pHm, kCxHm, hmFGr, gPdHm, pops, kdiss, hmTmp(cellP,:))
+          end if
           tm(8) = tm(8) + mpi_wtime() - tq
         end subroutine solveCell
 
@@ -6140,6 +6263,8 @@ module pdr_mod
               hlrTyp(e) = 1
            case ("red")
               hlrTyp(e) = 2
+           case ("cx")
+              hlrTyp(e) = 3          ! H-060: by v, hminus_mod's H+ + H2(v) -> H2+ + H
            case default
               print*, "! readH2LevelRates: unknown type: ", trim(line); stop
            end select
@@ -6217,12 +6342,14 @@ module pdr_mod
       !-----------------------------------------------------------------
       subroutine applyH2LevelRates(pop, T)
         use h2_mod, only : h2NX, h2E
+        use hminus_mod, only : hmCxLevels
         implicit none
         real, intent(in)             :: pop(:)
         double precision, intent(in) :: T
         double precision, parameter  :: hcK = 1.4387769d0       ! hc/k [cm K]
         integer          :: s, l, e, iR
         double precision :: sw, k, kl, Tl
+        double precision :: kcxL(h2NX)
 
         hlrSet = .false.
         if (hlrN == 0) return
@@ -6231,6 +6358,8 @@ module pdr_mod
            sw = sw + dble(max(pop(l), 0.))
         end do
         if (sw <= 0.d0) return
+        ! H-060: lines of type cx take H+ + H2(v) -> H2+ + H by the level's v
+        if (any(hlrTyp == 3)) call hmCxLevels(T, kcxL)
         do s = 1, hlrN
            iR = hlrRow(s)
            hlrKnet(s) = pdrRate(iR)
@@ -6244,6 +6373,8 @@ module pdr_mod
                  Tl = T
                  if (hlrG(e) < 0.d0 .and. T < hlrTmin(e)) Tl = hlrTmin(e)
                  k = hlrA(e)*(Tl/300.d0)**hlrB(e)*exp(-hlrG(e)/Tl)
+              else if (hlrTyp(e) == 3) then
+                 k = kcxL(l)
               else
                  k = pdrAlpha(iR)*(T/300.d0)**pdrBeta(iR) &
                       & *exp(-max(0.d0, pdrGamma(iR) - hcK*h2E(l))/T)

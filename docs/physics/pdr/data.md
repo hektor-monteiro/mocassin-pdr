@@ -1,6 +1,6 @@
 (app:data)=
 # Data files on this path
-The table lists the data files that enter the path from the field to the molecules, with the source of their content. For the H$_2$ files the source is the one the file’s own header gives, completed where the header is not the primary source ({ref}`sec:h2data`); `dataPDR/h2/` is a copy of Cloudy c25.00’s `data/h2/`, unmodified.
+The table lists the data files that enter the path from the field to the molecules, with the source of their content. For the H$_2$ files the source is the one the file’s own header gives, completed where the header is not the primary source ({ref}`sec:h2data`); `dataPDR/h2/` holds Cloudy c25.00’s `data/h2/` files unmodified, and `hminus_photodetach.dat`, the H$^-$ photodetachment cross-section of McLaughlin et al. (2017), which only the diagnostic of {devlog}`H-057` reads ({devlog}`H-058`), and `hplus_h2_cx.dat`, the H$^+$ + H$_2(v)$ charge transfer of the same diagnostic ({devlog}`H-059`).
 
 :::{list-table} Data files on the path from the field to the molecules.
 :name: tab:datafiles
@@ -12,9 +12,9 @@ The table lists the data files that enter the path from the field to the molecul
 * - `dataPDR/species_reduced.d`
   - the 33 species, initial abundances (unused: seeding is MOCASSIN’s) and masses; 3D-PDR {cite:p}`Bisbas2012`
 * - `dataPDR/rates_reduced.d`
-  - 332 reactions in UMIST format: number, reactants, products, $\alpha$, $\beta$, $\gamma$, source code, $T_{\min}$, $T_{\max}$, accuracy; 331 from 3D-PDR (a subset of UMIST, {cite:t}`Woodall2007` or {cite:t}`McElroy2013`, release not recorded; {ref}`sec:network`); reaction 332 added in this project with the coefficient of Cloudy’s `mole_co_umisthack.dat`, attributed there to {cite:t}`Janev1987`; reactions 94 and 95 (C$^+$ + OH) carry the rate of {cite:t}`Dagdigian2019` ({devlog}`D-489`)
+  - 334 reactions in UMIST format: number, reactants, products, $\alpha$, $\beta$, $\gamma$, source code, $T_{\min}$, $T_{\max}$, accuracy; 331 from 3D-PDR (a subset of UMIST, {cite:t}`Woodall2007` or {cite:t}`McElroy2013`, release not recorded; {ref}`sec:network`); reaction 332 added in this project with the coefficient of Cloudy’s `mole_co_umisthack.dat`, attributed there to {cite:t}`Janev1987`; reactions 94 and 95 (C$^+$ + OH) carry the rate of {cite:t}`Dagdigian2019` ({devlog}`D-489`); reactions 333 and 334, the level model's H$^-$ route, are 0 in the file and set in each cell ({devlog}`H-060`)
 * - `dataPDR/rates_h2_levels.d`
-  - rate coefficients of five reactions of H$_2$ by rovibrational level, 150 lines ({ref}`sec:h2levels`, {numref}`tab:h2levels`):
+  - rate coefficients of six reactions of H$_2$ by rovibrational level, 151 lines ({ref}`sec:h2levels`, {numref}`tab:h2levels`):
     - C$^+$ + H$_2$: the supplementary state-to-state tables (Part A) of {cite:t}`GonzalezLezana2026`, summed over products for each of 31 initial levels and fitted here at 50–1500 K;
     - O + H$_2$: Table 1 of {cite:t}`Veselinova2021`, as printed;
     - OH + H$_2$($v\ge1$): the H$_2$($v=1$) coefficient of {cite:t}`Agundez2010`;

@@ -54,6 +54,21 @@ DEVLOG.md and arrives here by merge.
 | H-043 | **Molecular cells whose held PDR heating swings between iterations (found in H-042's runs).** In 18-23 K1a cells and 95-119 hiipdr cells per run (x(H2) > 0.1), the PDR heating the last temperature search held is over 3x what the written model rebuilds for heat(5..10): cosmic rays, turbulence, the chemistry's 13 tagged reactions, and the levels' three terms. Bulk median 0.97-1.00; cold cells close to 2%. Already in the K1a baselines, before D-420. It carried D-421's H2 line misses: dust10 (51,1,1) at 955 K holds 1.51e-22 per H against a rebuilt -1.73e-22. The held value is the previous iteration's (updateCell runs before pdrStep, and D-404's ion pass has no thermal balance), so the excess is at least partly a swing between iterations, not shown to be a missing term. Code read, and ruled out: damping, skipped cells, the local zeta, double-summed level results, an inconsistent level solve. Not resolved; the decisive record (heat(1:12) per pdrStep per cell) is a code change awaiting a plan and the user's word | Open | 2026-10-19 |
 | H-044 | **The D-420/D-421 binary installed into ~/.local/mocassin_h2 (the user: "install the new binary").** The four flavours, h2Test and h2Slab rebuilt at 338c272 with the h2 prefix: rc 0 (18:55-18:57). The replaced bin/ (bb4f9aa's, H-040; mocassin md5 8bbe67d7) is kept in runs/_h2prefix_backup_2026-10-19_d421/. make clean, then the 3D flavour installed: rc 0, binaries 18:57:59, pdr-coupling-v1.1-260-g338c272 (mocassin md5 5179c87e), data path in the prefix. The source is 01b782d's (no diff in source/, Makefile, tools/), and the installed mocassin differs from the binary D-421's runs used (81cfe877) in 29 bytes: 9 in the version string and the 20-byte build-id hash, nothing else. Every K1a run from here on has both fixes; the K1a pages and runs before it have neither. Production's ~/.local (3fb58aa-dirty, 2026-10-05) is not touched | Done | 2026-10-19 |
 | H-045 | **Pushing h2-model to GitHub (the user: "should I push ~/software/mocassin_h2 ?").** The branch is in the same repository, so it would go to hektor-monteiro/mocassin-pdr (public) as its own branch; main stays production's. It has no upstream, so with push.default upstream a plain `git push` fails: `git push -u origin h2-model` creates the branch and sets it. It adds 141 commits over production (H-001 on 2026-09-28 to the D-423 merge): 72 files, 27 of them dataPDR/h2, Cloudy c25.00's data copied unmodified with its zlib notice and sources in dataPDR/h2/README.md; largest blob 1.5 MB; no secrets found; runs/ ignored. Those commits exist on this disk only. Advice: push it after main, as a backup; it is work in progress (H-043 open). Nothing pushed **The user pushed h2-model (3395717) on 2026-10-21; production's release pdr-coupling-v1.2 (D-425) merged here as 1ed9714** | Done 2026-10-21 | 2026-10-20 |
+| H-046 | **This branch merged into production and released as `pdr-coupling-v2.0` (production DEVLOG D-429, D-430); H2 development continues here.** Merge c1ea374 on production, no conflict; four flavours, h2Test and h2Slab rc 0. Release check with the production build: hiipdr 31^3 reproduces this branch's d421-hii31 in every output file but summary.out's clock times; pn150k 41^3 against d405-pn41-d0 (D-418, D-420, D-421 measured there for the first time with the levels in the loop) healthy, ionized T_e x0.996, H2 lines within 0.22%, the cold cell to the dust temperature. The release commit 53c17eb came back here as a fast-forward; CLAUDE.md now carries one note true in both checkouts. Open items carried into the release: H-002, H-021/L-43, H-037, H-043 | Done | 2026-10-21 |
+| H-047 | **Production's release `pdr-coupling-v2.0.1` merged into this branch, with the D-438 fix (the user: "Apply the fix also to h2-model branch").** Merge 24e8e6c of production 7fdaa9e (D-432..D-439: documentation, licensing notices, the guards that let PDR builds run models without `pdr`), no conflict; this branch now differs from production only in DEVLOG-H2.md. Four flavours, h2Test and h2Slab build rc 0 (PREFIX ~/.local/mocassin_h2, not installed); HII40 on this branch's 3D build converges at 18 iterations, byte-identical to production's plain build | Done | 2026-10-24 |
+| H-048 | **Production's documentation increment 3 (D-440) merged into this branch (the user: "Merge what has been done in h2-model branch").** Merge d26e8f3 of production de586ae (D-440: tutorials/dust-gas-pdr, examples/tutorial, mocread multiChemistry support, h034_maps.py's data-directory fallback), no conflict; no change in source/, Makefile, data/ or dataPDR/, so nothing rebuilt; this branch again differs from production only in DEVLOG-H2.md. ~/.local/mocassin_h2 not reinstalled: its share/doc examples lack examples/tutorial until the next install | Done | 2026-10-24 |
+| H-049 | **Production's D-441 (dust-only models run; writeSED counts the light escaping from an inactive source cell) and D-442 (the 1D dust benchmark page) merged into this branch (the user: "Merge what has been done in h2-model branch then Proceed to increment 4").** Merge ebeeb9b of production 4135ebb, no conflict; the branch again differs from production only in DEVLOG-H2.md. Four flavours, h2Test and h2Slab build rc 0 (PREFIX ~/.local/mocassin_h2, not installed); p0tau10 (fixture + randomSeed 1001) on this branch's 3D build is byte-identical to production's D-441 T3 run in every output but summary.out's clock lines. ~/.local/mocassin_h2 still holds 92a17d3's binaries, without D-441 | Done | 2026-10-24 |
+| H-050 | **Production's release `pdr-coupling-v2.0.2` (D-443) and documentation increment 5 (D-444) merged in.** Merge 5a76742 of production 53eab97, no conflict; no change in source/, Makefile, data/ or dataPDR/ since H-049, so nothing rebuilt; the branch again differs from production only in DEVLOG-H2.md. D-444 records 26 defects of the MOCASSIN core as L-64..L-89 (none fixed); they apply to this branch equally. The v2.0.2 tag is on production's a048fc7, an ancestor of this merge | Done | 2026-10-25 |
+| H-051 | **Production's D-445 to D-463 merged in (the user, D-463: "merge these changes to the other branches in the repository").** Merge 2d6f697 of production 46f697d, no conflict; the branch again differs from production only in DEVLOG-H2.md. It brings in four source changes, each a change to what a run computes: D-447 (H I collisional excitation emitted), D-450 (re-emission diagnostic, a Q file's largest radius, hydrogen's charge transfer from higher stages), D-454 (SED.out continuum only, SEDlines.out) and D-462 (stochastic heating, qheat_mod). It also brings D-458 (Cloudy comparisons as a static sphere) and L-98 (D-463). The four flavours and h2Test, h2Slab and qhTest build with rc 0 (runs/h051/build.log). Nothing rerun or installed; ~/.local/mocassin_h2 is still 92a17d3's | Done | 2026-11-07 |
+| H-052 | **Production's D-463 close and D-464 merged in (the user, asked whether to bring docs and h2-model up to date: "yes").** Merge ace30ad of production 174c628, no conflict; the branch again differs from production only in DEVLOG-H2.md. Documentation only: L-99 records that the resonance lines (Lya among them) are not transferred, only destroyed at the emitting cell's escape probability, and D-464 recounts the original `resLinesTransfer` treatment. No source change, nothing rebuilt | Done | 2026-11-07 |
+| H-053 | **Production's D-465 to D-470 merged in (the user, after GitHub's main was updated: "update docs and h2-model").** Merge 374f6f3 of production 48bfdd5, no conflict; the branch again differs from production only in DEVLOG-H2.md. Documentation only, nothing rebuilt: source/, the Makefile, data/, dataPDR/ and tools/ are unchanged from 174c628 (D-466's fieldAverage was removed by D-467, which restored the source). It brings D-465 (the High limitations ranked), D-466/D-467 (fieldAverage built, tested and removed, tag d466-fieldaverage-reverted), D-468/D-469 (L-55 on hiipdr is L-26's field noise; pathStretch does not replace the packets) and D-470 (origin pushes over SSH; CLAUDE.md's "Pushing"). h2-model pushed to GitHub on the user's go-ahead, with docs (fast-forwarded to 48bfdd5) | Done | 2026-11-19 |
+| H-054 | **Production's D-471 to D-494 merged in (the user: "lets merge these changes into The h2 worktree").** Merge 63688d2 of production d7f73cd, no conflict; the branch again differs from production only in DEVLOG-H2.md. It brings in three source changes, each a change to what a run computes: D-489 (C+ + OH from Dagdigian 2019, rates_reduced.d), D-492 (five reactions of H2 by level from the level model's populations, dataPDR/rates_h2_levels.d, 3D build) and D-494 (the CO shielding of Visser et al. 2009, dataPDR/co_shield_visser2009.d, both builds). The four flavours and h2Test, h2Slab and qhTest build with rc 0 (runs/h054/build.log). Nothing rerun or installed: ~/.local/mocassin_h2 is still 2026-10-24's and its dataPDR has neither new file, which the new code needs (a missing file stops the run) | Done | 2026-11-26 |
+| H-055 | **Production's D-495 to D-497 merged in (the user: "merge recomb-chianti into production and The h2 worktree, update best model pages and documentation").** Merge 3f47264 of production c6e4818 (which merged recomb-chianti ecd81b8), with no conflict; the branch again differs from production only in DEVLOG-H2.md. One source change alters what a run computes. D-497: every stage's total recombination coefficient comes from CHIANTI 10.1's fits (Badnell RR and DR for most ions), through recomb_mod (readRecombData, recombAlpha) and data/recombination_chianti10.1.dat. radRecFit, dielectronic, the oxygen DR fallback (L-66, closed) and frontLines' V&F copy are gone. Through the chemistry's linked recombination (D-358), C+ + e- is Badnell's low-T DR: neutral C rises x2.5 behind the fronts. The level model's inputs (C and C+ colliders, e-) move with it. Production's A/B: hiipdr [S IV] 3.18 -> 1.11 of Cloudy; pn150k [C I] 609/370 0.46 -> 1.17; H2 lines -1.6 to +1.0%. Build check: four flavours, PREFIX=~/.local/mocassin_h2, then h2Test, h2Slab and qhTest, all rc 0 (runs/h055). The data file is installed into this prefix (md5 580275ea). pytest 109, sphinx rc 0, fortref only unpushed | Done | 2026-11-28 |
+| H-056 | **Production's D-497 documentation and Part 4 record merged in (the user: "merge production into h2-model again so it gets the docs and the DEVLOG").** Merge 50d4673 of production 2b38d29, with no conflict; the branch again differs from production only in DEVLOG-H2.md. The four commits (9a889a9, 12a8b71, f22bfe0, 2b38d29) change no source, Makefile, data, dataPDR or tools file, so nothing a run computes moves and no rebuild is needed. They bring the docs benchmarks on hii-41e, pn-61e and the Lexington D-497 runs, two number corrections, and DEVLOG D-497's Part 4. Docs: pytest 109 passed, sphinx rc 0, fortref check only fortref.unpushed. Nothing pushed. | Done | 2026-11-28 |
+| H-057 | **The ionized-zone H2 excess on the D-497 runs, and the way back into H-021's plan (the user: "lets go back to work on H2 excess in the ionized zone").** Measured on production's best runs hii-41e and pn-61e (h2-model's code is production's since H-055), with copies of D-495's scripts (runs/h057/ana). Radial medians, MOCASSIN over Cloudy: H2/nH 3.5-16x in hiipdr's ionized gas and 50x in its last bin before the front (D-495: 3.5-16x, 54x); 12-30x in pn150k's, 72x in its innermost bin and 137-147x at the front (D-495: 14-30x, 76x, 153-161x). D-497's recombination data moved it by at most 15%. Budgets at the same sampled cells: Cloudy destroys H2 12-49x (hii) and 20-62x (pn) faster per molecule, 95-99% of it by e- + H2* -> H + H-. MOCASSIN forms 0.20-0.34x and 0.37-0.42x of Cloudy's H2. The formation ratio times the destruction ratio reproduces the H2 ratio within 4%. D-495's attribution stands. In pn150k's transition zone (x(H+) 0.034) Cloudy makes 93% of its H2 by H + H- -> H2* + e-, and MOCASSIN makes 81% of its own by H + H2+ into ground H2; neither route exists in the other code. So H-021 steps 1-3 (H- in local balance, formation into levels, attachment out of them by detailed balance) are needed together. **Plan approved (stage A, measure only; the user chose stage A first, current literature, reruns of hii-41e and pn-61e).** New module hminus_mod, called by the level model's solveCell in the calls on the finished model only. It computes H- in local balance on the cell's own field, e- + H2(v,J) <-> H + H- level by level and a trial population solve, and writes output/h2Hminus.out. Nothing feeds back, so every other output must stay byte-identical. Data: photodetachment from Doughty, Fraser & McEachran 1966, Cloudy's table (McLaughlin et al. 2017 could not be obtained), and radiative attachment from it by detailed balance. Launay et al. 1991 by level, scaled to the measured total of Kreckel et al. 2010 (2.19x Launay's at 300 K, 1.30x at 1e4 K). Stenrup et al. 2009 for H- + H+; Barklem & Amarsi 2024 for electron detachment, 17-19x below the Janev fit Cloudy uses; Glover & Abel 2008 k15/k16/k28; UMIST for the metal ions. Levels above the H + H- energy (120 of 302) take the threshold value, and the exact reverse is written beside it (capped/exact 0.84-0.93 in the ionized gas). Predicted, among others: identity of every old output; the attachment per H2 at the sampled cells fixed in advance (hiipdr 4.0e-7..4.2e-8, pn150k 2.6e-6..7.0e-7 s-1); projected stage-B ionized-gas H2 1.8-9x Cloudy's (hiipdr) and 2-4x (pn150k). **Measured (hii-41h, pn-61h; every old output byte-identical, the attachment columns as predicted):** n(H-) within 25% of Cloudy's; photodetachment 0.94-1.48x (hii) and 1.26-2.37x (pn) Cloudy's, not attributed. The projected stage-B ionized-gas H2 is 2.0-3.9x Cloudy's in hiipdr and 3.6-9.4x in pn150k (6.5-12.7x with the trial populations); pn150k's prediction is missed. The level-resolved attachment is a fiftieth of Cloudy's lumped rate, and the H- route adds formation. In the transition zone the H- route adds more H2 than it removes (pn150k x(H+) 0.034: 1.5x -> 5.6x Cloudy's). The diagnostic costs +5-16% of the final level-model call and +0.8-2.5% of the run. Stage B is the user's decision | Measured | 2026-11-30 |
+| H-058 | **McLaughlin et al. 2017's H- photodetachment cross-section, obtained (the user sent the paper and pointed at the authors' database: "Attached is the McLaughlin et al. 2017 paper").** The archived database page (web.archive.org, 2016-05-15) predates the paper and holds no H- data; the journal's supplementary data (iopscience.iop.org/article/10.1088/1361-6455/aa6c1f/data) is reachable from this machine and gives both tables: h-pdcross_final (35909 points, 0.7543 eV - 100 keV, Mb; md5 3777ec3c) and h-rarate_final (radiative attachment, 20 K - 1e8 K; md5 47a3bcb6), kept in runs/h058/src. One stray point (a second 1000 eV line after 1090 eV, a copy of the first) breaks the order and is the only defect. Against Doughty 1966 (H-057's table): within 0.3-5% at 0.8-8 eV, 1.5-1.8x at 12-15 eV (the n = 2 resonances, 199 Mb peak at 10.93 eV), 0.73x at 24 eV, and nonzero above Doughty's 24.8 eV end. Detailed balance on its nodes gives the authors' attachment rates within 2.2% (20 K) to 2.6% (1e5 K). On MOCASSIN's bins, averaged per bin, the photodetachment rate of a 40 kK blackbody rises 11-12% and of a 150 kK one 22-32%; point values would hit or miss the narrow resonances (bin 350 of pn150k: 6.4 Mb at its centre, 13.9 Mb averaged). **Plan approved.** hminus_mod reads a table of any length (photon energy in eV, sigma in Mb). Sigma is linear between the points, the photodetachment sum takes sigma averaged over each frequency bin (pdInt, pdLocate), and the Milne integral is taken by trapezoids on the table's points; splineNat goes. The electron affinity is put in MOCASSIN's Rydberg unit (hcRyd is 109739.48 cm-1, not R_inf: a 2e-5 mix inherited from H-057, 0.17% of the attachment at 100 K). The new tools/h058_hminus_mclaughlin.py writes dataPDR/h2/hminus_photodetach.dat (md5 415004db, 35921 lines) from the supplementary file, and README, notices and docs follow. Measured by seeded 21^3 smoke pairs (hii-41e's input against H-057's smoke-B; pn-61e's input, old and new binary), with no full reruns. Predicted: every old output byte-identical, and in h2Hminus.out only the sigma-dependent columns move. Start-up values: sigma(1.46 eV) 3.950562e-17; attachment 1.018330e-16, 8.403714e-16, 3.135620e-15 at 1e2, 1e3, 1e4 K. Photodetachment new/old 1.08-1.14 (hii) and 1.15-1.35 (pn) in the ionized gas; attachment 1.013-1.035 at 5-15 kK; n(H-) 0.88-0.99. **Done (653a103).** One blocker in the runs (B1): the old binary had been given the new data file. Resolved by Revision 1, a copy of dataPDR with the pre-swap file. Both seeded pairs (hiipdr's and pn150k's inputs at 21^3) are byte-identical in every old output. In h2Hminus.out only the sigma-dependent columns move, and the start-up values are exactly those predicted. Column 7 matches the replica to the print. **The photodetachment rate rises only 3.7-9.6% (hiipdr) and 2.6-5.0% (pn150k) in the ionized gas, and 2.2-3.6% beyond the fronts.** The predictions were 8-14% and 15-35%, from a blackbody field: missed. The cells' photodetaching photons are therefore mostly at 1-5 eV, where the two cross-sections agree within 0.5-3.5%. So H-057's photodetachment ratios to Cloudy are a difference in the field at 1-5 eV, not in the cross-section; which part of the field is not tested. n(H-) in the ionized gas: 0.95-1.01 (hiipdr) and 1.02-1.03 (pn150k), where the attachment's +2-4% outweighs the detachment. In cold gas (10-40 K) the radiative attachment falls to 0.34-0.66 of Doughty's, which overstated the threshold. H-057's conclusions stand | Done | 2026-11-30 |
+| H-059 | **The level-resolved channels H-057 left out, measured before any hand-off (the user named two of H-057's stage-B options, "hand H- to the chemistry as measured, add the missing level-by-level channels first and re-measure"; asked for the order: "Channels first, then hand-off").** H-059 adds to the diagnostic, not to the chemistry: H+ + H2(v,J) -> H2+ + H, which is exothermic from v >= 4, and the levels into which H2+ + H -> H2 + H+ forms. Then hii-41 and pn-61 are rerun and re-measured. H-060 then hands H- and every measured channel to the chemistry. Found so far: Cloudy c25 has no level-resolved H+ + H2 -> H2+ + H. It puts all of H2+ + H into v = 4, J = 0 (mole_h2_form.cpp, after a Krstic preprint) and makes no H2* + H+ -> H2+ + H. MOCASSIN's REDUCED network has the thermal reaction (row 154, UMIST 1.0e-10 exp(-21200/T)), and D-492's rates_h2_levels.d could resolve it by level. In the diagnostic it is computed beside the network's, so that nothing feeds back. **Plan approved.** Data: Savin et al. 2004 for v = 0, and Janev, Reiter & Samm 2003 (Juelich Jul-4105, open; Maxwellian average of their fits, held from the threshold) for v = 1-14. The H2+ + H product shares come from Janev Table 44 (Krstic, H2+(v = 0)): v' = 4 takes 0.33 at 100 K and 0.83 at 1e4 K; the total stays the network's. The new tools/h059_hplus_h2_cx.py writes dataPDR/h2/hplus_h2_cx.dat (md5 9ee1cdc9). hmCell gains five columns (34): the network's and the level-resolved charge transfer per H2, its v >= 4 share, the trial's, and the share into v' = 4. The trial now takes the charge transfer as a sink and H2+ + H in those shares. In planning, on H-057's populations: 2-17% of the ionized gas's H2 is in v >= 4, so the level-resolved rate is 20-245x the network's thermal one and 0.5-0.9x the attachment. Projected stage-B H2 against Cloudy: hii 1.8-3.1x (H-057 2.0-3.8x), pn 2.7-6.2x (3.6-9.4x), pn transition zone 5.4x (5.6x): it does not reverse. Reruns hii-41i and pn-61i, with a smoke gate first. **Measured (62e4a65; smoke-D, hii-41i, pn-61i, every old output byte-identical; the new columns as predicted to the print).** The level-resolved charge transfer is 21-245x the network's thermal rate in the ionized gas, 76-96% of it from v >= 4. Projected stage-B H2 against Cloudy on the current populations: hiipdr 1.78-3.14x (13.0x at x(H+) 0.990), pn150k 2.69-6.34x; on the trial populations 1.79-3.15x and 5.1-7.4x. H-057 gave 1.97-3.81x and 3.7-9.5x. pn150k's transition zone (x(H+) 0.034) is 5.39x (trial 5.01x), against 1.49x now: the channels do not reverse H-057's result. H2+ returns to H2 there (f_back 0.62), and the H- route's formation dominates. In the trial, H2+ + H's new product levels raise the attachment by up to 1.5x and the transition zone's charge transfer by 1.18-1.29x; predicted to fall, both missed. On the full models, H-058's swap raises photodetachment by 1.04-1.10 (hii) and 1.03-1.16 (pn) in the ionized gas. Cost +0.7% of the final level-model call (pn). Next: H-060, the hand-off | Measured | 2026-12-01 |
+| H-060 | **The hand-off: H- and the measured level-resolved channels into the chemistry (the user, after H-059's results: "Plan H-060 now").** H-059 showed that the channels lower the projected ionized-gas H2 to 1.8-3.1x (hii) and 2.7-6.3x (pn) Cloudy's, but leave pn150k's transition zone at about 5x (1.5x now). The remaining gap is Cloudy's lumped H2* attachment (50x the level-resolved rate), to be reported, not tuned. The hand-off feeds back into the chemistry and the level populations, so the benchmarks rerun, and it merges to production only after them. **Plan approved (effective rows, the user's choice).** The level model's own solution takes the attachment and H+ + H2(v) as sinks and forms molecules by grains, H- + H and H2+ + H in proportion to their rates, with H- recomputed at every pass. The chemistry takes two appended rows: 333 (H2 + e- -> H + H-, the attachment net of the H- that returns) and 334 (H- + H -> H2 + e-, radiative attachment's H- that makes H2). Both are 0 in the file, set per cell from the level model and found by their non-species 'H-'. Row 154 goes by level through D-492's new type cx. Predicted: ionized-gas H2 x0.58-0.77 (hii) and x0.34-0.74 (pn), the pn transition zone x3.4, the PDR within 1%, rows 333/334/154 equal to the level model within 5%. Runs: smoke-E, then hii-41j and pn-61j. **Measured (f734f37; smoke-E, smoke-F, hii-41j, pn-61j).** smoke-E's rows check failed in neutral cells; Revision 1 attributed it to lag (the chemistry runs on the previous call's coefficients) and smoke-F confirmed it (median |ratio - 1| fell over tenfold). Conservation exact, inner convergence unchanged. Ionized-gas H2 new/old equals H-059's trial projection within 0.007 (hii) and 0.002 (pn): against Cloudy 1.80-3.15x and 12.5x at x(H+) 0.990 (was 2.48-5.44x, 16.3x) in hiipdr, 5.14-7.35x (was 7.6-22x) in pn150k. pn150k's transition zone x3.5-3.9 (5.2x Cloudy's at x(H+) 0.034, 0.47x at 0.015), where CO and OH rise with H2. PDR totals within 0.2%; pn150k's atomic cells just behind the front move up to x1.18 (0.06% of the H2). Rows 333/334/154 within 5% in the ionized gas; missed in a few PDR cells (lag) and row 334 at 0.015 (1.053). Lines: lineFlux.out within 0.11%, CO to J_up 12 within 1.2%, H2 1-0 S(1) +0.3% and +1.6% (pn's prediction +2-15% missed), total H2 lines +0.2% and +0.8%; weak lines move more: high-J H2 up to 1.23 and 1.89, pn's CO J_up >= 15 2.9-12x (2.4e-9 of its CO luminosity), excited by H2 in the transition zone (emissivity = CO x H2 ratio per cell; 12co.dat's only partners are p- and o-H2, where electrons outnumber H2 3e4 times: open). No cost beyond the variance. The merge into production is the user's decision | Measured | 2026-12-02 |
 
 ---
 
@@ -5829,3 +5844,2026 @@ went to 3395717 (doc/h2-radiation-molecules, the LaTeX description) at
 production was released as pdr-coupling-v1.2 at 584e633 (D-425), merged
 here as 1ed9714 (DEVLOG.md and README.md only). The H2 model is not part
 of that release; this branch stays work in progress.
+
+---
+
+## H-046 - Merged into production as pdr-coupling-v2.0 (2026-10-21)
+
+Production's DEVLOG D-429 (the merge and its check) and D-430 (the release)
+hold the detail; this is the branch's record of it.
+
+  - **The merge.** On production, `git merge --no-ff h2-model` gave c1ea374
+    with no conflict: production's tree became this branch's, plus D-429's
+    opening. The four flavours, h2Test and h2Slab built rc 0 there
+    (pdr-coupling-v1.2-154-gc1ea374).
+  - **The check, with the production build** (runs in production's
+    runs/_release_v2):
+    - hiipdr 31^3 with d421-hii31's input reproduces it in all 26 output
+      files, apart from summary.out's 15 clock times;
+    - pn150k 41^3 with d405-pn41-d0's input (seed 1001, 18 iterations) is
+      the first run here of D-418, D-420 and D-421:
+      - healthy (3 flagged cells against 2);
+      - ionized median T_e x0.9964; Hbeta +0.49%; forbidden lines -0.8 to
+        -2.7%;
+      - H2 1-0 S(1) 0.9982, 2-1 S(1) 0.9978, 0-0 S(0)-S(2) 0.9981-0.9998;
+      - the one cold-core cell 21.53 -> 24.51 K against dust at 24.43 K;
+      - the level model took 97.7 of the run's 149 minutes.
+    Every predicted range was met.
+  - **The release.** pdr-coupling-v2.0 is on 53c17eb, which carries the
+    README, CLAUDE.md and man page rewritten for the H2 model. It came back
+    to this branch as a fast-forward of `git merge pdr-photoionization`.
+  - **From here.**
+    - H2 work continues on this branch, logged here, and reaches production
+      by merging once validated.
+    - Production is merged in as before.
+    - CLAUDE.md is now the same text on both branches, so the note at its
+      top is no longer branch-specific.
+  - **Open, carried into the release:**
+    - H-002 (the transition zone's H2 abundance);
+    - H-021/L-43 (transition-zone H2 above Cloudy's);
+    - H-037 (test_Problem's x <-> y asymmetry);
+    - H-043 (held PDR heating swinging in some molecular cells).
+  - **Not done:** no push. ~/.local/mocassin_h2 is unchanged (338c272, the
+    same code as the tag).
+
+### Status
+
+Done (2026-10-21).
+
+---
+
+## H-047 - Release pdr-coupling-v2.0.1 merged in, with the D-438 fix (2026-10-24)
+
+The user (2026-10-24): "tag a new release (pdr-coupling-v2.0.1) that
+includes the D-438 fix. Apply the fix also to h2-model branch". The release
+is production DEVLOG D-439 (tag on 7fdaa9e).
+
+**The defect.** Production DEVLOG D-438: a PDR build (3D or 1D) segfaulted
+in the first iteration on any model without the `pdr` keyword. Seven
+diagnostics in `update_mod.f90` and `output_mod.f90` read arrays that
+setMotherGrid/resetGrid allocate only with `pdr`, or Hden, which exists only
+with gas. This branch had them too, since they date from D-138 to D-236.
+The fix (6d05ce1) guards each read inside its `#ifdef PDR` block. Nothing a
+`pdr` run computes changes: production's T4 found a hiipdr21 run on the 3D
+build byte-identical in every output to the pre-fix binary's.
+
+**The merge.** `git merge pdr-photoionization` at 723a7e8 brought in 24
+commits (production f4d8bf1..7fdaa9e: D-437's documentation increment, D-438,
+D-439) as merge 24e8e6c, with no conflict. After it, `git diff
+pdr-photoionization h2-model` lists only DEVLOG-H2.md: this branch has had
+no code of its own since H-046.
+
+**Checks** (2026-10-24, PREFIX ~/.local/mocassin_h2, runs/h047/):
+  - `make mocassin`, `make PDR=1 mocassin`, `make PDR=1 mocassinWarm`,
+    `make PDR=1 PDRGEOM=3D all` and `make PDR=1 PDRGEOM=3D h2Test h2Slab`:
+    each rc 0, no errors; the binaries report
+    pdr-coupling-v2.0.1-6-g24e8e6c.
+  - HII40 (benchmarks/gas with maxIterateMC 60, randomSeed 1001, 14 ranks)
+    on this branch's 3D build: converged at 18 iterations, clean exit;
+    lineFlux.out, grid0-2, temperature.out, ionratio.out and SED.out are
+    byte-identical to production's plain-build run
+    (mocassin_docs/runs/docs-v2.0/lex-HII40).
+  - The data installed in ~/.local/mocassin_h2 match the branch's data/ and
+    dataPDR/ apart from the two Badnell fit files production removed at
+    D-435, which no code reads.
+
+**Installed (2026-10-24, the user: "Yes").** `make clean && make PDR=1
+PDRGEOM=3D PREFIX=$HOME/.local/mocassin_h2 install` at 92a17d3: rc 0. The
+binaries report pdr-coupling-v2.0.1-7-g92a17d3, replacing 338c272's, which
+had the defect. Check: the installed quickstart HII40, run with
+~/.local/mocassin_h2/bin/mocassin at 14 ranks, converged at 18 iterations.
+Its lineFlux.out, grid1.out and grid2.out are byte-identical to production's
+documented run.
+
+**Not done:** nothing is pushed.
+
+### Status
+
+Done (2026-10-24).
+
+## H-048 - Documentation increment 3 merged in (2026-10-24)
+
+The user (2026-10-24): "Merge what has been done in h2-model branch then
+Proceed to increment 4". What had been done since H-047 is production's
+documentation increment 3 (production DEVLOG D-440).
+
+**The merge.** `git merge --no-ff pdr-photoionization` at 5dbc89e brought in
+9 commits (production 7fdaa9e..de586ae) as merge d26e8f3, with no conflict:
+the tutorial page docs/tutorials/dust-gas-pdr.md and its figures,
+examples/tutorial (the test problem with pn150k's graphite, plot_slices.py,
+check_model.py), tools/mocread.py reading multiChemistry models,
+tools/h034_maps.py finding its data without pdrDataDir, and the README,
+manual-pointer and DEVLOG changes. `git diff 24e8e6c d26e8f3 -- source
+Makefile data dataPDR` is empty, so no build was redone; `git diff
+pdr-photoionization h2-model` again lists only DEVLOG-H2.md.
+
+**Not done:** ~/.local/mocassin_h2 is not reinstalled. Its binaries need
+nothing from this merge, but its share/doc/mocassin/examples has no
+tutorial/ directory until the next `make install` (production's ~/.local
+neither). Nothing is pushed.
+
+### Status
+
+Done (2026-10-24).
+
+## H-049 - D-441 and D-442 merged in (2026-10-24)
+
+The user (2026-10-24): "Merge what has been done in h2-model branch then
+Proceed to increment 4". Increment 4a (production DEVLOG D-441, D-442) is done
+and merged into production (4135ebb), and reaches this branch as planned.
+
+**What came in** (production 832e971..4135ebb, merge ebeeb9b, no conflict):
+  - D-441, code:
+      - iterateMC no longer copies gas-only arrays into the iteration-start
+        snapshots of a model without gas, which crashed every dust-only
+        model in iteration 1;
+      - dust-only runs stop on the converged-cell share;
+      - writeSED adds escapedPackets' bucket 0, where a source in an
+        inactive cell books the packets that leave without interacting,
+        and its trailer is in 1e36 erg/s.
+
+    Every output but SED.out is unchanged for gas and PDR runs (production's
+    T4, T5). SED.out changes for every model whose source sits in a cavity.
+  - D-441, fixtures: the 1D dust fixtures allow 30 iterations.
+  - D-442: the 1D dust benchmark page, mocread's read_dust and full
+    read_sed, docs/bench/ercref.py and dust.py.
+  - `git diff pdr-photoionization h2-model` lists only DEVLOG-H2.md.
+
+**Checks** (runs/h049/, PREFIX ~/.local/mocassin_h2):
+  - **Builds:** `make clean` then mocassin, PDR=1 mocassin, PDR=1
+    mocassinWarm and PDR=1 PDRGEOM=3D all, then h2Test h2Slab; each rc 0.
+    The 3D binary (md5 7ac0c9b8a137897c4a88e75d2394a02a) reports
+    pdr-coupling-v2.0.1-40-gebeeb9b.
+  - **Data:** the prefix's dustData/sil-dlee.nk and nuDustRyd.dat are
+    identical to production's.
+  - **p0tau10** (benchmarks/dust/1D fixture + randomSeed 1001, 14 ranks) on
+    that binary stops "NOT CONVERGED after 30 iterations: converged cells
+    93.85%", as production's T3 did. SED.out, dustGrid.out, grid0.out,
+    grid3.out, photoSource.out, tauNu.out, pdrFUV.out and pdrFUVspec.out are
+    byte-identical to T3's; summary.out differs only in its clock lines.
+
+**Not done:** ~/.local/mocassin_h2 is not reinstalled; its binaries are still
+92a17d3's (H-047), without D-441. Nothing is pushed.
+
+### Status
+
+Done (2026-10-24).
+
+## H-050 - Release v2.0.2 and documentation increment 5 merged in (2026-10-25)
+
+What production did after H-049 reaches this branch by merge 5a76742 (production
+53eab97), with no conflict:
+  - D-443: release `pdr-coupling-v2.0.2`, tagged on a048fc7;
+  - D-444: the documentation chapters on the MOCASSIN core
+    (docs/physics/mocassin/), with 26 defects of the core recorded as
+    L-64..L-89 in doc/pdr-status.md, none fixed;
+  - D-444: 25 references in references.bib, and a docs/.gitignore rule that
+    re-includes the chapter directory, which the root rule for the
+    executable `mocassin` hid.
+
+`git diff 0e18054 5a76742 -- source Makefile data dataPDR` is empty, so nothing
+was rebuilt; `git diff pdr-photoionization h2-model` lists only DEVLOG-H2.md.
+
+The defects apply to this branch as much as to production. The ones that touch
+what the H2 work computes are:
+  - L-78: free-free emission above the H and He edges uses another cell's Gaunt
+    factors;
+  - L-88: the resonance-line escape probability samples eight directions;
+  - L-79 and L-89: dust heating and means with several species.
+
+None is fixed here either.
+
+**Not done:** ~/.local/mocassin_h2 is still 92a17d3's (H-047). Nothing is pushed.
+
+### Status
+
+Done (2026-10-25).
+
+---
+
+## H-051 - Production's D-445 to D-463 merged in (2026-11-07)
+
+The user (production D-463): "merge these changes to the other branches in
+the repository". What production did after H-050 reaches this branch by
+merge 2d6f697 (production 46f697d), with no conflict. This branch's own
+commits since H-050 change only DEVLOG-H2.md, so `git diff
+pdr-photoionization h2-model` again lists only DEVLOG-H2.md.
+
+**What it brings, by what a run computes:**
+  - **D-447:** collisional excitation of H I is emitted as well as cooled
+    (Lya and Halpha), and the grains absorb that Lya.
+  - **D-450:**
+    - pdfSrc and reemission.out record the re-emission by emitter;
+    - a Q file's largest grain radius is no longer extrapolated;
+    - hydrogen's balance takes the charge transfer of the heavy elements'
+      stages above 1+, in its own rate and in the rate handed to the
+      chemistry.
+  - **D-454:** SED.out is the continuum, and the transported lines go to
+    SEDlines.out.
+  - **D-462:** stochastic heating (`quantumHeatGrain`) on the grain's whole
+    heating, with qheat_mod, qhTest and tools/d462_qheat_check.py. Without
+    the keyword nothing changes, bit for bit.
+  - **The rest, which changes nothing a run computes:**
+    - D-458 makes Cloudy's `sphere static` the standard for comparisons;
+    - D-456/D-457 and D-459 to D-461 are analyses, documentation and the
+      ~/.local reinstall;
+    - D-463 logs L-98, the stochastic-heating level grid.
+
+D-447 and D-450 change H2 results here, as they did production's: D-447 and
+D-450 C change the H I/H+ balance and the Lya field, through the
+chemistry's rate and the H2 level model's pumping. D-454 changes only the
+SED's bookkeeping, and D-462 acts only with the keyword. The H2 benchmarks of this
+branch have not been rerun with them.
+
+**Builds** (runs/h051/build.sh and build.log, `PREFIX=$HOME/.local/mocassin_h2`,
+make clean between flavours):
+  - the four flavours: rc 0, 0 errors;
+  - h2Test, h2Slab and qhTest: rc 0;
+  - the version string is pdr-coupling-v2.0.2-87-g2d6f697;
+  - qhTest's md5 (37063ffa) is production's, since qheat_mod is standalone.
+
+**Not done.** ~/.local/mocassin_h2 is still 92a17d3's (H-047). No model was
+rerun. Nothing is pushed.
+
+### Status
+
+Done (2026-11-07).
+
+---
+
+## H-052 - Production's D-463 close and D-464 merged in (2026-11-07)
+
+What production did after H-051 reaches this branch by merge ace30ad
+(production 174c628), with no conflict. `git diff pdr-photoionization
+h2-model` again lists only DEVLOG-H2.md.
+
+The changes are documentation only, with nothing in source/, the Makefile,
+data/, dataPDR/ or tools/, so nothing was rebuilt:
+  - D-463's close: the merges of H-051 recorded on production;
+  - D-464: L-99 (Medium), the resonance lines are not transferred. A packet
+    drawn on one of them is destroyed by the emitting cell's dust with
+    probability 1 - f_esc; the rest is traced thin, and nothing scatters
+    it.
+  - D-464 also recounts how the original dusty MOCASSIN treated these lines
+    through `resLinesTransfer`.
+
+L-99 matters here too. The H2 level model reads `Jste`, which near 1216 A
+holds only the thin escaping Lya. A resonant-scattering transfer would change
+that field.
+
+Nothing is pushed.
+
+### Status
+
+Done (2026-11-07).
+
+## H-053 - Production's D-465 to D-470 merged in (2026-11-19)
+
+The user, after GitHub's main was updated to production's 48bfdd5:
+"update docs and h2-model".
+
+What production did after H-052 reaches this branch by merge 374f6f3
+(production 48bfdd5), with no conflict. `git diff pdr-photoionization
+h2-model` again lists only DEVLOG-H2.md.
+
+The changes are documentation only. `git diff --stat 174c628 48bfdd5`
+over source/, the Makefile, data/, dataPDR/, tools/, benchmarks/ and
+examples/ is empty, so nothing was rebuilt. D-466 had added the
+`fieldAverage` code; D-467 removed it by restoring the source to 6e08049,
+whose source is 174c628's. What arrives:
+  - D-465: the High limitations ranked for the 3D PDR+H2 model.
+  - D-466 and D-467: the field averaged over iterations (`fieldAverage`)
+    built, tested on hiipdr and removed; the code is kept under the tag
+    `d466-fieldaverage-reverted`, which is local only.
+  - D-468: H-043's heating census on D-466's hiipdr series. The cells whose
+    held PDR heating swings over 10x fall 49/16/1/0 at 1x/4x/16x/64x the
+    packets, so on hiipdr L-55 is L-26's field noise. K1a's warm cells,
+    which carry the H2 rotational lines, are not tested.
+  - D-469: the path biasing (`pathStretch 0.5`) does not replace the
+    packets; the named H2 lines at 4x were 0.2-0.4% off 64x's.
+  - D-470: `origin` pushes over SSH, and CLAUDE.md's new "Pushing" section
+    allows a push only on the user's explicit go-ahead for it. The merge
+    brings that CLAUDE.md here, so the rule holds in this worktree too.
+
+### Pushed
+
+On the user's go-ahead, after a dry run showing both as fast-forwards:
+  - `docs`, fast-forwarded in ~/software/mocassin_docs from 174c628 to
+    48bfdd5, to GitHub's docs;
+  - `h2-model`, with this entry, to GitHub's h2-model.
+No tag is pushed.
+
+### Status
+
+Done (2026-11-19).
+
+## H-054 - Production's D-471 to D-494 merged in (2026-11-26)
+
+The user, after production was pushed to GitHub's main (33088d3): "lets
+merge these changes into The h2 worktree".
+
+What production did after H-053 reaches this branch by merge 63688d2
+(production d7f73cd: 33088d3 and the DEVLOG note of that push), with no
+conflict. `git diff pdr-photoionization h2-model` again lists only
+DEVLOG-H2.md.
+
+**Source changes.** `git diff --stat 48bfdd5 63688d2 -- source Makefile
+dataPDR tools` lists 11 files. Three changes alter what a run computes,
+each A/B-tested on production's best models:
+  - **D-489:** C+ + OH (reactions 94, 95) at the quantum statistical rate of
+    Dagdigian (2019), in dataPDR/rates_reduced.d.
+  - **D-492:** C+ + H2, O + H2, C + H2, CH + H2 and OH + H2 take their
+    coefficients level by level from this branch's own level model.
+    - The cell's coefficient is the mean over the 302 populations.
+    - The data are in dataPDR/rates_h2_levels.d, written by
+      tools/d492_h2_level_rates.py; the code is readH2LevelRates and
+      applyH2LevelRates in pdr_mod.f90.
+    - 3D build only.
+  - **D-494:** CO's shielding is that of Visser, van Dishoeck & Black
+    (2009), at each cell's own CO line width (T and pdrVturb) and T_ex = T.
+    - The data are in dataPDR/co_shield_visser2009.d, written by
+      tools/d494_co_shield_visser.py.
+    - The code is COSHIELD in shield.F90 and readCOShield in pdr_mod.f90.
+    - Both builds.
+
+D-492 is the first change that feeds the level model's populations into the
+chemistry's reaction coefficients. Until then they set the Solomon rate,
+the H2 heating and the H2 lines (since pdr-coupling-v2.0, D-429/D-430).
+
+**Not changed by code:** documentation and analysis, D-471 to D-494. These
+are the Cloudy comparisons and audits (D-483 to D-491), the best-model pages
+and benchmark docs (D-480 onward), and the documentation of the data.
+
+**Build check (runs/h054/build.sh, a copy of H-051's).**
+- The four flavours, `make clean` between, with
+  PREFIX=$HOME/.local/mocassin_h2, then h2Test, h2Slab and qhTest: all rc 0,
+  0 errors (runs/h054/build.log).
+- The binaries carry the h2 prefix (28 strings).
+- As in production's logs, the version line is empty: the
+  `pdr-coupling-v` string is not in the binary.
+
+**Not done:**
+- Nothing rerun.
+- Nothing installed. ~/.local/mocassin_h2 still holds the 2026-10-24
+  binaries, and its dataPDR has neither rates_h2_levels.d nor
+  co_shield_visser2009.d. The new code stops if either is missing.
+- Until a `make PREFIX=$HOME/.local/mocassin_h2 install`, runs of this
+  branch's new binaries need pdrDataDir at this worktree's dataPDR.
+
+### Pushed
+
+On the user's go-ahead ("push both"), after a dry run showing both as
+fast-forwards:
+  - production's `pdr-photoionization` to GitHub's main, 33088d3 ->
+    d7f73cd (the DEVLOG note of D-494's push);
+  - `h2-model`, with this entry, to GitHub's h2-model, from 7262f67.
+No tag is pushed.
+
+### Status
+
+Done (2026-11-26).
+
+
+## H-055 - Production's D-495 to D-497 merged in (2026-11-28)
+
+The user: "merge recomb-chianti into production and The h2 worktree, update
+best model pages and documentation".
+
+**The merges.** Production merged recomb-chianti (ecd81b8, D-497) at
+c6e4818. This branch then merged production at 3f47264, with no conflict
+(`git merge-tree` first). `git diff pdr-photoionization h2-model` again
+lists only DEVLOG-H2.md.
+
+**What changes what a run computes: D-497 only.**
+- **The data.** The total recombination coefficient into every stage of
+  every element (radiative plus dielectronic) now comes from CHIANTI 10.1's
+  fits:
+  - Badnell (2006) RR and the dielectronic series of Badnell et al. (2003)
+    onward for most ions;
+  - the older fits CHIANTI keeps for the rest.
+- **The code.** source/recomb_mod.f90 (readRecombData, recombAlpha) reads
+  data/recombination_chianti10.1.dat, written by
+  tools/d497_recomb_chianti.py. calcAlpha takes every stage from it.
+- **Removed:** radRecFit, dielectronic, the oxygen DR fallback (L-66, closed)
+  and frontLines' own V&F copy.
+- **For this branch's physics:**
+  - the chemistry's C+ + e- (D-358 links) is Badnell's low-T DR, x2.2-2.8 at
+    30-100 K, so neutral C rises x2.5 behind the fronts;
+  - Mg+ + e- is x0.6-1.3 at 10-300 K;
+  - H+ and He+ are unchanged (H) or 5% (He).
+
+  The level model's colliders and e- move with the chemistry.
+- **Production's A/B on its best models:**
+  - H2 lines -0.9 to -1.4% (hiipdr) and -1.6 to +1.0% (pn150k);
+  - hiipdr [S IV] 10.5 3.18 -> 1.11 of Cloudy, and its CO lines x0.64-0.74;
+  - pn150k [C I] 609/370 0.46 -> 1.17 of Cloudy.
+
+  Details are in DEVLOG.md D-497.
+
+**Build check** (runs/h055/build.sh, a copy of H-054's):
+- the four flavours, `make clean` between, with
+  PREFIX=$HOME/.local/mocassin_h2, then h2Test, h2Slab and qhTest: all rc 0,
+  0 errors (runs/h055/build.log), with the prefix baked in (26 strings);
+- data/recombination_chianti10.1.dat installed into
+  ~/.local/mocassin_h2/share/mocassin/data (md5 580275ea), the only file the
+  new code reads that the prefix lacked;
+- docs: pytest 109 passed, sphinx rc 0, fortref check only
+  fortref.unpushed.
+
+Nothing is pushed.
+
+## H-056 - Production's D-497 documentation merged in (2026-11-28)
+
+The user: "merge production into h2-model again so it gets the docs and the
+DEVLOG".
+
+**The merge.** This branch merged production 2b38d29 at 50d4673, with no
+conflict. `git diff pdr-photoionization h2-model` again lists only
+DEVLOG-H2.md, and DEVLOG.md equals production's.
+
+**What it brings.** Four production commits made after H-055's merge
+(3f47264):
+- 9a889a9: the hiipdr and pn150k docs benchmarks on hii-41e and pn-61e
+  (manifest, committed inputs, re-reduced data, page numbers, index,
+  status page header);
+- 12a8b71: two number corrections (hiipdr's deep C+ falls to about a fifth;
+  pn150k's CO lines rise 5-11%);
+- f22bfe0: the Lexington page on the D-497 runs (lexington.toml, re-reduced
+  data, rewritten text);
+- 2b38d29: DEVLOG D-497 Part 4 (the merges, the production check, the docs
+  and page updates).
+
+None touches source/, Makefile, data/, dataPDR/ or tools/, so nothing a run
+computes moves, and H-055's build check and install stand.
+
+**Docs check:** pytest 109 passed, sphinx rc 0 (runs/h055/sphinx_h056.log),
+fortref check only fortref.unpushed.
+
+Nothing is pushed.
+
+## H-057 - The ionized-zone H2 excess on the D-497 runs, and the way back into H-021 (2026-11-28)
+
+The user: "lets go back to work on H2 excess in the ionized zone."
+
+**Where the gap stands.** D-495 measured it on hii-41d and pn-61d. The best
+runs are now production's hii-41e and pn-61e (D-497, CHIANTI recombination
+data). h2-model's code is production's since H-055, so they are this
+branch's baseline too. Two of D-495's scripts were copied, unchanged but for
+their inputs, to runs/h057/ana: rad057 (rad495) and budget057 (budget495).
+Both are scored against the same D-491 Cloudy reruns.
+
+**Radial medians, H2/nH MOCASSIN over Cloudy** (Cloudy's front at
+x(H+) = 0.5; D-495's values in brackets):
+
+    hiipdr  r [pc]  1.11   1.39   1.67   1.95   2.23   2.51   2.79   3.07   3.35   3.63
+            now     3.6    4.0    3.5    5.9    5.1    7.2    10     16     50     4000
+            D-495   (3.6)  (4.1)  (3.5)  (5.9)  (5.1)  (7.1)  (10)   (16)   (54)   (4300)
+    pn150k  r [pc]  0.010  0.022  0.034  0.047  0.059  0.072  0.084  0.097  0.109  0.122  0.130
+            now     72     12     12     20     27     30     28     22     39     137    147
+            D-495   (76)   (14)   (14)   (21)   (27)   (30)   (28)   (22)   (40)   (153)  (161)
+
+As in D-495, hiipdr's 3.63 pc bin is the offset between the two fronts: 1 -
+x(H+) there is 0.31 in MOCASSIN against 0.018 in Cloudy. D-497 moved the
+ratio by at most 15%, lowering it slightly in pn150k's inner bins.
+
+**Budgets** at the sampled cells (pdrReacRates.out, x(H+) >= 0.01), each
+matched to the Cloudy zone nearest in log(1 - x(H+)):
+
+| | hiipdr (7 cells, x(H+) 0.990-0.99994) | pn150k (7 cells, x(H+) 0.983-0.9994) |
+| --- | --- | --- |
+| H2 ratio, M/C | 2.5-16.3 | 7.6-21.9 |
+| destruction per H2, C/M | 12-49 | 20-62 |
+| e- + H2* -> H + H-, share of Cloudy's | 95-99% | 95-98% |
+| formation, M/C | 0.20-0.34 | 0.37-0.42 |
+| formation ratio x destruction ratio, against the measured | within 3% | within 4% |
+
+These are D-495's numbers to within a few per cent. MOCASSIN destroys its
+ionized-gas H2 by its own photoionization (H2 + CRP slot, 46-79%) and by
+photodissociation (15-50%). It forms it on grains (62-100%), with H + H2+
+making the rest.
+
+**Two transition-zone cells of pn150k:**
+- **x(H+) 0.034, 7,500 K.** MOCASSIN has 1.5x Cloudy's H2. Cloudy makes
+  93% of its H2 by H + H- -> H2* + e- and destroys 95% of it by e- + H2*.
+  MOCASSIN makes 81% of its own by H + H2+ -> H2 + H+, into ground H2, and
+  destroys it by collisions with H (52%) and photodissociation (43%).
+- **x(H+) 0.015, 4,800 K.** MOCASSIN has 0.12x Cloudy's H2, and both codes
+  destroy it by photodissociation.
+
+**What it means:**
+- **D-495's attribution stands on the D-497 runs.** Cloudy's lumped
+  dissociative attachment is the whole ionized-gas gap. MOCASSIN's network
+  has no H-, no H2* and no attachment (L-43).
+- **What the right physics can close.** D-495's offline estimate, the
+  attachment level by level on MOCASSIN's own populations, lowers the
+  ionized-gas H2 by x1.2-1.9 (hii) and x2.6-7 (pn). That leaves MOCASSIN at
+  2-9x Cloudy's. The rest is Cloudy's lumped approximation, whose attachment
+  is 6-58x the level-resolved rate. That rest is a divergence to report, not
+  a gap to close.
+- **H- must come in with the attachment.** In the transition zone, H- sets
+  two things:
+  - Cloudy's main formation route, H + H-;
+  - how much of the attachment is a net sink, since an H- that meets H goes
+    back to H2.
+
+  In fully ionized gas H- is neutralized by H+ before it meets an H atom,
+  and the attachment is a net sink there. H-021 steps 1-3 therefore go
+  together:
+  1. formation into levels: H- + H at Launay's state-specific rates, and
+     H2+ + H;
+  2. H- in local balance on MOCASSIN's own field;
+  3. destruction out of the levels: attachment by detailed balance from
+     Launay's rates, and H+ + H2(v,J).
+
+  H-021 step 4 (stage A, measured on the finished model) comes first.
+- **No compared line depends on the fully ionized gas's H2.** It is below
+  1e-11 of nH there. The transition zone carries 2.9% of 2.12 um (D-465) and
+  sets the zone's H3+, OH and HCO+.
+
+**Next.** Plan H-021 steps 1-4 at xhigh, in plan mode. The decisions go to
+the user while planning.
+
+### Plan and predictions (2026-11-28)
+
+The user chose (2026-11-28):
+- stage A first;
+- current literature for the H- rates;
+- reruns of hii-41e and pn-61e with the new binary;
+- Doughty et al. 1966 for the photodetachment for now, in its own file, after
+  McLaughlin et al. 2017 proved unobtainable here (paywalled J. Phys. B, no
+  arXiv copy, and the group's data server refuses connections);
+- Launay's split over the levels, scaled to Kreckel's measured total.
+
+The plan is ~/.claude/plans/iridescent-stirring-pie.md (H-057). The code goes
+on h2-model, by the code-executor.
+
+**Data checked in planning:**
+- **Kreckel et al. 2010's total** (their Table S1 fit) gives 1.7528e-9,
+  1.4868e-9 and 1.2877e-9 cm3 s-1 at 3000, 5000 and 7000 K. Barklem & Amarsi
+  2024 (A&A 689, A100) tabulate it as 1.75e-9, 1.49e-9 and 1.29e-9. UMIST
+  RATE22's Bruhns et al. fit gives 3.79e-9 at 300 K, against 3.81e-9.
+  Launay's sum is 1.743e-9 at 300 K and 7.996e-10 at 1e4 K, so the scaling is
+  x2.19 and x1.30.
+- **Stenrup, Larson & Elander 2009 (PRA 79, 012713), eq. 48**, gives
+  1.734e-7 at 300 K (the paper: 1.73e-7) and 4.51e-8 at 1e4 K. Croft et al.
+  1999 give 3.6e-8 and Cloudy's Lepp fit 3.57e-8 at 1e4 K.
+- **Radiative attachment** from Doughty's cross-section by detailed balance is
+  within 3-13% of Glover & Abel 2008's Wishart-based k1 below 1e4 K, and
+  13-24% below it at 1.5-2.5e4 K.
+- **Electron detachment.** Barklem & Amarsi 2024's fit to the storage-ring
+  data (Andersen et al. 1995, Vejby-Christensen et al. 1996) is 6.1e-10 at
+  1e4 K. The Janev et al. 1987 fit that Glover & Abel and Cloudy use is
+  1.05e-8 there, 17-19x higher at 1-2e4 K. In Cloudy's pn150k ionized gas
+  that channel is 24-49% of H- destruction.
+- **The photodetachment above 9.9 eV,** where McLaughlin's resonances lie,
+  carries 13% of the rate for a 40 kK blackbody and 44% for a 150 kK one. In
+  ionized gas with nothing above 13.6 eV, it is 8% and 20%. John 1988's fit to
+  Wishart rises unphysically above 9.9 eV, so it was not used. Doughty's table
+  runs to 24.8 eV.
+
+**Cloudy's H- at the budget057 cells** (D-491 runs):
+- **hiipdr ionized gas:**
+  - photodetachment 3.6-12e-6 s-1, 42-71% of H- destruction;
+  - mutual neutralization with H+ 22-43%;
+  - electron detachment 5-12%;
+  - He+ 3-5%.
+- **pn150k ionized gas:**
+  - H+ 43-56%;
+  - electron detachment 24-49%;
+  - photodetachment 8-17%, at 6.4-11e-6 s-1.
+- **pn150k transition zone:** photodetachment 55-60%, associative detachment
+  15-23%, H+ 17-20%.
+- **Formation:** radiative attachment is 96-100% of H- formation everywhere,
+  and attachment from H2 at most 4%.
+
+**Design:**
+- **Where it runs.** hminus_mod's hmCell is called from solveCell in the calls
+  with nSweepMax > 1 only, after the cell's own solution, and fills
+  grid(1)%h2Hm. writeH2Lines writes it to output/h2Hminus.out, 29 values per
+  cell.
+- **Photodetachment** is computed on the cell's own field, with the same sum
+  over the bins as D-358's H2 photoionization.
+- **Formation of H-:** radiative attachment (Milne, tabulated at start-up)
+  and dissociative attachment.
+- **Destruction of H-:**
+  - photodetachment;
+  - associative detachment (Kreckel);
+  - detachment by H (Janev et al. 1987, Glover & Abel k15);
+  - H+ (Stenrup);
+  - H+ -> H2+ (Poulaert et al. 1978, k16);
+  - electron detachment (Barklem & Amarsi);
+  - He+ (Peart & Hayton 1994, k28);
+  - C+, O+, Mg+ (UMIST, Harada & Herbst 2008).
+- **e- + H2(v,J) by detailed balance**, level by level, with the factor
+  4/g_vJ (m_H m_H-/(m_H2 m_e))^1.5 exp(-(D0 - E_A - E_vJ)/kT).
+  - 120 of the 302 levels lie above the H + H- energy, and Launay's rates into
+    them have no threshold even at 10 K. The exact reverse therefore diverges
+    in cold gas.
+  - Those levels take the value at the threshold. The exact reverse is
+    written beside it, its factor bounded at e^50 (exact above 175 K).
+  - Offline on hii-41e and pn-61e, capped over exact is 0.84-0.89 (hiipdr
+    ionized gas), 0.91-0.93 (pn150k) and 0.66-0.83 (pn150k transition zone).
+- **The trial population solve.** The attachment is a sink out of each level.
+  The formation is shared by rate among grains (the cell's phi), H- + H
+  (Launay's spread) and H2+ + H (v = 4 as Cloudy, J = 0 and 1 in the ratio
+  1:3). The trial is not kept.
+- **Order of the runs.** A seeded 21^3 smoke pair (the R497 binary, of the
+  same source, against the new one) gates the reruns hii-41h (14 ranks) and
+  pn-61h (5 ranks). The reruns use hii-41e's and pn-61e's inputs, with only
+  pdrDataDir changed.
+
+**Predictions:**
+1. **Identity.** Every output file of smoke-B, hii-41h and pn-61h is
+   byte-identical to smoke-A's, hii-41e's and pn-61e's, but the new
+   h2Hminus.out. summary.out differs in its clock lines only.
+2. **Start-up** (to 1e-5):
+   - Launay data for 296 of 302 levels;
+   - sigma(1.46 eV) = 3.924621e-17 cm2;
+   - radiative attachment 1.120777e-16, 8.316437e-16 and 3.062204e-15 at
+     1e2, 1e3 and 1e4 K;
+   - Kreckel 3.814362e-9 and 1.036723e-9;
+   - Launay's sum 1.742829e-9 and 7.995786e-10;
+   - Stenrup 1.734321e-7 and 4.513517e-8.
+3. **Attachment per H2 at the sampled cells, within 5e-3.** These are fixed in
+   advance, since the populations, T and n_e are byte-identical. Columns 21
+   (capped) and 23 (exact):
+
+       hiipdr x(H+)   0.99994   0.99981   0.99915   0.99043
+         capped       3.995e-7  2.389e-7  9.434e-8  4.170e-8
+         exact        4.749e-7  2.802e-7  1.091e-7  4.672e-8
+       pn150k x(H+)   0.99942   0.99863   0.98333   0.03362   0.01483
+         capped       2.631e-6  1.749e-6  6.966e-7  3.728e-9  9.809e-10
+         exact        2.821e-6  1.896e-6  7.628e-7  4.485e-9  1.490e-9
+
+   The exact values are 1.25-1.40x D-495's level-resolved ones (Kreckel's
+   scaling).
+4. **H- in the fully ionized gas, against Cloudy at matched cells:**
+   - the photodetachment rate is 0.7-1.4x Cloudy's;
+   - hiipdr shares: photodetachment 40-75%, H+ 25-55%, e- at most 1%, He+
+     1-6%;
+   - pn150k shares: H+ 55-85%, photodetachment 10-35%, e- 1-6%, He+ at most
+     6%;
+   - n(H-) is 0.8-1.4x Cloudy's (hiipdr) and 1.3-2.5x (pn150k);
+   - the share of H- going to H2 is below 1e-3 at x(H+) > 0.999, and below
+     0.05 at 0.98-0.999.
+5. **The trial and formation:**
+   - trial over current attachment: 0.4-1.0 in the ionized gas;
+   - H2 formed by H- + H over the present formation:
+     - hiipdr: 0.001-0.05 at x(H+) > 0.999, 0.2-3 at 0.990;
+     - pn150k: 0.05-2 at x(H+) 0.98-0.9995, 2-20 at 0.034.
+6. **Projected stage-B H2** (offline, n(H2)' = (F + fRA f_AD) / (D + daG (1 -
+   f_AD))):
+   - hiipdr's fully ionized gas from 2.5-16x to 1.8-9x Cloudy's;
+   - pn150k's from 7.6-22x to 2-4x;
+   - the pn150k transition-zone cell (now 1.5x) moves by 0.5-5x, direction
+     not predicted.
+7. **Cost:**
+   - the final level-model call +30-90% (hiipdr 493 s, pn150k 3408 s now);
+   - the run time +1-6%;
+   - memory under 0.1 GB more per rank.
+
+### Part 1: the code (2026-11-28)
+
+The code-executor implemented Part 1 on h2-model, and it is committed as
+6cd7545. It stopped twice on blockers in the plan. Each went back to planning
+and was resolved by a plan revision, approved before the executor resumed:
+- **B1, at step 1.8(a).** docs/user-guide/outputs.md is generated by mocdocs
+  from docs/reference/outputs.yaml, and git-ignored. mocdocs also reports
+  every output file the compiled code opens that has no yaml entry, so the new
+  open of output/h2Hminus.out would have failed the -W docs build.
+  - Resolution (Revision 1): an h2Hminus.out entry in outputs.yaml, which
+    gives the out-h2Hminus_out label.
+  - Found with it: a trailing empty line at the end of h2-model.md, removed.
+- **B2, at step 1.9.** The plan described units_snapshot.json wrongly. It
+  counts every compiled file under all three profiles: h2_mod is 45/45/45 and
+  recomb_mod 3/3/3.
+  - Resolution (Revision 2): the update's diff is the right one. It adds four
+    lines: hminus_mod in `compiled`, and 16 units under 1d, 3d and plain.
+
+**The checks:**
+- hminus_mod.f90 (450 lines) and hminus_photodetach.dat are byte-identical to
+  the plan's text.
+- hminus_deposit.dat is Cloudy's file (md5 0356488a).
+- The eight pdr_mod blocks are at their anchors: 43 lines added, none
+  removed.
+- Line counts: common_mod +3, h2Lines_mod +30, Makefile +3.
+- The goldens moved as planned: h2LevelModel to 6104, the 1D stub to
+  6108-6117, h2PopResume to 6051-6102.
+- The four flavours, h2Test, h2Slab and qhTest built with rc 0 and 0 errors.
+- None of the 20 compiler warnings is in the new code. All are the existing
+  MPI type and rank mismatches in pdr_mod and iteration_mod.
+- Binaries: mocassin.3d.H057 md5 c2ba429f, mocassin.plain.H057 77ad19d9.
+- Docs: pytest 109 passed; sphinx rc 0, with (out-h2Hminus_out)= once in the
+  generated page; fortref check shows only fortref.unpushed.
+
+Reviewed by the main session: the module, the data, the blocks and their
+positions, the yaml entry, common_mod, h2Lines_mod and the Makefile.
+
+### Part 2: the gate (2026-11-28)
+
+The queue (runs/h057/queue.sh, systemd unit h057-queue) started at 22:56.
+- **The smoke pair.** Both runs are hii-41e's input at 21^3, with 2e7
+  packets, 5 iterations and np 14. smoke-A ran R497 (ecd81b8) and smoke-B
+  H057.
+  - Every output file of smoke-B is byte-identical to smoke-A's, but the new
+    h2Hminus.out, summary.out included.
+  - The gate passed at 23:06, and hii-41h started.
+- **Start-up** (prediction 2): every one of hmRead's check values equals the
+  planning value to all printed digits.
+  - Launay data for 296 of 302 levels;
+  - sigma(1.46 eV) = 3.924621e-17;
+  - radiative attachment 1.120777e-16, 8.316437e-16, 3.062204e-15;
+  - Kreckel 3.814362e-9, 1.036723e-9; Launay's sum 1.742829e-9, 7.995786e-10;
+  - Stenrup 1.734321e-7, 4.513517e-8.
+- **The replica** (runs/h057/ana/hm057.py), on smoke-B's 4,661 cells:
+  - columns 7, 8, 10-14 and 17-23 agree with the file within 1e-4 (the
+    file's five digits) in every cell above 30 K;
+  - the cells below 27 K cannot be checked. h2Pop.bin stores the populations
+    in real32, and up to 298 of the 302 underflow to zero there, while the
+    code holds them in double. Their attachment is ~1e-200 s-1.
+  - Found on the way: the file's es12.4 fields write a three-digit exponent
+    without the E (6.7314-216), as Fortran does. A reader has to allow for
+    it, and hm057.py does.
+- **Cost:**
+  - smoke-B ran 1.4x slower throughout, including the iterations without the
+    diagnostic (iteration 2: 49 s against 35 s), which is the machine's known
+    variance;
+  - the final level-model call took 128.6 s against 83.3 s (x1.54), so about
+    +10% once the variance is taken out.
+
+  The best-run pair will give a cleaner number.
+
+### Part 3, hiipdr: hii-41h (2026-11-29)
+
+hii-41h ran from 23:06 to 04:30 (rc 0, 5:23:28 per processor, against
+hii-41e's 5:15:30). pn-61h started at 04:30, on 5 ranks, about 23 h.
+Analysis: runs/h057/ana/hm057.py, hm057_hii-41h.json.
+
+**Identity (prediction 1, met).** All 31 of hii-41e's output files are
+byte-identical in hii-41h. summary.out differs only in its 15 "finished at"
+clock lines. h2Hminus.out is the only new file.
+
+**Start-up (prediction 2, met).** The hmRead lines are those of the smoke
+run, equal to the planning values.
+
+**The replica.** It agrees within 1.1e-4 in every column above 1000 K, over
+35,377 cells. The cold cells cannot be checked: their real32 populations
+underflow.
+
+**The attachment per H2 at the sampled cells (prediction 3, met to 1e-4).**
+
+    x(H+)              0.99994   0.99981   0.99915   0.99043
+    capped (col 21)    3.995e-7  2.389e-7  9.435e-8  4.170e-8
+    exact (col 23)     4.749e-7  2.802e-7  1.091e-7  4.672e-8
+    trial (col 27)     3.793e-7  2.227e-7  8.871e-8  4.176e-8
+
+**Against Cloudy at the seven matched cells** (x(H+) 0.99994 to 0.99043):
+
+| Quantity | Measured | Prediction | Result |
+| --- | --- | --- | --- |
+| Photodetachment rate, M/C | 1.31, 1.43, 1.48, 1.45, 1.36, 1.27, 0.94 | 0.7-1.4 | 3 of 7 above, by up to 6% |
+| Photodetachment share | 40-75% | 40-75% | met |
+| H+ share | 22-53% | 25-55% | the two innermost cells below, at 22% and 26% |
+| e- detachment share | at most 1% | at most 1% | met |
+| He+ share | 3-6% | 1-6% | met |
+| n(H-), M/C | 0.75-1.01 | 0.8-1.4 | 3 of 7 below, by up to 7% |
+| Share of H- that makes H2 | 3e-7 to 1e-5 (1.2e-4 at 0.990) | below 1e-3 | met |
+| Trial over current attachment | 0.93-1.00 | 0.4-1.0 | met |
+| H- + H formation over present formation | 0.008-0.13 above 0.999; 1.16 at 0.990 | 0.001-0.05 above 0.999; 0.2-3 at 0.990 | 2 cells above; the 0.990 cell met |
+
+Notes on these:
+- **Photodetachment.** MOCASSIN's rate is 1.27-1.48 times Cloudy's inside
+  r = 3.1 pc, falling to 0.94 at x(H+) 0.990. This is the field at 0.75-25
+  eV, and it is not attributed. Cloudy's shares at the same cells are
+  photodetachment 42-71%, H+ 22-42%, e- 5-12% and He+ 3-5%.
+- **n(H-).** It is lower than Cloudy's by as much as the photodetachment is
+  higher. The e- detachment, 17x below Cloudy's Janev rate, removes only
+  5-12% of Cloudy's loss.
+- **The trial.** The populations hardly feel the sink: the attachment is
+  0.1-1 times the other destruction, and it is spread over many levels.
+
+**The projected stage-B H2** (n' = (F + fRA f_AD) / (D + daG (1 - f_AD))),
+MOCASSIN over Cloudy:
+
+    x(H+)          0.99994  0.99991  0.99981  0.99973  0.99945  0.99915  0.99043
+    now            2.51     2.48     3.22     3.55     4.45     5.44     16.3
+    projected      2.07     1.97     2.36     2.54     3.11     3.81     17.4
+    with trial     2.09     1.99     2.41     2.59     3.19     3.90     17.4
+
+- **In the fully ionized gas**, H2 falls by x0.70-0.82, and the ratio is
+  2.0-3.9 (prediction 6: from 2.5-16 to 1.8-9, met for these cells).
+- **At x(H+) 0.990** it rises by 7%. The H- route there forms 1.16 times
+  MOCASSIN's present H2 formation, and the attachment removes less than
+  that adds. Prediction 6 expected a fall, so it fails for this cell.
+- **What this shows.** The level-resolved attachment is too weak to close
+  hiipdr's gap. Cloudy's lumped attachment is 51x the capped rate here
+  (2.05e-5, 95% of its 2.16e-5 total, against 4.0e-7 at 0.99994).
+
+**Cost (prediction 7):**
+- the final level-model call took 570.3 s against 493.4 s, +16%, below the
+  predicted +30-90%;
+- the iteration calls without the diagnostic took 276.2 s against 254.6 s
+  (+8%, the machine's variance);
+- the run took +2.5%, within the predicted 1-6%.
+
+### Part 3, pn150k: pn-61h, and what stage A shows (2026-11-30)
+
+pn-61h ran from 04:30 on 29 November to 02:54 on 30 November (rc 0,
+22:24:32 per processor on 5 ranks, against pn-61e's 22:13:42). The queue is
+finished. Analysis: runs/h057/ana/hm057.py, hm057_pn-61h.json.
+
+**Identity (prediction 1, met).** All 31 of pn-61e's output files are
+byte-identical in pn-61h. summary.out differs only in its 18 clock lines.
+
+**The replica.** It agrees within 1.0e-4 in every column and every one of
+the 117,289 cells. No pn150k cell is cold enough for the populations to
+underflow.
+
+**The attachment per H2 at the sampled cells (prediction 3, met).** The
+three ionized-gas cells match to 1e-4, and the two transition-zone cells
+within 0.2%:
+
+    x(H+)              0.99942   0.99863   0.98333   0.03362   0.01483
+    capped (col 21)    2.631e-6  1.749e-6  6.966e-7  3.725e-9  9.790e-10
+    exact (col 23)     2.821e-6  1.896e-6  7.628e-7  4.481e-9  1.487e-9
+    trial (col 27)     9.52e-7   6.66e-7   4.91e-7   5.54e-9   1.52e-9
+
+**Against Cloudy at the nine matched cells.** Seven are in the ionized gas
+(x(H+) 0.99942 to 0.98333) and two in the transition zone (0.034, 0.015).
+
+| Quantity | Measured | Prediction | Result |
+| --- | --- | --- | --- |
+| Photodetachment rate, M/C | 2.37, 2.33, 2.24, 2.03, 1.55, 1.39, 1.26 (ionized); 1.42, 1.33 (zone) | 0.7-1.4 | missed |
+| H+ share | 70-73% | 55-85% | met |
+| Photodetachment share | 22-24% | 10-35% | met |
+| e- detachment share | 2-4% | 1-6% | met |
+| He+ share | 0-7% | at most 6% | one cell at 7% |
+| n(H-), M/C | 0.98-1.24 (ionized); 0.75, 2.21 (zone) | 1.3-2.5 | missed |
+| Share of H- that makes H2 | 1e-5 to 2.7e-4 | below 1e-3 / below 0.05 | met |
+| Trial over current attachment | 0.36-0.70 (ionized); 1.49-1.55 (zone) | 0.4-1.0 | 4 cells just below 0.4 |
+| H- + H formation over present formation | 0.47-2.52 (ionized); 3.3-3.4 (zone) | 0.05-2; 2-20 | the 0.983 cell just above 2 |
+
+Notes on these:
+- **Photodetachment.** It is 1.3-2.4 times Cloudy's, highest at the inner
+  edge and falling outward. H2 photoionization, above 15.4 eV, agrees within
+  5% (D-495), so the excess is in the field at 0.75-13.6 eV. Not attributed.
+- **Cloudy's shares** at the same cells are H+ 43-56%, e- 24-49% and
+  photodetachment 8-17%. The electron detachment Cloudy takes from Janev is
+  replaced here by photodetachment.
+- **n(H-).** Prediction 4's 1.3-2.5x assumed Cloudy's field. The extra
+  photodetachment makes up for the missing electron detachment, so n(H-) is
+  within 25% of Cloudy's.
+- **The trial.** In pn150k's ionized gas, the attachment drains the levels
+  it acts on: the trial rate is 0.36-0.70 of the rate on the present
+  populations. In the transition zone, the formation by H- + H into Launay's
+  (high) levels raises it 1.5x.
+- **The H- route** forms 0.47-2.5 times MOCASSIN's present H2 formation in
+  the ionized gas, and 3.3-3.4 times in the transition zone. That makes the
+  formation fRA f_AD part of the projection matter.
+
+**The projected stage-B H2, MOCASSIN over Cloudy:**
+
+    x(H+)          0.99942  0.99931  0.99909  0.99863  0.99655  0.99115  0.98333  0.03362  0.01483
+    now            7.60     8.38     8.72     8.68     10.1     14.7     21.9     1.49     0.12
+    projected      3.73     3.97     3.91     3.62     3.90     5.91     9.39     5.59     0.48
+    with trial     6.48     7.04     7.10     6.73     7.02     9.17     12.7     5.26     0.45
+
+- **Prediction 6 is missed for pn150k.** It had 2-4x in the ionized gas;
+  the projection is 3.6-9.4x, and 6.5-12.7x with the trial populations. The
+  prediction left out two things: the H- route's own formation, and the
+  populations' feedback.
+- **The transition-zone cell rises 3.8x,** from 1.5x to 5.6x Cloudy's
+  (prediction: 0.5-5x, direction not predicted, met). The cell at x(H+)
+  0.015 rises 4x, from 0.12x to 0.48x.
+
+**Cost (prediction 7).** The machine ran steadily: the iteration calls took
+1747.4 s against 1741.4 s.
+- The final level-model call took 3586.5 s against 3408.3 s, +5.2%, below
+  the predicted +30-90%.
+- The run took +0.8%, below the predicted 1-6%.
+
+The diagnostic is cheaper than planned.
+
+**What stage A shows:**
+1. **The machinery is right.**
+   - Every old output is unchanged on both best runs.
+   - The start-up values and the attachment columns are what the plan
+     computed offline.
+   - The columns agree with an independent replica in every checkable cell.
+2. **H- itself comes out close to Cloudy's.** n(H-) is within 25% of
+   Cloudy's in both fixtures' ionized gas, and the channels agree, but for
+   electron detachment (17-19x lower here, by the newer data) and
+   photodetachment.
+3. **The photodetachment rate differs, not attributed.** It is 0.94-1.48x
+   (hiipdr) and 1.26-2.37x (pn150k) Cloudy's. The fields above 15.4 eV agree
+   (D-495), so this concerns the field at 0.75-13.6 eV.
+4. **The level-resolved attachment cannot reproduce Cloudy's ionized-gas
+   H2.** The projected ionized-gas H2 falls by x0.7-0.8 (hiipdr) and x0.3-0.9
+   (pn150k), and stays 2-4x and 4-13x above Cloudy's:
+   - the level-resolved rate is a fiftieth of Cloudy's lumped one (D-495:
+     6-58x);
+   - the populations feel the sink (pn150k);
+   - the same chemistry adds formation by H- + H.
+
+   The rest is Cloudy's approximation, to be reported, not reproduced.
+5. **In the transition zone, the same chemistry adds more H2 than it
+   removes.** pn150k's x(H+) 0.034 cell goes from 1.5x to 5.6x Cloudy's, and
+   hiipdr's x(H+) 0.990 cell rises 7%. Cloudy forms its zone H2 by H- + H
+   into H2* and loses it by the lumped attachment.
+   - A stage B carrying only the measured channels would therefore make
+     L-43 worse there.
+   - What is not in stage A, and could change this:
+     - H+ + H2(v >= 4) -> H2+ + H, which is exothermic from those levels;
+     - the levels into which H2+ + H forms (v = 4 here, after Cloudy);
+     - collisional dissociation from high levels.
+6. **Nothing observable is moved.** Stage A is a diagnostic. A stage B would
+   move the zone's H2, and with it its H3+, OH and HCO+. The H2 lines take
+   2.9% of 2.12 um from the zone (D-465).
+
+**Open, for the user's decision:**
+- stage B as measured;
+- stage B with the missing level-resolved channels added first (H-021 step
+  3: H+ + H2(v,J), the H2+ + H distribution);
+- no stage B, keeping the diagnostic and reporting the divergence;
+- separately, attributing the photodetachment field difference, and
+  swapping in McLaughlin et al. 2017's cross-section when it can be
+  obtained.
+
+## H-058 - McLaughlin et al. 2017's H- photodetachment cross-section (2026-11-30)
+
+### Context
+H-057 used the photodetachment cross-section of Doughty, Fraser & McEachran
+1966 (Cloudy's hmiopc table) because McLaughlin et al. 2017 (J. Phys. B 50,
+114001) could not be obtained. The user sent the paper and pointed at the
+authors' database site in the Web Archive (snapshot of 2016-05-15).
+
+### The data
+- **The archived site predates the paper.** Its 2016 index links only to the
+  elastic, excitation, charge-transfer and molecular-opacity databases, and
+  the Wayback index of physast.uga.edu holds no H- file.
+- **The journal's supplementary data is reachable from this machine**
+  (iopscience.iop.org/article/10.1088/1361-6455/aa6c1f/data). It gives both
+  tables named in the paper:
+  - `h-pdcross_final` (JPBaa6c1fSuppdata1.dat, 1903021 bytes, md5
+    3777ec3c2ed8d6368d7e3a29e5edf586): the recommended single-electron
+    cross-section, photon energy [eV] and sigma [Mb], 35909 points from
+    0.7543 eV to 1e5 eV;
+  - `h-rarate_final` (JPBaa6c1fSuppdata2.dat, md5
+    47a3bcb6a69baf6aa7b16fc9346772ba): the radiative attachment rate
+    coefficient, 20 K to 1e8 K.
+
+  Both, with the paper (md5 442d4430), are kept in runs/h058/src (not
+  tracked).
+- **One defect.** After 1090 eV the table repeats its 1000 eV point
+  (9.3019030206720878e-6 Mb), the join of two segments. Every other step
+  increases. Dropping that line leaves 35908 increasing points.
+- **The table starts at the authors' threshold.** Its first point,
+  4.334e-4 Mb at 0.7543 eV, is their Wigner law 460.8 (E - E0)^1.5 Mb with
+  E0 = 0.754204 eV (Drake). Our electron affinity, 6082.99 cm-1, is
+  0.754195 eV.
+
+### Checks (runs/h058/ana)
+- **Against Doughty** (mcl_check.py), McLaughlin over Doughty:
+  - 1.015, 1.005, 0.997 and 1.007 at 0.8, 1.0, 1.2 and 1.46 eV (39.51 Mb
+    against 39.25 Mb at 1.46 eV);
+  - 1.03-1.05 at 2-8 eV, 1.105 at 10 eV;
+  - 1.82, 1.69 and 1.52 at 12, 13.6 and 15 eV. This is the n = 2 region: the
+    Feshbach resonance peaks at 198.7 Mb at 10.93 eV, with the shape
+    resonance and the n = 3-7 series above it. Doughty has none;
+  - 1.01 at 20 eV and 0.73 at 24 eV;
+  - above 24.8 eV (Doughty's last point), McLaughlin's continues (1.30 Mb
+    there, 0.018 Mb at 100 eV), and Doughty's is zero.
+- **Detailed balance against the authors' own attachment rates.** The Milne
+  relation of hminus_mod, integrated by trapezoids on the table's own
+  nodes, with our electron affinity, over h-rarate_final:
+  0.978 (20 K), 0.983 (100 K), 0.986 (1e3 K), 0.996 (1e4 K), 1.016 (5e4 K)
+  and 1.026 (1e5 K). The electron affinity accounts for 0.5% at 20 K; the
+  rest is not attributed and is below every other uncertainty here.
+  Doughty's Milne rate is 2.0x the authors' at 20 K (its spline is not the
+  Wigner law at threshold), 1.08x at 100 K and 0.97x at 1e4 K.
+- **The effect on the photodetachment rate** (mcl_rate.py). This uses
+  MOCASSIN's own bins (hii-41h's and pn-61h's nuArray) and a blackbody
+  field, so it is an estimate; the cells' fields are not written out below
+  13.6 eV. McLaughlin over Doughty:
+  - 40 kK: 1.106 cut at 13.6 eV, 1.120 uncut;
+  - 150 kK: 1.218 cut, 1.321 uncut.
+
+  The table must be averaged over each bin. A bin is 2.4% wide, about
+  0.26 eV at 11 eV, and the resonances are meV wide. Point values at the bin
+  centres would hit or miss them: pn150k's bin 350 has 6.4 Mb at its centre
+  and 13.9 Mb averaged. With point values the estimate is 1.097-1.111
+  (40 kK) and 1.178-1.293 (150 kK).
+- **The swap does not explain H-057's difference from Cloudy.** Cloudy uses
+  Doughty's table, so H-057's photodetachment ratios to Cloudy (0.94-1.48x
+  hiipdr, 1.26-2.37x pn150k) are field differences. After the swap, those
+  ratios carry the cross-section's +10-30% as well.
+
+### Plan and predictions (2026-11-30)
+Plan approved (the plan file: ~/.claude/plans/iridescent-stirring-pie.md).
+
+**The code (hminus_mod only; pdr_mod's calls do not change):**
+- **hmRead reads a table of any length:** photon energy [eV] and sigma
+  [Mb], counted, then read. It stops if:
+  - the table has fewer than two points;
+  - an energy does not increase;
+  - the first point is at or below the electron affinity;
+  - a sigma is negative.
+- **sigma is linear between the points and zero outside them.** cPd holds
+  its running integral, so pdInt integrates it exactly between any two
+  energies.
+- **hmPhotoRate takes sigma averaged over each bin.** A bin's edges are the
+  midpoints to its neighbours, and the end bins mirror theirs, which gives
+  widFlx's widths. The sum is otherwise D-358's: J per bin times sigma over
+  h nu.
+- **The Milne integral** is taken by trapezoids on the table's own points,
+  in photon energy. A point 600 kT above the threshold ends the sum.
+- splineNat is removed; pdInt and pdLocate are added (16 -> 17 units).
+- **The electron affinity in MOCASSIN's Rydberg.** eaRyd was eaWN/R_inf,
+  but MOCASSIN's energies are in hcRyd = 2.1799153e-11 erg, which is
+  109739.48 cm-1. That placed the threshold at 0.754209 eV instead of
+  0.754195 eV. H-057 had the same mix. The new definition is
+  eaWN*hP*cL/hcRyd, and it moves the attachment by 0.17% at 100 K and
+  0.002% at 1e4 K.
+
+**The data.** tools/h058_hminus_mclaughlin.py writes
+dataPDR/h2/hminus_photodetach.dat from JPBaa6c1fSuppdata1.dat. The output
+is our header, the published header, then the published lines without the
+repeated 1000 eV point: 35921 lines, 1903810 bytes, md5
+415004db9b180dd88806f9b777e3fe51. Its --check replicates hmRead. Both the
+md5 and the --check values were obtained in planning by running the tool's
+text from the plan.
+
+**Redistribution** follows the precedent of González-Lezana 2026 and
+Visser 2009: published tables, with attribution. A new THIRD_PARTY_NOTICES
+row and dataPDR/h2/README.md give the source and the command.
+
+**The measurement.** Seeded 21^3 smoke pairs, all at np 14:
+- smoke-C (hii-41e's input, the new binary) against H-057's smoke-B;
+- pn-smoke-B and pn-smoke-C (pn-61e's input at 21^3, 2e7 packets,
+  5 iterations), with the old and the new binary.
+
+No full reruns: hii-41 and pn-61 take 5.4 h and 22.4 h, and rerun with the
+next change that needs them.
+
+**Predictions:**
+1. **Build.** The four flavours and h2Test, h2Slab and qhTest give rc 0.
+   There is no warning in hminus_mod, and the snapshot goes from 16 to 17 in
+   three lines.
+2. **Start-up:**
+   - McLaughlin, 35908 points, 0.7543 eV to 1e5 eV;
+   - sigma(1.46 eV) = 3.950562e-17 (Doughty: 3.924621e-17);
+   - radiative attachment 1.018330e-16, 8.403714e-16 and 3.135620e-15 at
+     1e2, 1e3 and 1e4 K (Doughty: 1.120777e-16, 8.316437e-16,
+     3.062204e-15);
+   - the Launay, Kreckel and Stenrup values as in H-057.
+3. **Identity.** Every old output is byte-identical in both pairs, and
+   summary.out differs only in its clock lines.
+   - In h2Hminus.out, columns 1-5, 8, 10-16, 18, 21, 23, 25 and 26 are
+     identical.
+   - Columns 6, 7, 9, 17, 19, 20, 22, 24 and 27-29 change.
+   - Column 7 equals the replica's alpha(T) within 1e-6 relative.
+4. **Photodetachment, new over old:**
+   - smoke-C: 1.08-1.14 at x(H+) > 0.9 and 1.00-1.11 at x(H+) < 0.1;
+   - pn-smoke: 1.15-1.35 and 1.00-1.22.
+5. **Radiative attachment, new over old:** 1.013-1.035 at 5-15 kK (1.024
+   at 1e4 K), 0.909 at 100 K and 1.010 at 1e3 K. These come from replicas
+   of both algorithms; the old replica reproduces H-057's start-up values
+   to all printed digits.
+6. **n(H-), new over old,** in the ionized gas: 0.92-0.99 (smoke-C) and
+   0.88-0.99 (pn-smoke).
+7. **Cost.** hmRead adds under 1 s, and the final level-model call stays
+   within 5% of the old binary's.
+
+### Part 1: the code (2026-11-30)
+The code-executor applied the plan as written in 653a103, with no blocker:
+- **Data:** dataPDR/h2/hminus_photodetach.dat has md5 415004db, 35921
+  lines and 1903810 bytes.
+- **The tool's `--check`** gives the planned three lines (35908 points;
+  3.950562e-17; 1.018330e-16, 8.403714e-16, 3.135620e-15).
+- **source/hminus_mod.f90** has 486 lines. No splineNat, y2Pd, xmax or
+  13.605693 remains, and "Doughty" appears only on the history line 17.
+- **Build** (runs/h058/build.log): the four flavours and h2Test, h2Slab and
+  qhTest give rc 0. mocassin.3d.H058 is c5a0a8dd and mocassin.plain.H058 is
+  9cb8081a. Of warn.log's 20 warnings (the MPI argument mismatches of
+  iteration_mod and pdr_mod, as before), none is in hminus_mod.
+- **Docs:** the snapshot changes 16 to 17 in its three profiles only, pytest
+  gives 109 passed, sphinx rc 0, and fortref check reports only
+  fortref.unpushed.
+
+**Review (main session).**
+- The source diff matches E1-E9 and E2b line for line.
+- The tool is byte-identical to the plan's text.
+- The README, notices, h2-model.md and data.md edits are as planned.
+- The executor noted that E2's comment sits two columns right of its
+  neighbours. That is cosmetic, as planned, and left alone.
+
+**A correction to the plan's Part 3 tolerance.** h2Hminus.out prints five
+significant digits (es12.4), so "column 7 within 1e-6 of the replica"
+cannot be checked from the file. The check is to the print, about 5e-5
+relative, and the same holds for columns 9 and 17.
+
+### Part 2: the smoke queue, blocker B1 (2026-11-30)
+The queue (runs/h058/queue.sh, unit h058-queue) started at 08:17:28.
+- **smoke-C ended rc 0 at 08:22,** and the hii gate passed: every old output
+  is byte-identical to H-057's smoke-B.
+- **B1: pn-smoke-B ended rc 1 at 08:24.** Every rank stopped in hmRead with
+  "hminus_photodetach.dat holds 34 points, expected 33".
+  - The old binary (mocassin.3d.H057) reads only Doughty's 33 points. Its
+    pdrDataDir is the worktree's dataPDR, which since 653a103 holds
+    McLaughlin's table.
+  - The plan had given the old binary the new data. H-057's smoke-B, the hii
+    reference, ran on 28 Nov before the swap, so it was not affected.
+  - pn-smoke-C (new binary) runs on, and its outputs stand. The first queue's
+    pn gate fails against the incomplete pn-smoke-B, as expected.
+- **Resolution (plan Revision 1, approved).** pn-smoke-B reruns on
+  runs/h058/dataPDR-H057: a copy of the worktree's dataPDR with
+  hminus_photodetach.dat taken from 5c9da64 (md5 69f74962).
+  - `diff -rq` shows only that file.
+  - Only its input.in's pdrDataDir line changes. No output file records the
+    path (on H-057's smoke-B, only run.log does), so the gate is unaffected.
+  - The failed attempt is kept as run-B1.log and output-B1.
+  - It runs as queue2.sh under unit h058-queue2.
+
+**queue2** (unit h058-queue2) reran pn-smoke-B from 08:32:00 to 08:38:53,
+rc 0. It printed H-057's start-up values (3.924621e-17; 1.120777e-16,
+8.316437e-16, 3.062204e-15), and the pn gate passed at 08:38:53.
+
+### Part 3: the measurement (2026-11-30)
+runs/h058/ana/hm058.py, old binary against new, gives hm058_hii.json and
+hm058_pn.json.
+
+**Identity.** Both pairs are byte-identical in every output but
+h2Hminus.out, and summary.out differs only in its clock lines.
+- **hiipdr:** smoke-C against H-057's smoke-B.
+- **pn150k:** pn-smoke-C against pn-smoke-B.
+
+**h2Hminus.out.** Each pair has 4661 cells and identical headers.
+- Columns 1-5, 8, 10-16, 18, 21, 23, 25 and 26 are identical in every
+  cell.
+- Columns 6, 7, 9, 17, 19, 20 and 24 differ in every cell.
+- Columns 22 and 27-29 differ where the change reaches the fifth printed
+  digit: 3738, 1152, 490 and 66 cells (hii), and 4598, 4655, 2039 and 387
+  (pn).
+- To the print:
+  - column 7 matches the replica of hmRead's Milne table at the cells' T
+    (4.96e-5 hii, 4.38e-5 pn);
+  - column 9 equals column 6;
+  - column 17 equals n(e) n(H) col 7 (1.06e-4, 8.41e-5).
+
+**Start-up.** The new runs print the predicted lines to every digit:
+- McLaughlin et al. 2017, 35908 points at 7.543000e-01 to 1.000000e+05 eV;
+- 3.950562e-17;
+- 1.018330e-16, 8.403714e-16 and 3.135620e-15.
+
+The Launay, Kreckel and Stenrup lines are as in H-057.
+
+**New over old, by x(H+)** (minimum, median, maximum):
+
+| | hiipdr x>0.9 (48 cells, 8.3-9.7 kK) | hiipdr x<0.1 (4593) | pn150k x>0.9 (53, 11-19 kK) | pn150k x<0.1 (4557) |
+| --- | --- | --- | --- | --- |
+| photodetachment (col 6) | 1.037, 1.042, 1.096 | 1.022, 1.025, 1.036 | 1.026, 1.028, 1.050 | 1.024, 1.025, 1.026 |
+| radiative attachment (col 7) | 1.021, 1.022, 1.023 | 0.34, 0.46, 1.017 | 1.026, 1.026, 1.043 | 0.52, 0.56, 1.021 |
+| n(H-) (col 19) | 0.948, 1.003, 1.010 | 0.34, 0.46, 0.99 | 1.019, 1.020, 1.029 | 0.67, 0.71, 1.01 |
+
+The 0.1-0.9 cells lie between: photodetachment 1.036-1.037 (hii) and 1.026
+(pn).
+
+**Scored:**
+1. **Build: as predicted.**
+2. **Start-up: exact.**
+3. **Identity: as predicted,** once B1 was resolved.
+4. **Photodetachment: missed in the ionized gas.**
+   - Measured 1.037-1.096 against 1.08-1.14 predicted (hii), and
+     1.026-1.050 against 1.15-1.35 (pn).
+   - Beyond the fronts it is within the predicted ranges, but at their
+     bottom (1.022-1.036 and 1.024-1.026).
+   - The predictions used a blackbody field. The cells' fields carry far
+     less of their photodetaching photons above 8 eV than the bare star
+     does.
+5. **Radiative attachment: as predicted** at 5-15 kK (hii 1.021-1.023).
+   - pn's ionized cells are hotter, 11-19 kK, and their 1.026-1.043 is the
+     replica's value at those T.
+   - In cold gas the ratio is 0.34-0.66 at 9-40 K. Doughty's spline
+     overstates the attachment near threshold (H-058's check: 2.0x the
+     authors' rate at 20 K). The plan's 0.909 at 100 K covered only that T.
+6. **n(H-) in the ionized gas: missed in pn150k.**
+   - hiipdr: 0.948-1.010 against 0.92-0.99, partly in the range.
+   - pn150k: 1.019-1.029 against 0.88-0.99, the wrong sign. Its +2.6%
+     attachment outweighs a +2.8% detachment that carries only part of H-'s
+     destruction.
+7. **Cost.**
+   - pn's same-session pair: the final level-model call takes 155.2 s old
+     and 161.5 s new (+4.1%, within the 5%).
+   - hii's pair ran two days apart (128.6 s against 99.8 s), which is the
+     machine's variance.
+   - hmRead was not timed by itself.
+
+**What it means:**
+- **The photodetaching photons are mostly at 1-5 eV.**
+  - There, McLaughlin's and Doughty's cross-sections agree within
+    0.5-3.5%. Above 10 eV they differ by up to 1.8x, and Doughty's is zero
+    above 24.8 eV.
+  - A rise of only 2.6-5% in pn150k's ionized gas therefore means the share
+    above 10 eV is a few percent. An estimate from the hydrogen
+    photoionization rate there (n_e alpha_B x(H+)/x(H0), about 3e-7 s-1)
+    gives about 5%.
+  - This follows from the measured ratios; the cells' spectra below 6 eV
+    are not written out.
+- **H-057's difference from Cloudy in photodetachment** (0.94-1.48x hii,
+  1.26-2.37x pn) is therefore a difference in the field at 1-5 eV, not in
+  the cross-section. That band holds the stellar Rayleigh-Jeans tail and
+  the nebular continua (Balmer, Paschen, two-photon, free-free). Which of
+  them differs is not tested; attributing it needs its own run or a
+  spectrum written out per cell.
+- **After the swap,** the photodetachment ratios to Cloudy grow by 2-10%,
+  since Cloudy keeps Doughty's table.
+- **H-057's conclusions stand.** The ionized-gas H- and its projected
+  stage-B H2 move by a few percent at most.
+- **In cold gas, H-'s formation by radiative attachment falls to 0.34-0.66
+  of H-057's.** Doughty's threshold behaviour overstated it. That gas is
+  not the ionized-zone question.
+
+**Not done:** hii-41 and pn-61 are not rerun. They rerun with the next
+change that needs them (stage B, or H-021's extra channels), and that choice
+is still the user's.
+
+### Status
+Done.
+
+## H-059 - The missing level-resolved channels, measured before the hand-off (2026-11-30)
+
+### The decision
+After H-058, the user named two of H-057's stage-B options: "hand H- to the
+chemistry as measured, add the missing level-by-level channels first and
+re-measure". Asked for the order, the user chose "Channels first, then
+hand-off" over the hand-off first or both in one change.
+- **H-059: the channels, in the diagnostic only.** Rerun hii-41 and pn-61
+  and re-measure against Cloudy.
+- **H-060: the hand-off.** H- and every measured channel go to the
+  chemistry, and the benchmarks are rerun. That changes what production
+  computes, so it merges only after the benchmarks.
+
+The channels are the two that H-057 named as able to change its
+transition-zone result:
+1. **H+ + H2(v,J) -> H2+ + H,** exothermic from v >= 4 (the ionization
+   energies differ by 1.83 eV, 14 760 cm-1);
+2. **the levels into which H2+ + H -> H2 + H+ forms.** H-057's trial put
+   them at v = 4, J = 0 and 1 (1:3), after Cloudy.
+
+Collisional dissociation from high levels, H-057's third item, is not in
+H-059.
+
+### What the codes have
+- **Cloudy c25.00:**
+  - **No level-resolved H+ + H2 -> H2+ + H.** mole_reactions.cpp holds only
+    H2/H2* + H+ -> H+ + H + H (collisional dissociation, rh2g_dis_h and
+    rh2s_dis_h).
+  - **H + H2+ -> H+ + H2 at 6.4e-10.** It goes to H2* and fills
+    H2_X_formation[4][0] alone (mole_h2_form.cpp: "all goes into v=4 but no
+    J information, assume into J = 0", citing a Krstic preprint).
+- **MOCASSIN's REDUCED network:**
+  - row 154, H+ + H2 -> H2+ + H, 1.0e-10 exp(-21200/T) (UMIST, the
+    endothermicity as the barrier);
+  - row 155, H + H2+ -> H2 + H+, 6.4e-10.
+
+  Row 154 is used with the thermal coefficient. D-492's rates_h2_levels.d
+  ("red": the barrier lowered by each level's energy) could resolve it by
+  level, but that would feed back. For H-059 it is computed in the
+  diagnostic beside the network's value.
+
+### The data (2026-11-30)
+- **Ichihara, Iwamoto & Janev 2000** (J. Phys. B 33, 4747) is behind a
+  subscription this machine does not have.
+- **Janev, Reiter & Samm 2003,** "Collision Processes in Low-Temperature
+  Hydrogen Plasmas" (Forschungszentrum Juelich report Jul-4105), is open
+  (eirene.de/Documentation/report_4105.pdf; 188 pages, md5 7098cafb). It is
+  kept in runs/h059/src. It compiles, for this reaction:
+  - **Section 5.2.1, Table 31:** fits of the total charge transfer by v
+    (eqs. 144-147) for v = 0-14. They are valid from the threshold (v <= 3)
+    or thermal energies up to 200 keV, in the proton's energy with H2 at
+    rest.
+  - **Table 32:** H2(v) is quasi-resonant with H2+(v'0); H2(v = 4) goes with
+    H2+(v' = 0).
+  - **Section 7.2.2, Table 44:** Krstic's IOSA cross-sections for
+    H + H2+(v = 0) -> H+ + H2(v'), v' = 0-7, at 0.2-7.7 eV (centre of mass).
+    v' = 4 dominates above 1 eV, but at 0.2 eV v' = 0-4 are within a factor
+    of 3.
+- **Savin et al. 2004** (ApJ 606, L167; astro-ph/0404288, md5 in
+  runs/h059/src): the quantal rate for v = 0, J = 0, fitted to 4% at
+  1e2-3e4 K. Glover & Abel 2008 use it.
+  - Janev's v = 0 is 0.70, 1.34 and 1.23 times Savin's at 1e3, 1e4 and
+    2e4 K. UMIST's row 154 is 0.41-0.48 times Savin's.
+  - The plan takes Savin for v = 0 and Janev for v >= 1.
+- **Below the threshold, Janev's fits for v <= 3 leak.** Their high-energy
+  term has no threshold factor. The report states the fits hold from the
+  threshold, so the tool zeroes the cross-section below it. This matters
+  only below about 1000 K.
+- **Maxwellian rates at 1e4 K:**
+  - v = 0: 2.9e-11;
+  - v = 1-3: 7.6e-11, 1.6e-10 and 4.5e-10;
+  - v = 4-10: 3.9-6.1e-9;
+  - v = 14: 1.0e-9.
+
+### Sizing in planning (runs/h059/ana: janev_rates.py, cx059.py, proj059.py, pred059.py)
+These use H-057's finished models: hii-41h and pn-61h, their h2Pop.bin
+populations and h2Hminus.out's T and densities.
+- **v >= 4 holds 2-17% of H2 in the ionized gas.** By x(H+), the median is
+  0.17, 0.065, 0.042 and 0.035 (hii) and 0.17, 0.073, 0.052 and 0.024 (pn),
+  for > 0.999, 0.98-0.999, 0.9-0.98 and 0.1-0.9.
+- **The level-resolved charge transfer per H2:**
+  - **Against the network's thermal value:** 24-114x (hii) and 15-42x (pn)
+    in bin medians.
+  - **Its source:** 68-97% comes from v >= 4.
+  - **Against the attachment:** it is 0.5-0.9 of H-057's level-resolved
+    attachment.
+  - **Rotation:** lowering the threshold of v <= 3 by the rotational energy
+    (D-492's 'red' convention) would add 10-30%. It is not used, because the
+    data are J-independent (sudden approximation).
+- **H-057's projection with the charge transfer added.** The added sink is
+  (level-resolved - network) x (1 - f_back), where f_back is the share of
+  H2+ that returns to H2 through H, from the network's rates at the cell.
+  - hii, x(H+) > 0.999: 2.07-3.81 -> 1.78-3.14x Cloudy.
+  - hii, x(H+) 0.990: 17.4 -> 13.0x.
+  - pn, ionized: 3.6-9.4 -> 2.7-6.2x.
+  - pn, transition zone (x(H+) 0.034): 5.59 -> 5.38x. f_back is 0.62 there.
+  - pn, x(H+) 0.015: 0.48 -> 0.47x.
+
+  The transition zone does not reverse: there, the H- route's formation
+  dominates the change.
+
+### Plan and predictions (2026-11-30)
+Plan approved (the plan file: ~/.claude/plans/iridescent-stirring-pie.md).
+- **The tool.** tools/h059_hplus_h2_cx.py holds the transcribed tables and
+  writes dataPDR/h2/hplus_h2_cx.dat (34 lines, md5 9ee1cdc9).
+  - Rate coefficients by v: log10 k on log10 T = 2.00-4.60, step 0.05.
+  - The shares of H + H2+ -> H2(v'), v' = 0-7: Table 44 averaged over a
+    Maxwellian, held at its end energies.
+  - Its --check gives convergence 2.8e-7 (20001 against 40001 points).
+- **hminus_mod:**
+  - hmRead reads the file and checks the grid, the rows and that the shares
+    sum to 1.
+  - cxRates and cxShares interpolate it (log k linear in log T, held at
+    100 K and 39.8 kK).
+  - hmCell takes the network's row 154 coefficient from pdr_mod. It writes
+    the network's per-H2 rate, the level-resolved one, its v >= 4 share, the
+    trial's, and the share into v' = 4 (columns 30-34).
+  - The trial's sink becomes attachment + charge transfer, and H2+ + H forms
+    v' = 0-7 in the shares (J = 0 and 1, 1:3) instead of v = 4.
+  - pdr_mod: 14 lines; h2Lines_mod: 34 columns; goldens +14; snapshot
+    17 -> 19.
+- **Runs:**
+  - smoke-D against H-058's smoke-C (hii 21^3);
+  - hii-41i (np 14) and pn-61i (np 5) against hii-41h and pn-61h. These also
+    measure H-058's swap on the full models.
+
+**Predictions:**
+1. **Build:** rc 0 everywhere, no new warnings.
+2. **Start-up:** the H-059 line prints 2.907977E-11, 4.851533E-09 and
+   8.335322E-01.
+3. **Identity:** the three gates pass.
+   - smoke-D: columns 1-26 identical to smoke-C's.
+   - The full runs: columns 1-5, 8, 10-16, 18, 21, 23, 25 and 26 identical.
+     Columns 6, 7, 9, 17, 19, 20, 22 and 24 change by H-058's swap.
+4. **The new columns at the sampled cells,** exactly (pred059.py, to the
+   print):
+
+   | Cell | col 31 | col 32 |
+   | --- | --- | --- |
+   | hii 0.99994 | 1.9897e-07 | 0.9570 |
+   | hii 0.99043 | 2.9288e-08 | 0.8264 |
+   | pn 0.99942 | 1.2642e-06 | 0.8757 |
+   | pn 0.03362 | 2.8656e-09 | 0.7078 |
+
+   - Col 30 is 8.5485e-10 and 1.1002e-09 (hii), and 3.0419e-08 and
+     1.9803e-10 (pn).
+   - By bin, col 31/col 30 is 23.7-245 (hii) and 20.6-63 (pn) at
+     x(H+) > 0.9.
+   - Col 34 is 0.79-0.87.
+5. **The trial:** col 33/col 31 is 0.1-1.0 in the ionized gas.
+6. **The projection on the current populations:** hii 1.8-3.1x (13.0x at
+   0.990), pn 2.7-6.2x, transition zone 5.4x, all +-5%.
+7. **The projection on the trial populations** lies between that and H-057's
+   trial projection.
+8. **H-058 on the full models:** photodetachment 1.02-1.10 (hii) and
+   1.02-1.05 (pn) in the ionized gas, and n(H-) 0.95-1.03.
+9. **Cost:** within 10% of the final level-model call, apart from the
+   machine's variance.
+
+### Part 1: the code (2026-11-30)
+The code-executor applied the plan as written in 62e4a65, with no blocker:
+- **Data:** the tool is byte-identical to the plan's text. Its --check gives
+  the planned four lines, and dataPDR/h2/hplus_h2_cx.dat has md5 9ee1cdc9,
+  34 lines.
+- **Sources:** hminus_mod 603 lines, pdr_mod 6434, h2Lines_mod 210, all as
+  planned.
+- **Build:** the four flavours and h2Test, h2Slab and qhTest give rc 0.
+  mocassin.3d.H059 is 8c37d13d and mocassin.plain.H059 is fbf1a23e.
+  - warn.log has the same 20 MPI-argument warnings as before.
+  - pdr_mod's three move by +13: Q2 and Q2b lie above them, and Q3 lies
+    below.
+  - None is in the new code.
+- **Docs:** goldens +14, snapshot 17 -> 19, pytest 109, sphinx rc 0, and
+  fortref reports only unpushed.
+
+**Review (main session).** The source diff matches F1-F7, Q1-Q3 and the
+h2Lines_mod edits block for block.
+
+### Part 2-3: smoke-D and hiipdr (2026-11-30)
+The queue (unit h059-queue) started at 09:17:31.
+
+**smoke-D** (09:17-09:22, rc 0).
+- **The gate passed:** every old output is byte-identical to H-058's
+  smoke-C.
+- **h2Hminus.out** (runs/h059/ana/hm059.py):
+  - Columns 1-26 are identical in all 4661 cells; 27-29 change.
+  - The replica gives columns 30, 31, 32 and 34 to the print (5.5e-5,
+    5.5e-5, 5.9e-6, 1.2e-5).
+- **The start-up line** prints 2.907977E-11, 4.851533E-09 and 8.335322E-01,
+  as predicted.
+
+**hii-41i** (09:22-15:01, rc 0).
+- **The gate passed:** every old output is byte-identical to hii-41h.
+- **h2Hminus.out** (hm059_hii.txt/json):
+  - Columns 1-5, 8, 10-16, 18, 21, 23, 25 and 26 are identical in all 35377
+    cells.
+  - The replica of 30, 31, 32 and 34 agrees to 7.5e-5.
+  - At the sampled cells, the new columns are the planning values (col 31
+    1.990e-07, 1.773e-07, 1.233e-07, 1.017e-07, 6.829e-08, 5.414e-08 and
+    2.929e-08).
+- **By x(H+) > 0.9** (258 cells), new over old:
+  - photodetachment (col 6) 1.037-1.101, median 1.046: H-058 on the full
+    model;
+  - radiative attachment (col 7) 1.021-1.024;
+  - n(H-) (col 19) 0.946-1.009.
+
+  New columns:
+  - col 31/col 30: 23.7-245, median 66;
+  - v >= 4 share: 0.81-0.96;
+  - share into v' = 4: 0.81-0.83.
+- **The trial.** The charge transfer on the trial populations over the
+  current one (col 33/col 31) is 0.962-0.996. The new sink hardly moves the
+  populations: those of v >= 4 are set by pumping and cascade, not by
+  H+ + H2.
+  - The trial attachment (col 27) is 1.005-1.109 times H-057's trial. It is
+    higher because H2+ + H now feeds v' = 5-7 as well, and the levels lost
+    to charge transfer are few.
+- **Against Cloudy at the sampled cells:**
+  - photodetachment 1.33-1.58x (H-057: 0.94-1.48x; the swap adds 4-10%),
+    0.98x at x(H+) 0.990;
+  - n(H-) 0.72-0.86x and 1.02x.
+- **The projected stage-B H2 over Cloudy's,** H-057 -> H-059:
+
+| x(H+) | now | H-057 | H-059, current populations | H-059, trial |
+| --- | --- | --- | --- | --- |
+| 0.99994 | 2.51 | 2.07 | 1.90 | 1.92 |
+| 0.99991 | 2.48 | 1.97 | 1.78 | 1.79 |
+| 0.99981 | 3.22 | 2.36 | 2.06 | 2.09 |
+| 0.99973 | 3.55 | 2.54 | 2.18 | 2.21 |
+| 0.99945 | 4.45 | 3.11 | 2.61 | 2.63 |
+| 0.99915 | 5.44 | 3.81 | 3.14 | 3.15 |
+| 0.99043 | 16.31 | 17.47 | 13.01 | 12.58 |
+
+f_back is 0 everywhere here, because H2+ recombines with electrons before it
+meets H.
+
+**Scored (hiipdr):**
+- **As predicted:**
+  1. the build;
+  2. the start-up values;
+  3. identity;
+  4. the new columns at the sampled cells, to the print;
+  6. the projection on the current populations (1.78-3.14x and 13.0x
+     against 1.8-3.1x and 13.0x);
+  7. the trial projection, which lies at the current one;
+  8. photodetachment 1.037-1.101 against 1.02-1.10. Its top is 0.1% above
+     the range.
+- **Partly missed:**
+  - 5. col 33/col 31 is inside 0.1-1.0, but at its top. The trial attachment
+    rises 1-11% where a fall was predicted.
+  - 8. n(H-)'s 0.946 is just below the predicted 0.95-1.03.
+- **Cost.** The last level-model call is in run.log. Compared with
+  hii-41h's, which ran two days earlier, only the machine's variance would
+  show.
+
+### Part 3: pn150k, and what H-059 shows (2026-12-01)
+**pn-61i** (2026-11-30 15:01 to 2026-12-01 13:42, rc 0).
+- **The gate passed:** every old output is byte-identical to pn-61h.
+- **h2Hminus.out** (hm059_pn.txt/json):
+  - Columns 1-5, 8, 10-16, 18, 21, 23, 25 and 26 are identical in all
+    117289 cells.
+  - The replica of 30, 31, 32 and 34 agrees to 8.7e-5.
+  - At the sampled cells the new columns are the planning values (col 31
+    1.264e-06, 1.175e-06, 1.037e-06, 8.660e-07, 6.031e-07, 4.672e-07,
+    4.170e-07, 2.866e-09 and 6.892e-10).
+- **The H-059 start-up line** prints the predicted values.
+- **The last level-model call** takes 3610.6 s, against pn-61h's 3586.5 s
+  (+0.7%).
+
+**By x(H+), new over old (pn150k):**
+
+| | x(H+) > 0.9 (1017 cells) | 0.1-0.9 (507) | < 0.1 |
+| --- | --- | --- | --- |
+| photodetachment (col 6) | 1.027-1.162, median 1.029 | 1.026-1.027 | 1.024-1.027 |
+| radiative attachment (col 7) | 1.027-1.076 | 1.021-1.027 | 0.53-1.02 |
+| n(H-) (col 19) | 1.021-1.036 | 1.009-1.022 | 0.69-1.01 |
+| trial attachment (col 27) | 0.82-1.46, median 1.14 | 1.15-1.52, median 1.47 | 1.00 |
+| col 33/col 31 | 0.40-1.18, median 0.70 | 1.18-1.29 | 1.00 |
+| col 31/col 30 | 20.6-63, median 26 | 12.3-20.6 | |
+| col 32 (v >= 4) | 0.76-0.92 | 0.65-0.76 | |
+| col 34 (v' = 4) | 0.848-0.865 | 0.81-0.85 | |
+
+**Against Cloudy at the sampled cells (pn150k):**
+- **Photodetachment** is 1.29-2.48x Cloudy's in the ionized gas (H-057:
+  1.26-2.37x) and 1.45x and 1.36x at x(H+) 0.034 and 0.015.
+- **n(H-)** is 1.00-1.28x, 0.75x and 2.20x.
+- **The projected stage-B H2 over Cloudy's:**
+
+| x(H+) | now | H-057 | H-057 trial | H-059 | H-059 trial | f_back |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.99942 | 7.60 | 3.76 | 6.91 | 2.87 | 5.64 | 0 |
+| 0.99931 | 8.38 | 4.01 | 7.49 | 3.03 | 6.05 | 0 |
+| 0.99909 | 8.72 | 3.94 | 7.54 | 2.95 | 5.97 | 0 |
+| 0.99863 | 8.68 | 3.66 | 7.09 | 2.69 | 5.45 | 0 |
+| 0.99655 | 10.13 | 3.94 | 7.08 | 2.79 | 5.12 | 0 |
+| 0.99115 | 14.69 | 5.99 | 8.44 | 4.08 | 5.84 | 0 |
+| 0.98333 | 21.92 | 9.53 | 10.80 | 6.34 | 7.36 | 0.001 |
+| 0.03362 | 1.49 | 5.60 | 5.22 | 5.39 | 5.01 | 0.623 |
+| 0.01483 | 0.12 | 0.47 | 0.45 | 0.47 | 0.44 | 0.816 |
+
+  The H-057 columns differ from H-057's own by a few percent, because the
+  runs now use McLaughlin's cross-section (H-058).
+
+**Scored (pn150k; hiipdr is above):**
+- **As predicted:**
+  1. the build;
+  2. the start-up values;
+  3. identity;
+  4. the new columns at the sampled cells, to the print;
+  6. the projection on the current populations: 2.69-6.34x against
+     2.7-6.2x, the transition zone 5.39x against 5.4x, and 0.47x against
+     0.47x, all within the planned 5%;
+  7. the trial projection, 5.1-7.4x, which lies between the current one
+     (2.7-6.3x) and H-057's trial (6.9-10.8x);
+  9. the cost, +0.7%.
+- **Missed:**
+  - 5. In the transition zone, col 33/col 31 is 1.18-1.29, above the range.
+    The trial attachment rises 0.82-1.52x; a fall was predicted.
+  - 8. pn's photodetachment reaches 1.162 (median 1.029) against
+    1.02-1.05, and n(H-) 1.021-1.036 against 0.95-1.03.
+
+**What H-059 shows:**
+1. **The machinery is right on all three pairs.**
+   - Every old output is unchanged.
+   - The new columns are what the plan computed offline, cell by cell, to
+     the print.
+2. **H+ + H2(v,J) is as large a sink as the attachment.**
+   - 2-17% of the ionized gas's H2 is in v >= 4.
+   - There, charge transfer runs at 3-6e-9 cm3 s-1: 20-250x the network's
+     thermal coefficient. The network has row 154 thermal only.
+   - It removes H2 for good where H2+ recombines with electrons (f_back = 0
+     in the ionized gas).
+3. **The projected ionized-gas H2 falls further.**
+   - On the current populations, by a factor 0.74-0.92 (hii) and 0.66-0.76
+     (pn) of H-057's projection.
+   - That gives 1.8-3.1x (hii) and 2.7-6.3x (pn) of Cloudy's, against 2.5-16x
+     and 7.6-22x now.
+   - On the trial populations, pn150k's levels empty partly and the
+     projection is 5.1-7.4x.
+4. **The transition zone does not reverse.** At pn150k's x(H+) 0.034, stage
+   B gives 5.0-5.4x Cloudy's H2 against 1.49x now.
+   - 62% of the H2+ made there returns to H2 through H.
+   - The H- route's formation (H- + H, Cloudy's main formation there too)
+     outweighs every level-resolved sink.
+   - What remains is Cloudy's lumped attachment from H2*, which is 50x the
+     level-resolved rate (H-057). That is Cloudy's approximation, not a
+     channel MOCASSIN lacks.
+5. **H2+ + H's product levels matter only through the trial.** Their spread
+   (0.33-0.87 into v' = 4) raises the trial attachment by up to 1.5x in the
+   transition zone and changes no projection there by more than 7%.
+
+**For H-060** (the hand-off, the user's chosen next step), the measured
+channels are:
+- H- in local balance (photodetachment McLaughlin, the H-057 set);
+- the attachment by level;
+- H+ + H2(v,J) by level;
+- H2+ + H into v' by Table 44's shares.
+
+Expected effect on the models' H2:
+- **Ionized gas:** roughly halves to thirds the excess over Cloudy.
+- **Transition zone:** raises H2 3-4x over today's, which worsens L-43 against
+  Cloudy there.
+
+**Not done:** collisional dissociation from high levels (H-057's third
+item).
+
+### Status
+Measured. H-060 next.
+
+## H-060 - The hand-off: H- and the level-resolved channels into the chemistry (2026-12-01)
+
+### The decision
+H-059's results went to the user with three choices:
+- plan the hand-off now;
+- hold at the diagnostic;
+- first test Cloudy with a level-resolved attachment.
+
+The user chose "Plan H-060 now". The expected effect, from H-057's and
+H-059's projections:
+- the ionized gas's H2 excess over Cloudy falls 2-5x;
+- pn150k's transition zone rises from 1.5x to about 5x Cloudy's.
+
+The transition-zone change is a divergence to report: Cloudy's lumped
+attachment from H2* is 50x the level-resolved rate.
+
+### The design decision (2026-12-01)
+- **How the level model reaches the chemistry now:**
+  - the Solomon rate;
+  - the grain formation (network row 328, H + H -> H2 on grains);
+  - D-492's applyH2LevelRates, which sets a network row's coefficient per
+    cell to the population-weighted mean of per-level coefficients
+    (rates_h2_levels.d; types fit and red).
+
+  D-395 added a reaction (332) by appending it to rates_reduced.d and
+  writing its terms into the generated odes_reduced.c.
+- **The two designs the user was offered:**
+  1. **effective network rows,** with H- in local balance in hminus_mod;
+  2. **H- as a new network species** with about ten reactions, which changes
+     the species count, the outputs, warm starts and charge balance.
+
+  The user chose the first: "Effective rows, H- in hminus_mod".
+- **What it means.** hminus_mod owns H-, and the network reads rates from
+  it, as with D-492 and D-358. Two rows are appended:
+  - the attachment net of the H- that returns (H2 + e- -> 2H + e-);
+  - the H- + H formation (H + H + e- -> H2 + e-).
+
+  Their per-cell coefficients come from the level model, one iteration
+  lagged. H+ + H2(v) goes through D-492's per-level coefficient of row 154.
+  The level model's real solve takes H-059's trial ingredients.
+
+### Plan and predictions (2026-12-01)
+Plan approved (the plan file: ~/.claude/plans/iridescent-stirring-pie.md).
+It gives 35 anchored EDIT blocks. All of them were applied to the current
+files in memory during planning:
+- line counts: hminus_mod 633, pdr_mod 6508, common_mod 1703, h2Lines_mod
+  211, odes_reduced.c 204;
+- the new golden pins.
+
+**The code:**
+- **hminus_mod:**
+  - hmLevels: each level's kad (Launay over Kreckel), kda (capped detailed
+    balance) and kcx (by v), and the distributions phiAD (Launay) and
+    phiH2p (Table 44 shares, J = 0 and 1 in 1:3);
+  - hmBalance: H- in local balance;
+  - hmCxLevels: by v, for applyH2LevelRates;
+  - hmCell: now on the solution itself, without the trial (columns 27 = 21
+    and 33 = 31).
+- **pdr_mod solveCell:**
+  - The sink is n_e k_DA + n(H+) k_CX.
+  - phiMix is (F_gr phi + R_AD phiAD + F_H2p phiH2p)/(sum).
+  - H- is recomputed from the populations at every pass of the cell's loop,
+    and once more after it.
+  - That last balance gives two r1Tmp columns, k333 = sum pops k_DA (1 - fAD)
+    [cm3 s-1] and k334 = alpha_RA n_e fAD [s-1]. They are reduced into
+    grid%h2HmK.
+  - h2Heat's slice is now explicit (4+nDg:6+nDg).
+- **pdr_mod network and chemistry:**
+  - initPDRnetwork finds rows 333 and 334 by structure (reactant or product
+    'H-').
+  - The chemistry driver sets pdrRate(333) and pdrRate(334) per cell after
+    applyH2LevelRates.
+  - h2LevelModel stops if the rows are missing.
+- **rates_reduced.d / odes_reduced.c:**
+  - 333 `H2,e-,,H,H-` removes H2 and gives two H;
+  - 334 `H-,H,,H2,e-` forms H2 from two H;
+  - the electrons follow from charge.
+- **D-492:**
+  - readH2LevelRates/applyH2LevelRates accept type cx (3).
+  - tools/d492_h2_level_rates.py adds the H+ + H2 line and two
+    header lines. Regenerated from the González-Lezana PDF in planning, the
+    file differs from today's only by the six added lines: md5 0e68891e, 180
+    lines.
+- **Not handed over:**
+  - H-'s own effect on the electrons and H+ (H+ is MOCASSIN's; H- is at
+    most 1e-8 of the gas);
+  - the heat of H- + H;
+  - the 1D build (rows at 0).
+
+**Runs:**
+- smoke-E (hii 21^3) against H-059's smoke-D, checked before anything else;
+- hii-41j and pn-61j against hii-41i and pn-61i.
+
+**Predictions:**
+1. **Build:** rc 0, no new warnings, the goldens moved as computed, the
+   snapshot 19 -> 22.
+2. **smoke-E:**
+   - initPDR finds 333 and 334, and its other lines are unchanged;
+   - conservation holds;
+   - the network's rows 333 and 334 equal n(H2)·col 22 and col 17·col 20
+     within 10%;
+   - col 27 = 21 and col 33 = 31;
+   - H2 falls in the ionized gas and rises at x(H+) 0.01-0.1.
+3. **Ionized-gas H2, new over old** (H-059's trial projections, +-30%):
+   - hiipdr 0.58-0.77, giving 1.8-3.2x Cloudy and 12.6x at x(H+) 0.990;
+   - pn150k 0.34-0.74, giving 5.1-7.4x.
+4. **pn150k's transition zone:** x3.4 at x(H+) 0.034 (5.0x Cloudy's) and x3.7
+   at 0.015 (0.44x), each within a factor 1.5.
+5. **The PDR:** H2, CO and C+ within 1%.
+6. **Lines:**
+   - ionic and recombination lines within 0.5%;
+   - [C I] and CO within 3%;
+   - H2 1-0 S(1) +2 to +15% (pn) and +-5% (hii);
+   - other H2 lines +-10%.
+7. **Converged rows 333, 334 and 154** equal the level model's values within
+   5%.
+8. **Cost:** each level-model call +0-10%, the run +0-5%.
+
+### Part 1: the code (2026-12-01)
+The code-executor applied the 35 EDIT blocks and the other steps in f734f37:
+- **Line counts:** hminus_mod 633, pdr_mod 6508, common_mod 1703,
+  h2Lines_mod 211, odes 204, rates_reduced.d 334, tool 275.
+- **rates_h2_levels.d:** md5 0e68891e, 180 lines, and the diff is only the
+  six lines. --check: H+ H2 H2+ H by level for 302 of 302.
+- **Build:** the four flavours and three tests give rc 0. mocassin.3d.H060
+  is e7dbbe6e and mocassin.plain.H060 c7e54780. The same 20 MPI warnings,
+  none in the new code.
+- **Docs:** goldens 5262-6184, 6188-6197 and 6131-6182; snapshot 19 -> 22;
+  pytest 109.
+
+**Docs blocker, fixed by a follow-up commit (main session, docs only).**
+The strict sphinx build failed on limitation 18 of path-limitations.md.
+- It quoted the old `call h2Solve(...phi...)` line (fortref.text), and its
+  prose still said the solve had no sink.
+- The plan had missed this item.
+- The item is rewritten: the formation flux is tied to Solomon plus the
+  attachment and charge-transfer sinks, and cosmic rays and ion-molecule
+  destruction remain outside it.
+
+After that, sphinx gives rc 0 and fortref reports only unpushed.
+
+**Review (main session):** the network rows, the ODE terms, the structure
+search, the chemistry hook, the allocation, the r1Sum slices and the new
+solve are as planned.
+
+### Part 2-3: smoke-E, smoke-F (2026-12-01)
+**smoke-E** (hii 21^3, 5 iterations, 15:04-15:08, rc 0), against H-059's
+smoke-D (runs/h060/ana/hm060.py, hm060_smoke.json).
+- **initPDR** differs only in the reaction count (332 -> 334) and the new line
+  "the H- route's rows ... 333 334".
+- **[D220]** is 0.0000 with 0 cells off.
+- **Columns:** col 27 = col 21 and col 33 = col 31 exactly.
+- **"balance not reached":** 14, as in smoke-D.
+- **n(H2) new/old by x(H+):** > 0.9 0.57-0.81 (median 0.61); 0.1-0.9
+  0.79-3.83; 0.01-0.1 1.81-5.88; < 0.01 0.996-1.077 (median 1.000).
+- **The network's rows over the level model's values** (333/n(H2) col 22,
+  334/col 17 col 20, 154/n(H2) col 31):
+  - ionized cells: 1.002-1.004, 0.93-1.001, 1.003-1.005;
+  - x(H+) 0.6: 1.08, 0.54;
+  - neutral cells: 0.51-2.6, 0.01-3.1, 0.5-2.1.
+
+  The plan's 10% check failed there.
+
+**Revision 1 (approved).** The hypothesis was lag. The chemistry runs on the
+previous call's coefficients, built on the densities before that, while
+hmCell writes on the final call. With only two PDR iterations, the PDR's
+densities still move. The test was **smoke-F**, smoke-E's input with
+maxIterateMC 10 (15:38-15:47, rc 0).
+- **The rows' ratios:**
+  - ionized cells: 0.9999-1.0001, 0.996-1.002, 0.9998-1.0001;
+  - x(H+) 0.39: 1.0003, 1.0008, 0.9993;
+  - neutral cells: 0.92-1.05, 0.71-1.05, 0.92-1.03.
+- **The median |ratio - 1| at x(H+) < 0.6,** smoke-E -> smoke-F: 0.449 ->
+  0.021 (333), 0.298 -> 0.027 (334), 0.374 -> 0.017 (154). That is more than
+  tenfold. The ionized cells are within 0.4%.
+
+**Lag confirmed. The pass criterion (a threefold fall, ionized cells within
+2%) is met.** Row 334's two deepest cells (0.82, 0.71) carry n_e, which moves
+most there.
+
+### Part 3, hiipdr: hii-41j (2026-12-01)
+hii-41j ran 15:48-21:03 (rc 0), against hii-41i (H-059's binary, same
+input). Analysis: runs/h060/ana/hm060.py (hm060_hii.txt/json) and
+h2lines060.py.
+- **initPDR:** only the reaction count (334) and the H- route's line (333,
+  334) are new.
+- **[D220]:** 0.0000, 0 cells off.
+- **Col 27 = col 21 and col 33 = col 31** exactly.
+- **The network's rows against the level model's values,** at the 16
+  sampled cells:
+  - **333:** 0.970-1.011.
+  - **154:** 0.970-1.006.
+  - **334:** ionized cells 0.992-1.000; x(H+) 0.0018: 0.888; deep PDR
+    1.00, 0.96, 1.14 and 2.67.
+
+  Prediction 7 (within 5%) holds for 333 and 154. It is missed for row 334
+  in three cells outside the ionized gas. Row 334 carries n_e, which still
+  moves between iterations there; it is H-060's smoke-F lag, and the H-
+  route is negligible in that gas.
+- **n(H2) new/old by x(H+):**
+  - > 0.9: 0.576-1.294 (median 0.607);
+  - 0.1-0.9: 1.32-2.54 (median 1.98);
+  - 0.01-0.1: 1.10-3.30 (median 2.70);
+  - < 0.01: median 1.000 (p10 1.000, p90 1.001; 0.81-1.18 in front cells).
+- **Against Cloudy, at H-057's sampled cells:**
+
+| x(H+) | H2 M/C before (hii-41i) | after (hii-41j) | new/old | H-059 trial projection |
+| --- | --- | --- | --- | --- |
+| 0.99994 | 2.51 | 1.92 | 0.76 | 0.76 |
+| 0.99991 | 2.48 | 1.80 | 0.73 | 0.72 |
+| 0.99981 | 3.22 | 2.09 | 0.65 | 0.65 |
+| 0.99973 | 3.55 | 2.21 | 0.62 | 0.62 |
+| 0.99945 | 4.45 | 2.63 | 0.59 | 0.59 |
+| 0.99915 | 5.44 | 3.15 | 0.58 | 0.58 |
+| 0.99043 | 16.31 | 12.48 | 0.77 | 0.77 |
+
+  The H- columns are unchanged against Cloudy: photodetachment 1.33-1.58x,
+  n(H-) 0.72-1.02x.
+- **Lines, new/old:**
+  - lineFlux.out (ionic and recombination): 0.9999-1.0002;
+  - lineFluxMol.out (CO, C, C+, O): 0.996-1.019;
+  - lineFluxH2.out:
+    - 1-0 S(1) 1.0033, 1-0 S(0) 1.0007, 2-1 S(1) 1.0033, 0-0 S(1) 1.0002;
+    - median 1.004, range 0.9998-1.23 (the highest are weak high-v lines);
+    - two new lines pass the file's 1e-6 cut.
+- **Cost:** the final level-model call takes 496.9 s against 537.0 s; the
+  run 5:14:38 against 5:39:35 (the machine's variance).
+
+**Scored (hiipdr):**
+1. **Build:** as predicted.
+2. **smoke-E:** passed after Revision 1.
+3. **Ionized-gas H2:** as predicted. The ratios equal H-059's trial
+   projections to 0.01 at every sampled cell; 1.80-3.15x Cloudy and 12.5x at
+   0.990, against the predicted 1.8-3.2x and 12.6x.
+5. **The PDR:** within 1% in the bulk.
+6. **Lines:** within every predicted range.
+7. **Rows 333 and 154** within 5%. Row 334 is outside it in three deep
+   cells.
+8. **Cost:** no increase beyond the variance.
+
+### Part 3, pn150k: pn-61j (2026-12-02)
+pn-61j ran 2026-12-01 21:03 to 2026-12-02 19:26:59 (rc 0, np 5), against
+pn-61i (H-059's binary, same input, randomSeed 1001). Analysis:
+runs/h060/ana/hm060.py (hm060_pn.txt/json), h2lines060.py, and the main
+session's direct reads of pdrGrid.out, pdrLineEm.out and lineFluxMol.out.
+- **initPDR:** only the reaction count (334) and the H- route's line (333,
+  334) are new.
+- **[D220]:** 0.0000, 0 cells off.
+- **Col 27 = col 21 and col 33 = col 31** exactly.
+- **"balance not reached":** 66, as in pn-61i.
+- **The network's rows against the level model's values,** at the 15
+  sampled cells:
+  - ionized cells (x(H+) >= 0.98): 333 0.997-1.001, 334 0.993-1.003, 154
+    0.998-1.001;
+  - transition zone: x(H+) 0.034 1.004, 1.022, 1.000; x(H+) 0.015 1.008,
+    1.053, 1.000;
+  - PDR: x(H+) 2.7e-4 1.23, 2.84, 1.16; x(H+) 8e-5 0.999, 0.869, 0.986; the
+    five deeper cells within 3.5%.
+
+  Prediction 7 (within 5%) holds in the ionized gas and the transition zone,
+  except row 334 at x(H+) 0.015 (1.053). It is missed in two PDR cells,
+  where all three rows (x(H+) 2.7e-4) or row 334 (8e-5) are off. The
+  smoke-F lag fits: the chemistry runs on the previous call's coefficients.
+  This run does not test it.
+- **n(H2) new/old by x(H+):**
+  - > 0.9: 0.285-0.862 (median 0.388);
+  - 0.1-0.9: 0.309-2.72 (median 0.90);
+  - 0.01-0.1: 2.05-4.18 (median 3.58);
+  - < 0.01: median 1.001 (p10 0.999, p90 1.018; 0.82-2.64).
+- **Against Cloudy, at H-057's sampled cells:**
+
+| x(H+) | H2 M/C before (pn-61i) | after (pn-61j) | new/old | H-059 trial projection |
+| --- | --- | --- | --- | --- |
+| 0.99942 | 7.60 | 5.65 | 0.744 | 0.742 |
+| 0.99931 | 8.38 | 6.06 | 0.723 | 0.722 |
+| 0.99909 | 8.72 | 5.98 | 0.686 | 0.685 |
+| 0.99863 | 8.68 | 5.47 | 0.630 | 0.628 |
+| 0.99655 | 10.13 | 5.14 | 0.507 | 0.506 |
+| 0.99115 | 14.69 | 5.85 | 0.398 | 0.398 |
+| 0.98333 | 21.92 | 7.35 | 0.335 | 0.336 |
+| 0.03362 | 1.49 | 5.23 | 3.51 | 3.35 |
+| 0.01483 | 0.12 | 0.47 | 3.93 | 3.72 |
+
+  In the ionized gas the ratios equal H-059's trial projections within
+  0.002; in the transition zone they are 1.05x them. The H- columns against
+  Cloudy: photodetachment 1.29-2.48x in the ionized gas; n(H-) 1.00-1.28x
+  there, 0.77x at 0.034 and 2.27x at 0.015.
+- **The PDR (x(H+) < 0.01, 115059 cells), new/old:**
+  - **Totals:** H2 1.0010, CO 1.0012, C+ 1.0000, C 0.9999, OH 1.0021.
+  - **Per cell:** median 1.000-1.002. The tail is wider than hiipdr's: H2
+    p90 1.018 and p99 1.18, CO p90 1.015.
+  - **Where the tail sits:** 14% of the cells move H2 by more than 1%, and
+    5% (6227 cells) by more than 5%. Those 6227 are just behind the
+    ionization front: x(H+) median 4e-4, the gas still atomic (2n(H2)/n_H
+    median 3e-4), and H2 mostly rising (median x1.11). They hold 0.06% of
+    the PDR's H2.
+  - **T:** within 0.8%.
+- **The transition zone (0.01-0.1, 706 cells), totals new/old:** H2 3.45, CO
+  3.55, OH 3.50, C+ 1.0000, C 1.003, e- 1.000.
+- **Lines, new/old:**
+  - **lineFlux.out** (ionic, recombination, and C I, C II, O I): 0.9999-1.0011.
+  - **lineFluxMol.out** holds CO only, 40 transitions; its second block is
+    component 1, a copy.
+    - J_up 1-12: 1.0013-1.0118.
+    - 13-12: 1.040; 14-13: 1.31.
+    - J_up 15-40: 2.9-12.2.
+    - Total CO: 1.0015.
+    - The lines with J_up >= 14 carry 2.4e-9 of the CO luminosity (3.4e-10
+      before).
+  - **lineFluxH2.out:**
+    - 1-0 S(1) 1.0155, 1-0 S(0) 1.0016, 2-1 S(1) 1.0120, 0-0 S(0) 0.9996,
+      0-0 S(1) 1.0012, 0-0 S(3) 1.0035;
+    - total H2 line luminosity 1.0078;
+    - lines above 0.1 of the strongest 0.9994-1.058, above 0.01 up to 1.071;
+    - the largest ratios, up to 1.89, are weak lines from high-J levels
+      (v = 4, J = 23, E_up 48 kK; at most 3e-4 of the strongest).
+    - 17 new lines pass the file's 1e-6 cut, the largest 1.75e-6 of the
+      strongest.
+- **Where the high-J CO comes from.**
+  - **Location (pdrLineEm.out):** CO 21-20 comes 74% (before) and 93%
+    (after) from the cells at x(H+) 0.01-0.1, which emit 12.7x more of it.
+    The emitting cells are at 3.6-8.0 kK (median 6.5 kK, grid1.out).
+  - **The cause, tested cell by cell:** the emissivity ratio equals the CO
+    ratio times the H2 ratio, p10-p90 0.997-1.001. The emission-weighted
+    ratios are 3.54 (CO) x 3.55 (H2) = 12.68, against the emission's 12.67.
+  - **The data behind it:** 12co.dat (LAMDA) has two collision partners,
+    p-H2 and o-H2 (Yang et al. 2010). There are no electrons, H or He. In
+    these cells n(H2)/n(e-) is 7.7e-6 to 7.4e-5 (median 2.9e-5).
+  - **So:** the transition zone's CO lines are excited by H2 alone, where
+    electrons outnumber it 3e4 times.
+  - **Open:** how much CO excitation by electrons would add is not measured.
+    The 12co.dat partner list is a data limitation that H-060 exposes but
+    does not cause.
+- **Cost:** the level-model calls average 1852.9 s against 1868.3 s (16
+  calls); the final call 3451.8 s against 3610.6 s. The run took 22:23:44
+  against 22:40:31. There is no increase beyond the machine's variance.
+
+**Corrections to the hiipdr record above**, from the same reads:
+- **The most-risen H2 lines** (up to 1.23) are high-J lines of v = 0-1, not
+  high-v: v = 1, J = 27 and v = 0, J = 25-29, E_up 38-46 kK, at most 2e-3 of
+  the strongest.
+- **The 1.23 is outside prediction 6's +-10%** for the other H2 lines, so
+  "within every predicted range" was wrong. The lines above 0.01 of the
+  strongest are within it (0.9999-1.068).
+- **lineFluxMol.out holds CO only.** C, C II and O I are in lineFlux.out
+  (D-363).
+
+**Scored (pn150k):**
+3. **Ionized-gas H2:** as predicted. The ratio is 0.335-0.744 against the
+   predicted 0.34-0.74, giving 5.14-7.35x Cloudy against the predicted
+   5.1-7.4x. It equals H-059's trial projection within 0.002.
+4. **The transition zone:** as predicted. x3.51 at x(H+) 0.034, giving 5.23x
+   Cloudy against the predicted x3.4 and 5.0x; x3.93 at 0.015, giving 0.47x
+   against x3.7 and 0.44x.
+5. **The PDR:** the totals are within 0.2%. Per cell, 14% of the cells miss
+   the 1% bound. They are the atomic gas just behind the front, holding 0.06%
+   of the H2 (above).
+6. **Lines:**
+   - **Ionic and recombination:** as predicted.
+   - **[C I]:** within 0.11%, as predicted.
+   - **CO:** within 3% up to J_up 12. Missed for J_up >= 13 (1.04-12.2x):
+     weak lines, excited by H2 in the transition zone (above).
+   - **H2 1-0 S(1):** +1.55%, just below the predicted +2 to +15%: missed.
+   - **Other H2 lines:** the strong ones within +-10%. Missed for weak high-J
+     lines (up to 1.89).
+7. **Rows:** within 5% in the ionized gas and at x(H+) 0.034. Missed in row
+   334 at 0.015 (1.053) and in two PDR cells (above).
+8. **Cost:** no increase beyond the variance. The predicted +0-10% was not
+   seen.
+
+### Conclusions (2026-12-02)
+- **The hand-off does what H-059 projected.**
+  - In the ionized gas, the H2 excess over Cloudy falls from 2.5-5.4x (16.3x
+    at x(H+) 0.990) to 1.8-3.2x (12.5x) in hiipdr, and from 7.6-22x to
+    5.1-7.4x in pn150k.
+  - In pn150k's transition zone it rises from 1.5x to 5.2x at x(H+) 0.034.
+    There H- + H now forms H2, as it does in Cloudy (93% of Cloudy's H2 there,
+    H-057).
+- **The PDR, ionic lines and strong molecular lines are unchanged** to the
+  percent. Hbeta and every line of lineFlux.out move <0.11%.
+- **What moves visibly is weak:**
+  - CO lines from J_up 13 up (2.4e-9 of the CO luminosity);
+  - high-J H2 lines (at most 3e-4 of the strongest);
+  - both from the warm transition zone, where H2 and CO rose 3.5x.
+- **What remains of the gap to Cloudy goes with the attachment.**
+  - The level-resolved rate is a fiftieth of Cloudy's lumped attachment from
+    H2* (H-057).
+  - The attribution is not tested. H-059's Status lists the test: Cloudy
+    with a level-resolved attachment.
+  - Reported, not tuned.
+- **New, open:**
+  - **The CO coolant has H2 as its only collision partner,** which shows now
+    that the transition zone holds CO. Electrons outnumber H2 3e4 times
+    there.
+  - **The chemistry's coefficients lag the level model by one call.** In
+    pn150k's front cells this is still visible at iteration 18 (row 333 1.23,
+    154 1.16 at x(H+) 2.7e-4).
+- **Not done:**
+  - **The merge to production,** which is the user's decision. The
+    benchmark and best-model pages would follow it, as production's best runs
+    would change.
+  - **Production's 1D build** keeps rows 333 and 334 at 0.
+
+### Status
+Done on h2-model; measured on hii-41j and pn-61j. L-43 is updated in
+doc/pdr-status.md (the source of docs/physics/limitations.md, which sphinx
+regenerates; main session, docs only). The merge into production waits for
+the user's decision.

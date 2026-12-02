@@ -223,7 +223,7 @@
   when: with pdrReacRates.out, every iteration (rewritten), with `pdrDiagRates 2` or more
   build: pdr3d
   description: |
-    For the cells of `pdrReacRates.out`, the five reactions of H₂ whose
+    For the cells of `pdrReacRates.out`, the six reactions of H₂ whose
     coefficients are taken level by level from `dataPDR/rates_h2_levels.d`
     ({ref}`sec:h2levels`). The header lists their network rows. Each line
     gives the cell, A_V and T, then for each row the network's thermal
@@ -251,6 +251,22 @@
   read_by: "mocassinWarm (h2PopResume)"
   description: |
     The populations of H₂'s 302 X levels in every cell (binary stream).
+
+- name: h2Hminus.out
+  group: h2
+  writer: 'h2Lines_mod.f90::writeH2Lines@"file=''output/h2Hminus.out''"'
+  when: at the end, with `pdr`
+  build: pdr3d
+  description: |
+    H⁻ in local balance and the H⁻ chemistry of H₂ level by level, per
+    active cell, on the finished model (DEVLOG-H2 H-057, H-059, H-060): the
+    photodetachment rate, the rate coefficients, H⁻'s destruction by
+    channel and its density, the dissociative attachment per H₂ molecule,
+    the H₂ formed by H⁻ + H, on grains and by H₂⁺ + H, the charge transfer
+    H⁺ + H₂ → H₂⁺ + H by level beside the network's thermal one, on the
+    level model's own populations. Since H-060 the populations and the
+    chemistry carry these channels; the file shows them. The header names
+    every column.
 
 - name: lineFluxH2.out
   group: h2

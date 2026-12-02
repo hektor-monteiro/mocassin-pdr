@@ -19,11 +19,11 @@ GOLDEN = {
     'pdr/escape_probability.F90::escape_probability [plain]':
         ('source/pdr/escape_probability.F90', 14, 268, 'escape_probability'),
     # the H2 level model under RAYTHEIA, its stub in the 1D build, none without PDR
-    'pdr_mod.f90::h2LevelModel': ('source/pdr_mod.f90', 5242, 6061, 'pdr_mod/h2LevelModel'),
-    'pdr_mod.f90::h2LevelModel [1d]': ('source/pdr_mod.f90', 6065, 6074, 'pdr_mod/h2LevelModel'),
+    'pdr_mod.f90::h2LevelModel': ('source/pdr_mod.f90', 5262, 6184, 'pdr_mod/h2LevelModel'),
+    'pdr_mod.f90::h2LevelModel [1d]': ('source/pdr_mod.f90', 6188, 6197, 'pdr_mod/h2LevelModel'),
     'pdr_mod.f90::h2LevelModel [plain]': ('FAIL', 'scope'),
     'pdr_mod.f90::h2LevelModel/h2PopResume':
-        ('source/pdr_mod.f90', 6008, 6059, 'pdr_mod/h2LevelModel/h2PopResume'),
+        ('source/pdr_mod.f90', 6131, 6182, 'pdr_mod/h2LevelModel/h2PopResume'),
     # an interface body declares, it does not define
     'pdr/modules.F90::H2PDRATE': ('FAIL', 'scope'),
     'pdr/shield.F90::H2PDRATE': ('source/pdr/shield.F90', 28, 56, 'H2PDRATE'),
@@ -59,7 +59,7 @@ GOLDEN = {
     'update_mod.f90::thermBalance@"do i = 1, 12"#1':
         ('source/update_mod.f90', 1888, 1890, 'update_mod/updateCell/thermBalance'),
     'pdr_mod.f90::h2LevelModel@"subroutine h2PopResume"#1':
-        ('source/pdr_mod.f90', 6008, 6059, 'pdr_mod/h2LevelModel/h2PopResume'),
+        ('source/pdr_mod.f90', 6131, 6182, 'pdr_mod/h2LevelModel/h2PopResume'),
     'pdr_mod.f90::h2LevelModel@"subroutine h2PopResume"': ('FAIL', 'text-ambiguous'),
     'grid_mod.f90::writeGrid@"pdrGrid.out"': ('FAIL', 'text-ambiguous'),
     'iteration_mod.f90::iterateMC@"call h2LevelModel(grid, 1)"': ('FAIL', 'text'),

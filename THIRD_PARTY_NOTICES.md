@@ -178,7 +178,9 @@ per-file sources are in each directory's README.
 | Dust optical constants | DUSTY (BSD-3, notice in `dustData/README.md`), B. T. Draine, Jena and Kyoto laboratory databases, Warren & Brandt; compilations by N. Wright and P. Owen, provided by M. J. Barlow with permission to publish | `dustData/` |
 | Chemical network | UMIST Database for Astrochemistry (RATE12 subset), as distributed in 3D-PDR | `dataPDR/` |
 | Molecular data | LAMDA (Leiden), as distributed in 3D-PDR | `dataPDR/` |
-| H₂ data | Cloudy c25.00, zlib licence above | `dataPDR/h2/` |
+| H₂ data | Cloudy c25.00, zlib licence above; `hminus_deposit.dat` holds the rates of Launay, Le Dourneuf & Zeippen 1991, cite them | `dataPDR/h2/` |
+| H⁻ photodetachment cross-section | McLaughlin, Stancil, Sadeghpour & Forrey 2017 (J. Phys. B 50, 114001): the authors' recommended table, published as the paper's supplementary data and distributed by the authors, written here as published but for one repeated point; cite the paper | `dataPDR/h2/hminus_photodetach.dat` |
+| H⁺ + H₂ charge transfer by level | Savin et al. 2004 (ApJ 606, L167, Table 1) and Janev, Reiter & Samm 2003 (Forschungszentrum Jülich report Jül-4105, Tables 31 and 44): transcribed in `tools/h059_hplus_h2_cx.py`, which computes the file's rate coefficients and shares; cite those works | `dataPDR/h2/hplus_h2_cx.dat` |
 | Reactions of H₂ by level | Coefficients fitted or transcribed here from published work: González-Lezana et al. 2026 (supplementary tables), Veselinova et al. 2021 (Table 1) and Agúndez et al. 2010 (Table 1); cite those papers | `dataPDR/rates_h2_levels.d` |
 | CO shielding functions | Visser, van Dishoeck & Black 2009: eight of the authors' published tables (Leiden, https://home.strw.leidenuniv.nl/~ewine/photo), the ¹²C¹⁶O block as printed; cite the paper, as the authors ask | `dataPDR/co_shield_visser2009.d` |
 | Stellar spectra in `examples/multistars.tar.gz` | Starburst99 (Leitherer et al. 1999) | `examples/` |
