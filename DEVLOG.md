@@ -497,7 +497,7 @@ reasoning that led to the wrong turn is part of the history.
 | D-495 | **H2 and Mg+ in the ionized gas: why MOCASSIN has more than Cloudy (the user: "I want to understand why in the ionized regions mocassin produces much more H2 than cloudy. Maybe unrelated but Mg+ also differs by the same order of magnitude in the same direction. Lets see if the gap can be explained by the differences between the codes or if it is something which can be improved"). Analysis on hii-41d and pn-61d against the D-491 Cloudy reruns; no code change.** Radially (x(H+) bins mix radii in fully ionized gas), H2/nH is 3.5-15x Cloudy's in hiipdr and 14-30x in pn150k (40-160x at x(H+) 0.2-0.97). H2: one channel is the whole gap. Cloudy destroys H2 12-51x (hii) and 20-62x (pn) faster per molecule, 95-99% of it by e- + H2* -> H + H-, which REDUCED does not have (L-43); MOCASSIN forms 0.2-0.46 of Cloudy's; formation ratio x destruction ratio reproduces the H2 ratio at every sampled cell within 1-4%. The two codes' H2 photoionization per molecule agrees within 5% (pn) and 21% (hii), so the fields above 15.4 eV agree. Cloudy's attachment is lumped: the Launay et al. 1991 total times an equilibrium constant with unit weights and all of H2* at 4100 cm-1. Its large H2 model is not evaluated there (limit -10), and its small model's f(H2*) is 0.01-0.53. Offline, level by level on MOCASSIN's own populations (detailed balance from Launay's state-specific rates, which sum to Cloudy's total within 1.2%): 0.2-0.9x (hii) and 1.6-6.1x (pn) MOCASSIN's present destruction, so H2 falls x1.2-1.9 and x2.6-7, to 2.0-8.6x and 2.5-3.1x Cloudy's. Cloudy's own attachment is 6-58x the level-resolved rate. Its lumped rate applied to MOCASSIN's f(E > 4100) of 0.47-0.95 would put MOCASSIN at 0.002-0.13 of Cloudy, so it is not a constant to copy. Mg+: two causes. (1) Recombination data: MOCASSIN's Mg2+ -> Mg+ (Verner & Ferland 1996) is 1.25-1.32x Badnell's, and Mg+ -> Mg0 0.28x (Aldrovandi & Pequignot 1973 DR; the Nussbaumer & Storey fit is zeroed for every neutral). These match hiipdr's stage ratios: Mg+/Mg2+ 1.1-1.7, Mg0/Mg+ 0.29-0.34. (2) A MOCASSIN defect: the opacity sums every shell, but the photoionization rate and the photo-heating integrate only each ion's outer shell, and the Auger yields are read and never used. For Mg0 and Mg+ the 2p shell is left out, worth 0.1-4.6x the 3s rate for a 150 kK blackbody and 2e-4 at 40 kK (Si+ 2-5%, Fe+ <= 6%; the second-row ions keep their 2s in Verner's outer-shell fit). With (1), that gives pn150k's Mg0/Mg+ (0.65-1.6, estimated 0.3-1.4) and most of its Mg+/Mg2+ (4-13, estimated 1.5-7.3). Unrelated to H2. No compared line depends on either | Analyzed, nothing changed | 2026-11-26 |
 | D-496 | **Why MOCASSIN's recombination data are not Cloudy's (the user: "before we start planning, I want to understand why Recombination data does not match cloudy since we had adopted their data as a base"). A discussion; nothing changed.** The Badnell RR and DR adoption (Cloudy c25.00's fits, with V&F/SvS and A&P as fallbacks, the oxygen DR substitution removed, MOCASSIN_RR/MOCASSIN_DR=legacy toggles) was made in the sibling repository mocassin_HM_2026 on 2026-09-17 (a840cb6, bff735a), and its code was never ported here: git log -S badnell over source/ is empty on every branch. Only the two data files arrived, through the 2026-09-18 `make install` from the sibling that D-330 found and synced into data/ (3306509), read by no code. D-286 ported the same day's Case A commit (dd3006c) and noted that the Badnell print 'is not in this branch'. D-434/D-435 removed the files as unread, with Badnell's copyright line stripped and no grant to redistribute (fd234a5). They are still in ~/.local/share/mocassin/data, unread. So this repository computes with Verner & Ferland 1996 / Shull & van Steenberg 1982 RR and Nussbaumer & Storey 1983 + Aldrovandi & Pequignot 1973 DR, as upstream MOCASSIN. Found on the way: calcAlpha (update_mod.f90:4140) gives every stage with no DR data oxygen's DR at the same stage. Chlorine (in pn150k) has neither N&S nor A&P entries, so all its stages get oxygen's. A port takes that out too, as the sibling's did when Badnell is loaded | Discussed | 2026-11-26 |
 | D-497 | **Recombination coefficients from CHIANTI 10.1 (Badnell RR and DR) in place of MOCASSIN's legacy fits: the licence check, the plan and predictions (the user: "check the licence issue. The code should be implemented with a dedicated plan here to avoid breaking current version. Rerun all benchmarks when the implementation is done").** Licence: Badnell's own site states no licence or redistribution terms, only '(C) N. R. Badnell', so D-435's reason stands for Cloudy's copies. CHIANTI 10.1 'is distributed freely', the footing of the 123 CHIANTI files already in data/, and its .rrparams/.drparams carry Badnell's fits. Against Cloudy's Badnell files, RR agrees within 5% at 1e2-1e5 K for all 372 shared ions and DR for 329 of 342; of the 13 that differ, the only one in a fixture at nebular T is Si+ -> Si0 (2.4x at 1e4 K). CHIANTI also covers Cl+, Ar+, Ar++ and K-Zn low stages with older fits. All 465 recombining ions of H-Zn have RR; DR is missing only for the 30 bare nuclei. The user chose CHIANTI 10.1 and a feature branch, recomb-chianti, in the worktree ~/software/mocassin_recomb with its own prefix, merged only after the benchmarks and the user's go-ahead. New/old at 1e4 K: He I 0.90 (Badnell's 4.37e-13 against the case-A total ~4.3e-13), S III 6.5, S IV 16, Ar III 9.2, Ar IV 11, S II 2.9, O II 0.84, N II 0.69, Mg II 0.79, Ne III 0.55; C I 2.2-2.8 at 30-100 K, which raises neutral C 0.33-0.42 dex behind both fronts through the chemistry's linked recombination (offline re-solve). Design: recomb_mod (readRecombData, recombAlpha) reads data/recombination_chianti10.1.dat, written by tools/d497_recomb_chianti.py (md5 580275ea...). calcAlpha takes every stage's coefficient from it; radRecFit, dielectronic, the oxygen fallback (L-66) and frontLines' V&F copy go. All benchmarks (Lexington x4, dust 1D x6, hiipdr, pn150k) are run as exact A/Bs against R494. Corrections: D-495's outer-shell defect is L-64 and D-496's oxygen fallback is L-66, both registered at D-444 Merged into production (c6e4818) and h2-model (3f47264, H-055) on the user's request; the docs (Lexington included), the Best Model pages and the long pages (v38) moved to the D-497 runs. | Merged; docs and pages on the D-497 runs | 2026-11-28 |
-| D-498 | **h2-model's H-056 to H-060 merged into production: the level model's H- route handed to the chemistry (the user: "merge h2-model into production, follow with the benchmark and best-model pages. log CO excitation as something for future implementation. Update the docs so that they are consistent with the current state of the code").** What merges (DEVLOG-H2 H-057 to H-060): hminus_mod holds H- in local balance (McLaughlin et al. 2017 photodetachment), and the level model's own solution takes the dissociative attachment and H+ + H2(v) -> H2+ + H by level as sinks and forms H2 by grains, H- + H and H2+ + H into levels; the chemistry takes rows 333 (H2 + e- -> H + H-) and 334 (H- + H -> H2 + e-), set per cell, and row 154 by level. Benchmarks rerun on h2-model (hii-41j, pn-61j; binary H060 e7dbbe6e from f734f37, no source change after it): ionized-gas H2 1.8-3.2x Cloudy's in hiipdr (was 2.5-5.4x) and 5.1-7.4x in pn150k (7.6-22x); pn150k's transition zone 5.2x (1.5x); every lineFlux.out line within 0.11%. Steps: the merge; the four flavours (runs/_d466/build.sh R498p); a production check (smoke-F's input on R498p against h2-model's smoke-F, and Lexington HII40 on the plain build against R497p's), predicted byte-identical but for summary.out's clock lines; the docs benchmarks on hii-41j and pn-61j; a docs audit against the merged code; CO excitation by electrons logged for future work (D-499); Best Model pages and long pages v39; h2-model takes the merge (H-061). Nothing is pushed | In progress | 2026-12-02 |
+| D-498 | **h2-model's H-056 to H-060 merged into production: the level model's H- route handed to the chemistry (the user: "merge h2-model into production, follow with the benchmark and best-model pages. log CO excitation as something for future implementation. Update the docs so that they are consistent with the current state of the code").** What merges (DEVLOG-H2 H-057 to H-060): hminus_mod holds H- in local balance (McLaughlin et al. 2017 photodetachment), and the level model's own solution takes the dissociative attachment and H+ + H2(v) -> H2+ + H by level as sinks and forms H2 by grains, H- + H and H2+ + H into levels; the chemistry takes rows 333 (H2 + e- -> H + H-) and 334 (H- + H -> H2 + e-), set per cell, and row 154 by level. Benchmarks rerun on h2-model (hii-41j, pn-61j; binary H060 e7dbbe6e from f734f37, no source change after it): ionized-gas H2 1.8-3.2x Cloudy's in hiipdr (was 2.5-5.4x) and 5.1-7.4x in pn150k (7.6-22x); pn150k's transition zone 5.2x (1.5x); every lineFlux.out line within 0.11%. Steps: the merge; the four flavours (runs/_d466/build.sh R498p); a production check (smoke-F's input on R498p against h2-model's smoke-F, and Lexington HII40 on the plain build against R497p's), predicted byte-identical but for summary.out's clock lines; the docs benchmarks on hii-41j and pn-61j; a docs audit against the merged code; CO excitation by electrons logged for future work (D-499); Best Model pages and long pages v39; h2-model takes the merge (H-061). Nothing is pushed. **Done:** merge 3393086, R498p builds rc 0, smoke-P and HII40 byte-identical but summary.out's clocks; docs on hii-41j/pn-61j (5c368c0) and the audit (ada666e); Best Model v7/v8, long pages v39; a page-tool defect found (ab49x's H2-line row keyed on the label's first word) | Merged; docs and pages on hii-41j/pn-61j | 2026-12-02 |
 | D-499 | **CO's excitation by electrons and atoms, logged for future implementation (the user: "log CO excitation as something for future implementation").** CO's level populations (the chemistry's coolant, dataPDR/12co.dat from LAMDA) have two collision partners, p-H2 and o-H2 (Yang et al. 2010); there is no e-, H, He or H+. Measured on pn-61j (DEVLOG-H2 H-060): at x(H+) 0.01-0.1, where the high-J CO lines (J_up >= 15) are made, n(H2)/n(e-) is 7.7e-6 to 7.4e-5 (median 2.9e-5), and the emissivity follows n(CO) n(H2) cell by cell within 0.3%. Cloudy c25 has no electron collisions for CO either (its LAMDA co@neufeld.dat has p- and o-H2 only, and species2.cpp adds no electron rate for molecules), but it adds H atoms at 1.4 times the o-H2 rates, He when total-H2 rates exist, and protons at 1e-13 g_lo. Not measured: how much electrons and atoms would add to CO's excitation and cooling. Open as L-100 in doc/pdr-status.md | Future | 2026-12-02 |
 | D-110 | Zeroing molecules outside the PDR zone: implemented, then rejected as imposing the answer | Rejected | 2026-09-03 |
 | D-111 | Cloudy couples ionization and chemistry by per-stage source/sink, not by network photoionization | Accepted | 2026-09-03 |
@@ -54861,6 +54861,87 @@ h2-model at 01936ae carries H-056 to H-060 (DEVLOG-H2), measured there:
 8. **h2-model takes the merge** (`git merge pdr-photoionization` in ~/software/mocassin_h2), recorded as H-061.
 
 Nothing is pushed; that go-ahead is the user's.
+
+### Done (2026-12-02)
+- **The merge.** h2-model (01936ae) merged into pdr-photoionization as 3393086 at 20:29, with no conflict. The tree
+  differs from h2-model's only in DEVLOG.md.
+- **Build** (runs/_d466/build-R498p.log, 20:29-20:31):
+  - mocassinWarm, plain, 1D and 3D `all`, then h2Test/h2Slab/qhTest: all rc 0, 0 errors.
+  - mocassin.3d.R498p is md5 25718b3a and mocassin.plain.R498p a453602d.
+  - Nothing was installed: the merge changes no file under data/, and ~/.local/share/mocassin/data equals the h2
+    prefix's data (diff -rq).
+- **The production check** (runs/_d498, queue under systemd-run, 20:31-20:40). As predicted:
+  - **smoke-P** (smoke-F's input on R498p, pdrDataDir on production's dataPDR, np 14, seed 1001): 31 of 32 outputs
+    byte-identical with h2-model's runs/h060/smoke-F. summary.out differs only in its 10 "finished at" lines.
+  - **lex-HII40-P2** (plain R498p): 12 of 13 outputs byte-identical with runs/_d497/lex-HII40-P (R497p). summary.out
+    differs only in its clock lines.
+
+  Production's build computes what the benchmarks ran. Lexington and dust stay on their runs.
+- **Docs, by D-480's rule** (5c368c0):
+  - **Manifest:** [run.hii-41j] and [run.pn-61j], built_from f734f37 (`git diff --quiet f734f37 HEAD -- source
+    Makefile dataPDR data`: rc 0). Inputs committed; they are identical to hii-41e's and pn-61e's but for
+    pdrDataDir.
+  - **Data:** reduce.py rc 0, --verify identical, --check-cloudy identical.
+  - **Prose numbers:** recomputed from the new data, after checking that the method reproduces the D-497 prose
+    from the D-497 data.
+    - Unchanged at print precision: the fronts, Hbeta, every line of lines.csv, the ionic fractions, T against
+      Cloudy, and the CO ladder (hiipdr 11-77x). The pn150k CO numbers at A_V 0.30/0.50/0.65 (0.07, 1.6, 3.1;
+      nums depth KPIs) are also unchanged.
+    - Changed:
+      - hiipdr ortho H2 lines 0.73-0.82 (0.72-0.82);
+      - pn150k H/H2 transition A_V 0.420 (0.421);
+      - pn150k x(H+) behind the front 0.62-0.79 and n_e 0.74-0.82 (0.61-0.79, 0.73-0.82);
+      - pn150k CO 2-1 0.99 (0.98);
+      - pn150k H2 lines 1.18-1.81 / 2.01-2.99 (1.15-1.78 / 2.00-2.98);
+      - pn150k flagged cells 13 (11): five at A_V 0.160-0.162, one at 0.220, two at 0.237-0.238, one at 0.324,
+        four at 0.458-0.507.
+  - **New text:**
+    - H2 in the ionised gas against Cloudy before and after on both pages;
+    - pn150k's transition zone;
+    - a ninth history step in index.md, and the provenance and reproduce recipe on 3393086.
+  - **Found stale, from before this merge:** hiipdr.md's "CH+ is now 1.2-2 times Cloudy's and CH 0.14-0.16 of it at
+    A_V 0.6-0.7" was D-492's sampled-cell measurement. The D-497 data's own A_V bins already give CH 0.32-0.33 there.
+    Reworded as D-492's result, with the binned value beside it; pn150k's CH+ sentence likewise.
+- **Docs audit against the merged code** (ada666e):
+  - README: intro, recent changes, ownership table, iteration step 3, what the level model hands the model (it had
+    no D-492 reactions either), and outputs h2LevelRates.out and h2Hminus.out;
+  - docs/index.md ownership row;
+  - h2-model.md overview: the H- route, h2_mod.f90 1590 lines (said 1570), hminus_mod.f90;
+  - code-index (hmCell is the output on the finished model, no longer a measurement only);
+  - dataPDR/h2/README (the H- files were "a diagnostic");
+  - the pdr-status intro;
+  - CLAUDE.md's H2 paragraph (five reactions -> six, and the H- route).
+
+  The fortref golden for L-37 moved two lines (421-463).
+- **Not changed:** the release changelog (generated from tagged releases; no tag) and the manuscript under
+  doc/h2-radiation-molecules.
+- **Pages:**
+  - **Best Model** (runs/_d480/build480.py; the D-497 version kept as build480_d497.py): figures hii41j/pn61j from
+    whole480.py (runs/_d498/fig); numbers from runs/_d498/ana (nums498.py, nums498x.py, copies of D-497's); the
+    D-498 text; the D-492 CH+ wording as on the docs. The live v6/v7 were checked identical to the local ones
+    before republishing.
+    - hiipdr Best Model v7: 15 of 33 lines within 25%, 24 within 2x (unchanged). H2 in the ionised gas 3.2 and
+      8.7 times Cloudy's at 1.55 and 3.07 pc (4.7 and 14.8).
+    - pn150k Best Model v8: 20 of 36 within 25%, 30 within 2x (unchanged).
+  - **Long pages v39** (runs/_d498/page/build_long39.py, from build_long38.py): a new first section ("hminus") with
+    three tables:
+    - the A/B quantities (runs/_d498/ana/ab498.py, a copy of ab497.py);
+    - H2 against Cloudy at H-057's sampled cells, before, after and H-059's projection;
+    - the profile bins that moved.
+
+    Also a header note. The section references moved: 67 on hiipdr and 60 on pn150k, with no linked ordinal
+    mismatched (checked against the id order). Live v38 pages were checked identical to the local ones. Published:
+    hiipdr Against Cloudy (service version 41) and 150 kK PN Against Cloudy (39).
+  - **Found in the page tool:** ab497.py's (and ab494.py's) "H2 lines (26)" row keys lineFluxH2.out on each
+    label's first word, the upper v or both v where the lower is 10 or more. It is one line per key, the last in
+    the file, not the strongest 26. Version 39 replaces it with the lines above 1% of the strongest, matched by
+    level: hiipdr 729 lines, -0.02% to +6.8%, all together +0.21%; pn150k 557 lines, -0.13% to +7.1%, all together
+    +0.78%. The earlier sections' rows are left, with a note in the footnote.
+- **D-499** logs CO's excitation by electrons and atoms as future work (L-100).
+
+### Status
+Merged into production (3393086). The docs, the Best Model pages (v7, v8) and the long pages (v39) are on hii-41j
+and pn-61j. h2-model takes the merge next (H-061). Nothing is pushed.
 
 ## D-499 - CO's excitation by electrons and atoms: future implementation (2026-12-02)
 
